@@ -1,0 +1,912 @@
+30 days	30 dias
+5 hours	5 horas
+7 days	7 dias
+About	Sobre
+About cl0udly	Sobre o cl0udly
+Access	Acesso
+Account	Conta
+Achievement unlocked:	Conquista desbloqueada:
+A copy of this conversation to try another way	Uma cópia desta conversa para tentar de outro jeito
+Add	Adicionar
+Add a connector	Adicionar um conector
+Add a local MCP server below.	Adicione um servidor MCP local abaixo.
+Add a model	Adicionar um modelo
+Add a sub-agent	Adicionar um subagente
+Add connector	Adicionar conector
+Add files	Adicionar arquivos
+Add one: it gets a model, a name and a role	Adicione um: ele recebe um modelo, um nome e uma função
+Add or set up sub-agents…	Adicionar ou configurar subagentes…
+Address, localhost:3000 or a search	Endereço, localhost:3000 ou uma busca
+Add to session	Adicionar à sessão
+Again	De novo
+Again!	De novo!
+Agent is working	Agente trabalhando
+Agents	Agentes
+All	Todos
+Allow background work and notifications so tasks don't stop	Permitir trabalho em segundo plano e notificações para as tarefas não pararem
+Allow background work so long tasks don't stop	Permitir trabalho em segundo plano para tarefas longas não pararem
+All sub-agent settings	Todas as configurações do subagente
+Always	Sempre
+A name, a role and a model	Um nome, uma função e um modelo
+Anonymous chat	Chat anônimo
+App data	Dados do app
+Appearance	Aparência
+App icon	Ícone do app
+Archive	Arquivar
+A reply is ready	Uma resposta está pronta
+Artifacts	Artefatos
+Ask	Perguntar
+Ask first	Perguntar primeiro
+Ask from anywhere in the window.	Pergunte de qualquer lugar na janela.
+Ask me. Give me a task.	Me pergunte. Me dê uma tarefa.
+A soft note when a message goes, when a reply is done, when you pet the mascot.	Um som suave quando uma mensagem é enviada, quando uma resposta fica pronta, quando você faz carinho no mascote.
+A task	Uma tarefa
+At most	No máximo
+A tool wants permission or the agent asks a question.	Uma ferramenta quer permissão ou o agente faz uma pergunta.
+Attach files	Anexar arquivos
+Auto	Automático
+Auto lets the agent run tools without asking, like Claude's Auto.	O modo Automático permite que o agente execute ferramentas sem perguntar, como o Auto do Claude.
+Automatic	Automático
+Auto (titles & summaries)	Automático (títulos e resumos)
+Available	Disponível
+Back	Voltar
+Back to chat	Voltar ao chat
+Back up everything	Fazer backup de tudo
+Backup & move	Backup & mover
+Backups cover the server on this phone. Switch to it first.	Os backups cobrem o servidor neste celular. Mude para ele primeiro.
+Battery	Bateria
+Behaviour	Comportamento
+Best human ever.	Melhor humano de todos.
+Bigger text	Texto maior
+Black, 1px lines, wide headings, one blue accent	Preto, linhas de 1px, títulos largos, um destaque azul
+Blue	Azul
+Boop.	Boop.
+Bow	Reverência
+Brainstorm	Brainstorm
+Brainstorm ideas for 	Brainstorm de ideias para 
+Brewing a storm	Preparando uma tempestade
+Brief, and checks every step	Breve, e verifica cada passo
+Browser	Navegador
+Browser and files	Navegador e arquivos
+Browsing the web	Navegando na web
+Bubbles on both sides with tails, like Telegram	Balões dos dois lados com caudas, como no Telegram
+Cancel	Cancelar
+Capabilities	Capacidades
+Cards	Cartões
+Careful, I might rain.	Cuidado, posso chover.
+Catch the rain	Pegue a chuva
+Changes	Alterações
+Charging	Carregando
+Charging and low battery	Carregando e bateria fraca
+Chat	Chat
+Chats	Chats
+Chat with cl0udly and play ping-pong	Converse com o cl0udly e jogue pingue-pongue
+Checking for updates…	Verificando atualizações…
+Classic	Clássico
+Clear all memory	Limpar toda a memória
+Close	Fechar
+Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	Fechar a janela a esconde; o agente continua trabalhando. Saia da nuvem no painel.
+Cloud wins!	A nuvem venceu!
+Cloudy with a chance of code.	Nublado com chance de código.
+Code	Código
+Code and chat, right on your phone	Código e chat, direto no seu celular
+Code copied	Código copiado
+Color mode	Modo de cor
+Colors, fonts and corners switch right away. Light and dark mode work in every interface.	Cores, fontes e cantos mudam na hora. Os modos claro e escuro funcionam em todas as interfaces.
+Commits as	Commits como
+Compact	Compacto
+Compiling thoughts…	Compilando pensamentos…
+Computer	Computador
+Connected	Conectado
+Connectors	Conectores
+Connectors · MCP	Conectores · MCP
+Context	Contexto
+Continue	Continuar
+Copied	Copiado
+Copilot, or no account at all	Copilot, ou sem conta nenhuma
+Copy	Copiar
+Copy message	Copiar mensagem
+Copy URL	Copiar URL
+Could not add	Não foi possível adicionar
+Could not continue	Não foi possível continuar
+Could not open the page	Não foi possível abrir a página
+Could not save the key	Não foi possível salvar a chave
+Could not start the chat	Não foi possível iniciar o chat
+Cream	Creme
+Cream & blue	Creme & azul
+Cumulus. Nimbus.	Cumulus. Nimbus.
+Cups	Copos
+Daily	Diário
+Dark	Escuro
+Default	Padrão
+Default mode	Modo padrão
+Delete	Excluir
+Delete message	Excluir mensagem
+Delete session?	Excluir sessão?
+Describe a task…	Descreva uma tarefa…
+Desktop app	App para desktop
+Desktop notifications while the window is in the background.	Notificações na área de trabalho enquanto a janela estiver em segundo plano.
+Dictate	Ditar
+Dictation	Ditado
+Did you know clouds weigh about 500 tonnes?	Você sabia que nuvens pesam cerca de 500 toneladas?
+Done	Pronto
+Done. What's the task?	Pronto. Qual é a tarefa?
+Do you think the code is happy?	Você acha que o código está feliz?
+Dozes off when left alone	Cochila quando fica sozinho
+Dreaming of blue skies…	Sonhando com céus azuis…
+Echo	Eco
+Edit	Editar
+Editing code	Editando código
+Edit task	Editar tarefa
+Effort	Esforço
+Empty uses \$SHELL.	Vazio usa \$SHELL.
+English	Inglês
+English only.	Somente inglês.
+Errors	Erros
+Every message is a card — tidy for long tasks	Cada mensagem é um cartão: organizado para tarefas longas.
+Explain	Explicar
+Export	Exportar
+Export as Markdown	Exportar como Markdown
+Failed	Falhou
+Fast open models · free tier	Modelos abertos rápidos · nível gratuito
+Feeling fluffy today.	Estou me sentindo fofo hoje.
+File	Arquivo
+Files	Arquivos
+Files the agent makes show as cards you can open or save to Downloads	Os arquivos que o agente cria aparecem como cartões que você pode abrir ou salvar em Downloads.
+First launch of the day	Primeira abertura do dia
+Five more minutes…	Só mais cinco minutos…
+Fix	Corrigir
+Flat panels and Inter, like the desktop app	Painéis planos e Inter, como no app para desktop
+Forecast for today:	Previsão para hoje:
+For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	Por exemplo: Pesquisador (lê o código e descobre o que mudar), Programador (faz a mudança), Revisor (verifica e executa os testes).
+Fork	Fork
+Fork from here	Fork a partir daqui
+Forward	Encaminhar
+Free model	Modelo gratuito
+Free models	Modelos gratuitos
+Free models work without an account. Sign in to add more models — your keys and memory stay on this phone.	Modelos gratuitos funcionam sem conta. Entre para adicionar mais modelos: suas chaves e memória ficam neste celular.
+Full	Completo
+General	Geral
+Go	Ir
+Good day for a deploy.	Bom dia para fazer deploy.
+Gotcha.	Entendi.
+Graphite	Grafite
+Graphite, pixel clouds, a little cloud mascot	Grafite, nuvens pixeladas e um pequeno mascote de nuvem
+Graphite, round buttons, a little blue mascot	Grafite, botões arredondados e um pequeno mascote azul
+Green	Verde
+Green top hat	Cartola verde
+Grr.	Grr.
+Ha! My point.	Ha! Era o que eu queria dizer.
+Hello, world.	Olá, mundo.
+Help	Ajuda
+Helpers	Auxiliares
+Helpers at once	Auxiliares por vez
+Help me plan a new feature for this project: 	Me ajude a planejar um novo recurso para este projeto: 
+Help me write 	Me ajude a escrever 
+Hey, friend.	Ei, amigo.
+Hey, listen!	Ei, escute!
+Hey! Stop it!	Ei! Pare com isso!
+Hi	Oi
+Hi again!	Oi de novo!
+Hide steps	Ocultar etapas
+Hold a message to copy it, edit it or select text.	Segure uma mensagem para copiá-la, editá-la ou selecionar texto.
+Home	Início
+How can I help you today?	Como posso ajudar você hoje?
+How many helpers it may start in one go.	Quantos auxiliares ele pode iniciar de uma vez.
+How sessions in a project folder behave.	Como as sessões em uma pasta de projeto se comportam.
+Huh? What did I miss?	Hã? O que eu perdi?
+I compiled.	Compilei.
+Icon matches this interface	O ícone combina com esta interface
+I counted the stars. There are many.	Contei as estrelas. Há muitas.
+I'd make it rain, but your phone is not waterproof.	Eu faria chover, mas seu celular não é à prova d'água.
+I feel like a tornado.	Estou me sentindo um tornado.
+I let you win.	Deixei você ganhar.
+I like you.	Eu gosto de você.
+I'll be back…	Eu volto…
+I'm 0% water, 100% pixels.	Sou 0% água, 100% pixels.
+I'm a cloud, not a button!	Sou uma nuvem, não um botão!
+I'm all ears. Well, all eyes.	Sou todo ouvidos. Bem, todo olhos.
+I'm a storm cloud now.	Agora sou uma nuvem de tempestade.
+Import…	Importar…
+I'm up! I'm up!	Já acordei! Já acordei!
+In chats	Nas conversas
+Incognito chats stay out of your recents and are deleted when you leave them.	Conversas anônimas não aparecem nos recentes e são excluídas quando você sai delas.
+Insert coin	Inserir moeda
+Interface	Interface
+Interface language	Idioma da interface
+Interrupted	Interrompido
+Interrupted: 	Interrompido: 
+I promise I'm not a ghost.	Prometo que não sou um fantasma.
+I see dead code.	Vejo código morto.
+It's a-me, cl0udly.	Sou eu, cl0udly.
+It's dangerous to code alone.	É perigoso programar sozinho.
+It's just a refactor.	É só uma refatoração.
+It's not a bug, it's a weather event.	Não é um bug, é um evento meteorológico.
+I've got time for a task.	Tenho tempo para uma tarefa.
+I want to create a new skill. Ask me what it should do, then write it.	Quero criar uma nova habilidade. Pergunte-me o que ela deve fazer e depois escreva isso.
+I was just floating around.	Eu estava só flutuando por aí.
+I write Kotlin and Flutter, answer in Russian, keep it short…	Escrevo Kotlin e Flutter, responda em russo, seja breve…
+just now	agora mesmo
+Keep	Manter
+Keep calm	Mantenha a calma
+Keep it running	Manter em execução
+Keep running in the tray	Manter em execução na bandeja
+Keep the computer awake	Manter o computador acordado
+Keyboard shortcuts	Atalhos de teclado
+Knows its name, that it's a cloud living in this app, and names its real model when asked	Sabe o próprio nome, que é uma nuvem que vive neste app e, se perguntarem, diz o nome do modelo real.
+Language	Idioma
+Language of the app's own words. The agent answers in the language you write to it.	Idioma dos textos do app. O agente responde no idioma em que você escreve.
+Large	Grande
+Last 14 days	Últimos 14 dias
+Later	Mais tarde
+Launch animation	Animação de abertura
+Let's-a go!	Vamos lá!
+Let's build something	Vamos construir algo
+Let's make it work on yours.	Vamos fazer funcionar no seu.
+Let's set up	Vamos configurar
+Let's talk	Vamos conversar
+Let the phone connect	Deixe o celular se conectar
+Light	Claro
+Light drizzle of ideas.	Garoa leve de ideias.
+Limits	Limites
+Live	Ao vivo
+Loading creativity…	Carregando criatividade…
+Loading skills…	Carregando habilidades…
+Local command	Comando local
+Local server	Servidor local
+Long tool output is cut to its beginning and end; the whole text goes to a file it reads in parts.	A saída longa da ferramenta é cortada no início e no fim; o texto completo vai para um arquivo que a ferramenta lê em partes.
+Look	Olhar
+Look around this project and explain how it is put together.	Explore este projeto e explique como ele é organizado.
+Lucky shot.	Golpe de sorte.
+Mains	Principais
+Manage models…	Gerenciar modelos…
+Match system	Acompanhar o sistema
+Memory	Memória
+Memory as a graph, plus import and export (a memory zip from Claude works too)	Memória como grafo, com importação e exportação (um zip de memória do Claude também funciona)
+Memory is off in this chat: nothing is read or saved	A memória está desligada neste chat: nada é lido nem salvo
+Memory is on in this chat	A memória está ligada neste chat
+Memory off	Memória desligada
+Memory on	Memória ligada
+Memory settings	Configurações de memória
+Menu	Menu
+Messenger	Messenger
+Microphone access is needed	É necessário acesso ao microfone
+Microphone access is needed to talk	É necessário acesso ao microfone para falar
+Mode	Modo
+Model	Modelo
+Model for new messages	Modelo para novas mensagens
+Models	Modelos
+Models marked :free	Modelos marcados com :free
+Models that may help	Modelos que podem ajudar
+Models the helpers can use	Modelos que os auxiliares podem usar
+Monospace, square corners, like the TUI	Monoespaçada, cantos retos, como a TUI
+More	Mais
+More models	Mais modelos
+More, please.	Mais, por favor.
+Morning stretch	Alongamento matinal
+Mustard	Mostarda
+My team	Minha equipe
+Name	Nome
+Name (e.g. github)	Nome (ex.: github)
+Names, roles and settings…	Nomes, funções e configurações…
+Narrow	Estreito
+Neutral grey, like the desktop app on this PC	Cinza neutro, como o app de desktop neste PC
+New	Novo
+New chat	Novo chat
+New games with the cloud in Settings → cl0udly	Novos jogos com a nuvem em Configurações → cl0udly
+New line	Nova linha
+New task	Nova tarefa
+Next	Próximo
+Nice	Legal
+No artifacts yet	Nenhum artefato ainda
+No commands	Nenhum comando
+No connectors yet	Nenhum conector ainda
+No Git	Sem Git
+No MCP servers configured. Connectors give the agent extra tools — databases, browsers, docs.	Nenhum servidor MCP configurado. Os conectores dão ao agente ferramentas extras: bancos de dados, navegadores, documentos.
+No merge conflicts.	Sem conflitos de merge.
+no model	sem modelo
+Nope, I was over here.	Não, eu estava aqui.
+No rain today.	Sem chuva hoje.
+Normal	Normal
+Normal hides the work in a summary; Verbose shows every step open.	Normal oculta o trabalho em um resumo; Detalhado mostra cada etapa aberta.
+No scheduled tasks yet	Nenhuma tarefa agendada ainda
+No skills	Nenhuma habilidade
+No speech recognizer on this device	Nenhum reconhecedor de fala neste dispositivo
+No sub-agents yet	Nenhum subagente ainda
+Not all who wander are lost.	Nem todos os que vagueiam estão perdidos.
+Notebook	Caderno
+Nothing connected yet	Nada conectado ainda
+Nothing found	Nada encontrado
+Nothing here yet. Say "remember that…" in a chat, or add a fact below.	Nada aqui ainda. Diga "lembre-se de que…" em um chat ou adicione um fato abaixo.
+Nothing is kept: it stays out of your history and memory, and it's deleted as soon as you leave.	Nada é mantido: fica fora do seu histórico e da memória, e é excluído assim que você sai.
+Nothing saved yet	Nada salvo ainda
+Nothing used in this window	Nada usado nesta janela
+Nothing yet	Nada ainda
+Notifications	Notificações
+Notifications work	Notificações funcionam
+Not the shaking!	A tremedeira, não!
+No usage in this window	Nenhum uso nesta janela
+Off	Desligado
+Oh, hi!	Ah, oi!
+Oh, it's just Python.	Ah, é só Python.
+Okay, okay, you got me.	Ok, ok, você me pegou.
+Once	Uma vez
+One agent does everything. Turn on a team to let it hand parts of the work to others.	Um agente faz tudo. Ative uma equipe para que ele delegue partes do trabalho a outros.
+Only for the server on this phone	Somente para o servidor neste celular
+Open	Abrir
+Open a file	Abrir um arquivo
+Open a project	Abrir um projeto
+Open a project folder	Abrir uma pasta de projeto
+Open file…	Abrir arquivo…
+Open folder…	Abrir pasta…
+Open in default browser	Abrir no navegador padrão
+Open links in built-in browser	Abrir links no navegador interno
+Open links in the built-in browser	Abrir links no navegador interno
+Opens Changes when a session edits files.	Abre Alterações quando uma sessão edita arquivos.
+Opens cl0udly when you log in.	Abre o cl0udly quando você faz login.
+Open the folder	Abrir a pasta
+Outfit	Visual
+Outfits	Visuais
+Paper, serif text, no bubbles — reads like a journal	Papel, texto serifado, sem balões: parece um diário
+Permissions	Permissões
+Petted	Acariciado
+Phone tools	Ferramentas do celular
+Pick the project in the corner before you start.	Escolha o projeto no canto antes de começar.
+Pin	Fixar
+Ping-pong	Pingue-pongue
+Ping-pong? I'm undefeated. Mostly.	Pingue-pongue? Sou invicto. Na maioria das vezes.
+Pink	Rosa
+Pinned	Fixado
+Plan	Plano
+Planning	Planejando
+Play	Jogar
+Play it now	Jogar agora
+Play ping-pong	Jogar pingue-pongue
+Plays when the app starts; tap to skip	Reproduz quando o app inicia; toque para pular
+Poke detected.	Cutucada detectada.
+Press start.	Pressione iniciar.
+Preview	Pré-visualizar
+Profile	Perfil
+Projects	Projetos
+Providers	Provedores
+Providers counted	Provedores contados
+Pure black, one-line input, blue voice button	Preto puro, entrada de uma linha, botão de voz azul
+Purrr…	Purrr…
+Quick entry	Entrada rápida
+Quit	Sair
+Ran a command	Executou um comando
+Ran a helper	Executou um auxiliar
+Reacts to	Reage a
+Read aloud	Ler em voz alta
+Reading files	Lendo arquivos
+Ready? Drag to move.	Pronto? Arraste para mover.
+Reasoning level	Nível de raciocínio
+Rematch!	Revanche!
+Remote Control	Controle remoto
+Remote devices	Dispositivos remotos
+Remote URL	URL remota
+Rename	Renomear
+Rename chat	Renomear chat
+Rename session	Renomear sessão
+Replaces what is here now	Substitui o que está aqui agora
+Reply	Responder
+Resetting now	Redefinindo agora
+Restore from a backup	Restaurar de um backup
+Retry	Tentar novamente
+Retry failed	Repetir os que falharam
+Review	Revisar
+Review my uncommitted changes and point out problems.	Revise minhas alterações não commitadas e aponte problemas.
+Rewinds the session to this message	Retrocede a sessão para esta mensagem
+Room	Sala
+Rude.	Grosseiro.
+Run a prompt on a schedule, like a daily summary of your project.	Execute um prompt com agendamento, como um resumo diário do seu projeto.
+Running a command	Executando um comando
+Run the build, find what fails and fix it.	Execute o build, encontre o que falha e corrija.
+Russian	Russo
+Russian + English	Russo + inglês
+Russian, with English words kept as they are. Fastest.	Russo, com palavras em inglês mantidas como estão. Mais rápido.
+Santa hat	Gorro de Papai Noel
+Save	Salvar
+Save on its own	Salvar automaticamente
+Save screenshot	Salvar captura de tela
+Save the transcript into…	Salvar a transcrição em…
+Scheduled	Agendado
+Scheduled runs a prompt every day at a time you pick.	Agendado: executa um prompt todos os dias no horário que você escolher.
+Scheduled tasks	Tarefas agendadas
+Scroll down	Rolar para baixo
+Search	Pesquisar
+Search artifacts	Pesquisar artefatos
+Search chats and sessions	Pesquisar chats e sessões
+Searching	Pesquisando
+Search models	Pesquisar modelos
+Search settings	Pesquisar configurações
+Search shortcuts	Pesquisar atalhos
+Search the web for 	Pesquisar na web por 
+Select all	Selecionar tudo
+Select model	Selecionar modelo
+Select text	Selecionar texto
+Semicolons ready.	Pontos e vírgulas prontos.
+Send	Enviar
+Send a test	Enviar um teste
+Sent with every new session, like Claude's personal preferences.	Enviado com cada nova sessão, como as preferências pessoais do Claude.
+Server	Servidor
+Server log	Log do servidor
+Settings	Configurações
+Set up	Configurar
+Setup	Configuração
+Setup downloads about 110 MB once.	A configuração baixa cerca de 110 MB uma vez.
+Shades	Tons
+Shake, tilt and upside down	Agite, incline e vire de cabeça para baixo
+Share	Compartilhar
+Shell	Shell
+Shelves	Prateleiras
+Shift+Enter	Shift+Enter
+Shortcuts	Atalhos
+Shorter replies and fewer tokens; re-reads its edits and runs the checks before handing work back.	Respostas mais curtas e menos tokens; relê as edições e executa as verificações antes de devolver o trabalho.
+Show files the agent edits	Mostrar arquivos que o agente edita
+Show me around	Fazer um tour
+Show me the prompt.	Mostre-me o prompt.
+Show on the home screen	Mostrar na tela inicial
+Show steps	Mostrar etapas
+Show thinking	Mostrar raciocínio
+Sidebar	Barra lateral
+Sign out	Sair da conta
+Skills	Habilidades
+Skip	Pular
+Slash commands	Comandos de barra
+Small	Pequeno
+Smaller text	Texto menor
+Small model	Modelo pequeno
+Snow, leaves and confetti	Neve, folhas e confete
+Soft and warm, with serif replies	Suave e quente, com respostas em serifa
+Softest pets.	Os pets mais macios.
+Something went wrong	Algo deu errado
+Sounds	Sons
+Speech recognition is not available on this device	O reconhecimento de fala não está disponível neste dispositivo
+Sprout	Broto
+Start	Iniciar
+Start without an account	Começar sem uma conta
+Start with the session	Começar com a sessão
+Sticking	Fixando
+Stop	Parar
+Stop the reply	Parar a resposta
+Storage	Armazenamento
+Sub-agents	Subagentes
+Sub-agents in the model picker and in +: switch each one on or off, give it a name, a role and a model	Subagentes no seletor de modelos e em +: ative ou desative cada um, dê a ele um nome, uma função e um modelo.
+Subtask: 	Subtarefa: 
+Summarize the session to free up context	Resumir a sessão para liberar contexto
+Summarize to free up the context	Resumir para liberar o contexto
+Switch the model right from the composer.	Troque o modelo direto do editor.
+System	Sistema
+Take me with you.	Me leve com você.
+Tap, hold, pet or shake the phone	Toque, segure, faça carinho ou chacoalhe o celular
+Tap, hold, pet or shake — try it here.	Toque, segure, faça carinho ou chacoalhe: experimente aqui.
+Taps, pets and ping-pong	Toques, carinhos e pingue-pongue
+Tap the ghost for a chat that leaves no trace.	Toque no fantasma para um chat que não deixa rastros.
+Tap to start, then repeat after me.	Toque para começar e repita comigo.
+TASK INTERRUPTED	TAREFA INTERROMPIDA
+Tasks run while the app and the server are alive. The app keeps its server running in the background.	As tarefas rodam enquanto o app e o servidor estiverem ativos. O app mantém o servidor rodando em segundo plano.
+Teal	Azul-petróleo
+Team	Equipe
+Terminal	Terminal
+Terracotta	Terracota
+Tests: let's find out.	Testes: vamos descobrir.
+Text size	Tamanho do texto
+That's nice.	Que legal.
+That tickles!	Isso faz cócegas!
+The agent runs in a Linux container (Ubuntu via proot) right on your device — no computer needed. 	O agente roda em um contêiner Linux (Ubuntu via proot) direto no seu dispositivo: sem precisar de computador. 
+The assistant is cl0udly	O assistente é o cl0udly
+The cloud is fine.	A nuvem está bem.
+The cloud is just someone else's phone.	A nuvem é só o celular de outra pessoa.
+The floor is lava.	O chão é lava.
+The launcher may take a few seconds to refresh the icon.	O launcher pode levar alguns segundos para atualizar o ícone.
+The main agent decides how many helpers a task needs and which model each one uses. Simple tasks get none.	O agente principal decide quantos ajudantes uma tarefa precisa e qual modelo cada um usa. Tarefas simples não recebem nenhum.
+The main agent splits each task between your sub-agents, runs them in parallel, then checks and combines their work.	O agente principal divide cada tarefa entre seus subagentes, executa em paralelo e depois confere e combina o trabalho deles.
+The page didn't open	A página não abriu
+There is no try-catch.	Não há try-catch.
+The server listens on the local network with its password. The QR is in the Context panel.	O servidor escuta na rede local com a senha dele. O QR está no painel Contexto.
+The task was interrupted	A tarefa foi interrompida
+The terminal has you.	O terminal tem você.
+The window keeps Claude desktop's frame; a look repaints it and changes fonts and messages.	A janela mantém a moldura do Claude desktop; um look a repinta e muda fontes e mensagens.
+Thinking	Pensando
+this computer	este computador
+This permanently removes the conversation and its history.	Isso remove permanentemente a conversa e o histórico dela.
+this project	este projeto
+This time it's yours.	Desta vez é sua.
+Thought	Pensamento
+Time	Tempo
+Tip	Dica
+Title	Título
+Today	Hoje
+Together	Juntos
+Toggle sidebar	Alternar barra lateral
+Too slow!	Muito devagar!
+Transcript	Transcrição
+Transcript view	Visualização da transcrição
+Try again	Tentar novamente
+Try it	Experimente
+Tulip	Tulipa
+Turn off memory here	Desativar memória aqui
+Turn on memory here	Ativar memória aqui
+Unpin	Desafixar
+Update	Atualizar
+Update available	Atualização disponível
+Update didn't go through	A atualização não foi concluída
+Updated the plan	Plano atualizado
+Usage	Uso
+Use	Usar
+Used for new messages	Usado para novas mensagens
+Used in the greeting.	Usado na saudação.
+Use memory	Usar memória
+Uses the motion sensor while visible	Usa o sensor de movimento enquanto está visível
+Verbose	Verboso
+Vibes: immaculate.	Vibes: impecável.
+Vibration	Vibração
+View	Ver
+Violet	Violeta
+Voice mode	Modo de voz
+Waiting for the provider	Aguardando o provedor
+Waiting for you to approve…	Aguardando sua aprovação…
+Want me to clean it up?	Quer que eu limpe?
+Want one?	Quer um?
+Warm	Quente
+Was I snoring?	Eu estava roncando?
+Watch…	Observe…
+Watch closely…	Observe com atenção…
+Watch where I hide. Tap to start.	Veja onde eu me escondo. Toque para começar.
+Weekly	Semanal
+Welcome to my room.	Bem-vindo ao meu quarto.
+What are we building today?	O que vamos construir hoje?
+What are we making?	O que vamos criar?
+What it remembers	O que ele lembra
+What shall we write today?	O que vamos escrever hoje?
+What should cl0udly call you?	Como o cl0udly deve chamar você?
+What should cl0udly know about you?	O que o cl0udly deve saber sobre você?
+What's new	Novidades
+What's the case?	Qual é o caso?
+What's the plan?	Qual é o plano?
+What's up?	E aí?
+What the agent can use besides its own tools: connectors (MCP servers), skills, commands and agents.	O que o agente pode usar além das próprias ferramentas: conectores (servidores MCP), habilidades, comandos e agentes.
+What to remember	O que lembrar
+Where am I?	Onde eu estou?
+While the agent works (systemd-inhibit).	Enquanto o agente trabalha (systemd-inhibit).
+Whisper guesses it each time: any language, a few seconds slower.	O Whisper adivinha toda vez: qualquer idioma, alguns segundos mais lento.
+Whoa… the sky is spinning.	Uau… o céu está girando.
+Why so serious?	Por que tão sério?
+Wide	Largo
+Width	Largura
+Window	Janela
+Winter is coming.	O inverno está chegando.
+Witch hat	Chapéu de bruxa
+Worked	Funcionou
+Working	Trabalhando
+Working style	Estilo de trabalho
+Works on my cloud.	Funciona na minha nuvem.
+Write	Escrever
+Write a small script that 	Escreva um pequeno script que 
+Writing	Escrevendo
+Yes, delete all notes	Sim, excluir todas as notas
+You	Você
+You came to visit!	Você veio me visitar!
+You found me! Faster now.	Você me encontrou! Agora mais rápido.
+Your cl0udly	Seu cl0udly
+your computer	seu computador
+You're up to date	Você está em dia
+Your name	Seu nome
+Your panel has no tray, so closing the window quits.	Seu painel não tem bandeja, então fechar a janela encerra o app.
+Your plan	Seu plano
+Your task is running	Sua tarefa está rodando
+Your task is still running. Wanna play?	Sua tarefa ainda está rodando. Quer brincar?
+Your turn	Sua vez
+Zzz…	Zzz…
+Follows the phone's language	Segue o idioma do telefone
+This model's limit is used up for now	O limite deste modelo acabou por enquanto
+Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.	Os modelos gratuitos têm seu próprio limite diário no OpenCode. Outro modelo geralmente continua funcionando, e este volta depois.
+Details	Detalhes
+Timeline	Linha do tempo
+Nothing has happened in this chat yet.	Ainda não aconteceu nada neste chat.
+Attached files	Arquivos anexados
+now	agora
+Talk with cl0udly	Falar com cl0udly
+Listening…	Ouvindo…
+Thinking…	Pensando…
+Tap to interrupt	Toque para interromper
+Tap to talk	Toque para falar
+New sub-agent	Novo subagente
+Create	Criar
+OpenCode updates	Atualizações do OpenCode
+Check now	Verificar agora
+Checking for a new OpenCode…	Procurando um novo OpenCode…
+Checked once a day. A new build is tested first and takes over only when it works.	Verificado uma vez por dia. Um novo build é testado primeiro e só assume quando funciona.
+Go back to the previous version	Voltar para a versão anterior
+Go back	Voltar
+No previous version yet	Ainda não há versão anterior
+the models did not load	os modelos não carregaram
+the cl0udly plugin did not load	o plugin cl0udly não carregou
+no opencode binary in the archive	nenhum binário do OpenCode no arquivo
+it did not start	ele não iniciou
+Remember this?	Lembrar disso?
+Remembered	Lembrado
+Not saved	Não salvo
+Remember	Lembrar
+On its own	Por conta própria
+When asked	Quando pedido
+Only when asked	Somente quando pedido
+Saving	Salvando
+Offers what it heard about you as a card, you tap Remember	Oferece o que ouviu sobre você como um cartão, e você toca em Lembrar
+Ask: it offers what it heard about you as a card, you tap Remember. Only when asked: it saves when you say "remember".	Quando pedido: ele oferece o que ouviu sobre você como um cartão, e você toca em Lembrar. Somente quando pedido: ele salva quando você diz "lembrar".
+No	Não
+Chats and memory move between the phone and the computer by themselves when you're home	Os chats e a memória se movem sozinhos entre o telefone e o computador quando você está em casa
+Remember this? cards: the agent offers what it heard about you, you decide	Cartões "Lembrar disso?": o agente oferece o que ouviu sobre você, você decide
+Sub-agents work as a team: add them in the model picker and in +, they know the whole conversation	Os subagentes trabalham em equipe: adicione-os no seletor de modelos e no +, e eles conhecem a conversa inteira
+Photos, videos and audio from the agent show as small tiles; code and headings look like in Claude	Fotos, vídeos e áudio do agente aparecem como pequenos blocos; código e títulos aparecem como no Claude
+OpenCode updates itself, and you can go back to the previous version in Server settings	O OpenCode se atualiza sozinho, e você pode voltar para a versão anterior nas Configurações do servidor
+A dot on the menu breathes while the agent works and turns blue when the task is done	Um ponto no menu pulsa enquanto o agente trabalha e fica azul quando a tarefa termina
+Russian and English, voice talk with the cloud, a task timeline and limit warnings	Russo e inglês, conversa por voz com a nuvem, uma linha do tempo de tarefas e avisos de limite
+Settings and every section are in every look now	As configurações e todas as seções estão em todos os visuais agora
+New look: a night sky with pixel clouds, and a new launch screen	Novo visual: um céu noturno com nuvens pixeladas, e uma nova tela de inicialização
+Menus and windows open right where you tap, as floating cards	Os menus e as janelas abrem exatamente onde você toca, como cartões flutuantes
+The input has a thin frame and one button, grows smoothly and keeps a draft in every chat	O campo de entrada tem uma moldura fina e um botão, cresce suavemente e mantém um rascunho em cada chat
+Code in replies: line numbers, highlighting, copy, save and preview	Código nas respostas: números de linha, realce de sintaxe, copiar, salvar e visualizar
+Search finds words inside messages, whatever the letter case	A busca encontra palavras dentro das mensagens, não importa maiúsculas ou minúsculas
+A deleted chat can be brought back, and errors say what to do	Um chat excluído pode ser recuperado, e os erros dizem o que fazer
+Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Corrigido: o erro "OK" e o limite gratuito esgotado no GitHub Copilot, respostas inválidas do GPT-OSS
+The chat stays where you left it when you scroll up a little	O chat fica onde você deixou quando rola um pouco para cima
+Memory is off — OpenCode neither reads nor saves it	A memória está desligada: o OpenCode nem lê nem salva
+AMOLED black	Preto AMOLED
+Pure black in the dark theme	Preto puro no tema escuro
+Pure black in the dark theme, for OLED screens.	Preto puro no tema escuro, para telas OLED.
+Accent color	Cor de destaque
+Send button, links, toggles and highlights.	Botão de enviar, links, interruptores e realces.
+Amber	Âmbar
+Coral	Coral
+Your own server	Seu próprio servidor
+Ollama, vLLM, LM Studio, any OpenAI or Anthropic API	Ollama, vLLM, LM Studio, qualquer API OpenAI ou Anthropic
+Pollinations key	Chave do Pollinations
+Pollinations works again with a key	O Pollinations funciona novamente com uma chave
+Pollinations works again with a key from enter.pollinations.ai.	O Pollinations funciona novamente com uma chave de enter.pollinations.ai.
+Copilot and OpenCode's free ones	Os gratuitos do Copilot e do OpenCode
+Find models	Buscar modelos
+Asking the server…	Perguntando ao servidor…
+Show in the model menu	Mostrar no menu de modelos
+Get a key	Obter uma chave
+Add a server	Adicionar um servidor
+Add key	Adicionar chave
+Ollama, vLLM, LM Studio, llama.cpp: anything with an OpenAI or Anthropic API.	Ollama, vLLM, LM Studio, llama.cpp: qualquer coisa com uma API OpenAI ou Anthropic.
+New agent	Novo agente
+Its own model, instructions and permissions	Seu próprio modelo, instruções e permissões
+Its own model, instructions and permissions.	Seu próprio modelo, instruções e permissões.
+The one picked in the chat	O escolhido no chat
+Instructions	Instruções
+May do without asking	Pode fazer sem perguntar
+Edit files	Editar arquivos
+Run commands	Executar comandos
+Open web pages	Abrir páginas da web
+Allow	Permitir
+Never	Nunca
+Saving…	Salvando…
+Profiles	Perfis
+Save the current setup	Salvar a configuração atual
+The model, agent and permission mode you use now	O modelo, o agente e o modo de permissão que você usa agora
+Name the profile	Dê um nome ao perfil
+A model, an agent and a permission mode under one name, switched in one tap from the model menu.	Um modelo, um agente e um modo de permissão sob um nome, alternados com um toque no menu de modelos.
+Integrations	Integrações
+Telegram, Discord and other bots	Telegram, Discord e outros bots
+Save and start	Salvar e iniciar
+Log	Log
+Copy as Markdown	Copiar como Markdown
+Attach as context	Anexar como contexto
+Pin as chapter	Fixar como capítulo
+Remove chapter	Remover capítulo
+Chapters	Capítulos
+Mega search	Mega busca
+Add a hint while it searches	Adicionar uma dica enquanto ele busca
+Free options	Opções gratuitas
+Edit an earlier message?	Editar uma mensagem anterior?
+Undo from here?	Desfazer a partir daqui?
+Undo from here	Desfazer a partir daqui
+Undo	Desfazer
+Restore	Restaurar
+Undone. Your next message makes it final.	Desfeito. Sua próxima mensagem torna isso definitivo.
+Until you send the next message, Restore brings it all back.	Até você enviar a próxima mensagem, Restaurar traz tudo de volta.
+The chat goes back to this message and the agent answers your new text.	O chat volta para esta mensagem e o agente responde seu novo texto.
+The chat goes back to before this reply.	O chat volta para antes desta resposta.
+Nothing after it is lost.	Nada depois disso é perdido.
+Anything it sent to websites stays sent.	O que ele enviou para sites continua enviado.
+Edit message	Editar mensagem
+The chat goes back to it	O chat volta para ela
+Its messages go, the files come back	As mensagens dele vão embora, os arquivos voltam
+Editing a message: the chat goes back to it	Editando uma mensagem: o chat volta para ela
+Git	Git
+Commit all	Fazer commit de tudo
+Committing…	Fazendo commit…
+Pull	Pull
+Push	Push
+Pulling…	Fazendo pull…
+Pushing…	Fazendo push…
+Refresh	Atualizar
+Last commits	Últimos commits
+No changes	Sem alterações
+What changed	O que mudou
+Start a repository here	Iniciar um repositório aqui
+This folder isn't a git repository yet.	Esta pasta ainda não é um repositório git.
+up to date	em dia
+Changes, commit, pull and push in this chat's folder	Alterações, commit, pull e push na pasta deste chat.
+Tasks	Tarefas
+No tasks yet	Nenhuma tarefa ainda
+Time as HH:MM	Hora como HH:MM
+Look and feel	Aparência
+Fonts, spacing, chat background, quick replies	Fontes, espaçamento, fundo do chat, respostas rápidas
+Replies	Respostas
+Reply font	Fonte das respostas
+The look's own	A do visual
+Look's own	Do visual
+Sans	Sem serifa
+Serif	Com serifa
+Monospace	Monoespaçada
+Mono	Mono
+Line spacing	Espaçamento entre linhas
+Tight	Apertado
+Loose	Solto
+Space between messages	Espaço entre mensagens
+Roomy	Amplo
+Chat background	Fundo do chat
+Pick a picture	Escolher uma imagem
+Change the picture	Trocar a imagem
+Shown behind the chat, covered so text stays readable	Exibida atrás do chat, coberta para o texto continuar legível
+Shown behind the chat, covered so text stays readable.	Exibida atrás do chat, coberta para o texto continuar legível.
+How much it's covered	O quanto ela está coberta
+Remove the picture	Remover a imagem
+Picture	Imagem
+Pick	Escolher
+Change	Trocar
+Remove	Remover
+Quick replies	Respostas rápidas
+Above the input	Acima do campo
+One tap sends a phrase you use often	Um toque envia uma frase que você usa com frequência
+One click sends a phrase you use often.	Um clique envia uma frase que você usa com frequência.
+One per line	Uma por linha
+Explain simpler	Explique de forma mais simples
+Fix it	Corrija
+Share the look	Compartilhar o visual
+Copy theme	Copiar tema
+Paste theme	Colar tema
+Theme as text	Tema como texto
+Interface, colors, fonts and spacing as text to send	Interface, cores, fontes e espaçamento como texto para enviar
+Interface, colors, fonts and spacing, to send or to keep.	Interface, cores, fontes e espaçamento, para enviar ou guardar.
+Apply a theme someone sent you	Aplicar um tema que alguém enviou para você
+Theme applied	Tema aplicado
+Theme copied	Tema copiado
+The clipboard has no cl0udly theme	A área de transferência não tem nenhum tema do cl0udly
+Paste	Colar
+Reflect	Refletir
+Past week	Última semana
+Past month	Último mês
+Past year	Último ano
+No chats in this time yet. Come back after a few.	Ainda não há chats nesse período. Volte depois de alguns.
+Your time with cl0udly	Seu tempo com o cl0udly
+Most active day	Dia mais ativo
+Peak hour	Horário de pico
+Days with cl0udly	Dias com o cl0udly
+Longest streak	Maior sequência
+Chats per day	Chats por dia
+What about	Sobre o quê
+Folders	Pastas
+cl0udly can put this into words: it starts a chat with these numbers and your chat names.	O cl0udly pode colocar isso em palavras: ele inicia um chat com esses números e os nomes dos seus chats.
+Write my summary	Escrever meu resumo
+Starting…	Iniciando…
+Couldn't start the chat	Não foi possível iniciar o chat
+Research	Pesquisa
+Talk	Conversa
+Sunday	Domingo
+Monday	Segunda-feira
+Tuesday	Terça-feira
+Wednesday	Quarta-feira
+Thursday	Quinta-feira
+Friday	Sexta-feira
+Saturday	Sábado
+Layout	Layout
+Tabs, chat groups, the + menu, files under replies	Abas, grupos de chats, o menu +, arquivos abaixo das respostas
+Tabs at the bottom	Abas na parte inferior
+Show tabs	Mostrar abas
+The side menu still opens every section	O menu lateral ainda abre todas as seções
+Keep them in chats	Mantê-las nos chats
+Off: a chat takes the whole screen	Desativado: um chat ocupa a tela inteira
+Chat list	Lista de chats
+Group chats	Agrupar chats
+By day	Por dia
+By state	Por estado
+By folder	Por pasta
+No groups	Sem grupos
+Side menu	Menu lateral
+Sections, Reflect among them, and what the list shows	Seções, Refletir entre elas e o que a lista mostra
+Message field	Campo de mensagem
+The + button	O botão +
+A small menu, the rest under More	Um menu pequeno, o restante em Mais
+The full sheet	O painel completo
+Small menu	Menu pequeno
+Full sheet	Painel completo
+Folder and branch above it	Pasta e branch acima
+In code chats; a tap opens Git	Em chats de código; um toque abre o Git
+Hold the mic to dictate	Segure o microfone para ditar
+Let go and the words go into the field	Solte e as palavras vão para o campo
+Replies and search	Respostas e busca
+Changed files under a reply	Arquivos alterados abaixo de uma resposta
+A Files button that lists and opens them	Um botão Arquivos que lista e abre os arquivos
+Search finds projects	A busca encontra projetos
++ and − in changes	+ e − nas alterações
+Code text size	Tamanho do texto do código
+Everything here only changes how the app is laid out; nothing is sent anywhere.	Tudo aqui só muda o layout do app; nada é enviado a lugar nenhum.
+Needs you	Precisa de você
+New replies	Novas respostas
+Other	Outros
+Archived	Arquivados
+Search chats, projects and memory	Pesquisar chats, projetos e memória
+Camera	Câmera
+Photos	Fotos
+Files in this chat	Arquivos neste chat
+Nothing changed yet.	Nada mudou ainda.
+Dictate, or hold to talk	Dite ou segure para falar
+Wrap long lines	Quebrar linhas longas
+Yesterday	Ontem
+Earlier	Anteriores
+Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft	Correção importante: erro 413 com Pollinations, travamentos, o campo de entrada ocultando um rascunho
+Reflect: your time with cl0udly over a week, a month or a year	Reflita: seu tempo com cl0udly ao longo de uma semana, um mês ou um ano
+Tabs at the bottom, chats grouped by day, state or folder, a small + menu	Abas na parte inferior, chats agrupados por dia, estado ou pasta, um pequeno menu +
+A Files button under a reply; folder and branch above the input in code chats	Um botão Arquivos sob uma resposta; pasta e branch acima do campo em chats de código
+Hold the mic to dictate; code wrap, + and − in changes, text size	Segure o microfone para ditar; quebra de linha em código, + e − nas alterações, tamanho do texto
+Your own server, agent editing, profiles, integrations, plots, edit or undo a message	Seu próprio servidor, edição por agente, perfis, integrações, gráficos, editar ou desfazer uma mensagem
+All of it is in Settings → Layout, each one can be turned off	Tudo isso está em Configurações → Layout, cada item pode ser desativado
+Alternative Claude	Claude alternativo
+The new Claude app, one to one	O novo app Claude, de um para um
+Type or hold to talk	Digite ou segure para falar
+Reply or hold to talk	Responda ou segure para falar
+Let's noodle	Vamos pensar
+What needs fixing?	O que precisa ser corrigido?
+Last 14 days, estimated	Últimos 14 dias, estimado
+Models, last 30 days, estimated	Modelos, últimos 30 dias, estimado
+OpenCode Go, from opencode.ai	OpenCode Go, de opencode.ai
+OpenCode Go, estimated	OpenCode Go, estimado
+Your limits, estimated	Seus limites, estimados
+How this is counted	Como isso é contabilizado
+With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console, including usage from other devices. Without a key the app adds up the list price of every reply that passed through this server over rolling windows of 5 hours, 7 days and 30 days and compares it with the limits you set ($12 / $30 / $60 by default); usage elsewhere is not seen then. Per-model and per-day costs are always that estimate.	Com uma chave do OpenCode Go, os três limites são lidos do opencode.ai: as mesmas porcentagens e horários de reinício do opencode.ai/console, incluindo o uso de outros dispositivos. Sem uma chave, o app soma o preço de tabela de cada resposta que passou por este servidor em janelas contínuas de 5 horas, 7 dias e 30 dias e compara com os limites que você definiu ($12 / $30 / $60 por padrão); o uso em outros lugares não é visto nesse caso. Os custos por modelo e por dia são sempre essa estimativa.
+Space used	Espaço usado
+Counting…	Contando…
+git, ripgrep, curl, python3, about 120 MB	git, ripgrep, curl, python3, cerca de 120 MB
+Install compilers	Instalar compiladores
+gcc, g++, make for building code, about 250 MB	gcc, g++, make para compilar código, cerca de 250 MB
+Freeing…	Liberando…
+Previous OpenCode	OpenCode anterior
+Package cache	Cache de pacotes
+Your chats and projects	Seus chats e projetos
+Ubuntu and installed tools	Ubuntu e ferramentas instaladas
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update) and downloaded packages. Chats, projects and settings stay.	Liberar espaço apaga o OpenCode anterior (ele também é removido sozinho três dias após uma atualização) e os pacotes baixados. Chats, projetos e configurações permanecem.
+Go limits come from opencode.ai: the same percents as the console	Os limites do Go vêm do opencode.ai: as mesmas porcentagens do console
+Sending is smooth: no jumps with text or pictures, the reply types out evenly	O envio é suave: sem saltos com texto ou imagens, a resposta é digitada de forma uniforme
+Your message goes to the top with room below for the reply, like in Claude	Sua mensagem vai para o topo com espaço abaixo para a resposta, como no Claude
+Space used in Local server: see where it went and free it up	Espaço usado no servidor local: veja para onde foi e libere espaço
+The agent knows your time zone	O agente sabe seu fuso horário
+New look: Alternative Claude	Novo visual: Claude alternativo
+Signing in to OpenCode no longer drops you back to the start on Xiaomi and other phones	Fazer login no OpenCode não faz mais você voltar ao início em Xiaomi e outros celulares
+A long model name no longer shrinks the send button	Um nome de modelo longo não encolhe mais o botão de enviar
+Replies without sections	Respostas sem seções
+Split replies into sections	Dividir respostas em seções
+Drawing a chart…	Desenhando um gráfico…
+Drawing a picture…	Desenhando uma imagem…
+Something else	Outra coisa
+cl0udly has a new look	O cl0udly tem um visual novo
+cl0udly is updated	O cl0udly foi atualizado
+Calm paper colors, bigger menus, smoother chat. Made in the almost style.	Cores de papel calmas, menus maiores, chat mais suave. No estilo almost.
+Here is what changed in this version.	Veja o que mudou nesta versão.
+Got it	Entendi
+Try the new design?	Experimentar o novo design?
+You can go back any time in Settings, Interface.	Você pode voltar quando quiser em Configurações, Interface.
+Try it	Experimentar
+Keep the old one	Manter o antigo
+A new look in the almost style: paper colors, bigger menus and settings, calm animations	Um visual novo no estilo almost: cores de papel, menus e configurações maiores, animações calmas
+Charts and pictures right in a reply: ask for a graph or a drawing	Gráficos e imagens direto na resposta: peça um gráfico ou um desenho
+Long replies split into cards at each heading, toggle it in the chat's menu	Respostas longas divididas em cartões por título, ative no menu do chat
+The agent's question pops up like in Claude, with a mic for your own answer	A pergunta do agente aparece como no Claude, com microfone para sua resposta
+A smoother input: sizes like in Claude, the keyboard always comes up	Campo de texto mais alinhado: tamanhos como no Claude, o teclado sempre aparece
+Brazilian Portuguese	Português do Brasil
+Files the agent wrote show up in Artifacts even without git	Arquivos escritos pelo agente aparecem em Artefatos mesmo sem git

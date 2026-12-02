@@ -39,6 +39,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,12 +85,13 @@ val LocalInTopBar = compositionLocalOf { false }
 
 /** Kimi round button: a dark circle with a thin outline. */
 @Composable
-fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text) {
+fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = app.ocmobile.ui.theme.iconLabel(icon)) {
     val c = Oc.c
     Box(
-        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick)
+            .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
-    ) { Ico(icon, tint = tint, size = 22.dp) }
+    ) { TopBarIcon(icon, tint, 22.dp) }
 }
 
 /** Model pill in the header: "OpenCode" and the model in grey, like "Kimi K2.8 Preview". */
@@ -96,13 +102,20 @@ fun KimiModelPill(onClick: () -> Unit) {
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
     Row(
-        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f))
+        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape)
+            .background(if (Oc.almost) androidx.compose.ui.graphics.Color.Transparent else c.surfaceHigh.copy(alpha = 0.7f))
             .border(1.dp, c.border, CircleShape).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt("OpenCode", size = 17.sp, maxLines = 1)   // the model runs through OpenCode, so that's what we say, in any look
-        Spacer(Modifier.width(7.dp))
-        Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, color = c.textDim, maxLines = 1)
+        if (prefs.megaEnabled && prefs.megaArmed) {
+            Txt("Mega search", size = 17.sp, maxLines = 1)
+            Spacer(Modifier.width(7.dp))
+            Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
+        } else {
+            Txt("OpenCode", size = 17.sp, maxLines = 1)   // the model runs through OpenCode, so that's what we say, in any look
+            Spacer(Modifier.width(7.dp))
+            Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, color = c.textDim, maxLines = 1)
+        }
     }
 }
 
@@ -202,50 +215,34 @@ fun KimiBall(modifier: Modifier, thinking: Boolean = false) {
 
 private enum class Mood { Idle, Happy, Angry, Sleep }
 
-/** Quick-action chips above the input (horizontal scroll). */
-@Composable
-fun KimiQuickChips(nav: Nav, code: Boolean, onPick: (String) -> Unit) {
-    val c = Oc.c
-    val items: List<Triple<String, ImageVector, () -> Unit>> = listOf(
-        Triple("New project", Ic.FilePlus) { nav.push(Route.Projects) },
-        Triple("Code", Ic.Code) { nav.root(Route.Code) },
-        Triple("Scheduled", Ic.Clock2) { nav.root(Route.Scheduled) },
-        Triple("Write", Ic.Edit) { onPick("Help me write ") },
-        Triple("Search the web", Ic.Globe) { onPick("Search the web for ") },
-    )
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.forEach { (label, icon, act) ->
-            Row(
-                Modifier.height(50.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.75f)).tap(scale = 0.96f, onClick = act).padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Ico(icon, tint = c.textDim, size = 20.dp)
-                Spacer(Modifier.width(9.dp))
-                Txt(label, size = 16.sp)
-            }
-        }
-    }
-}
-
 // ---------- model picker: a card drops from the top ----------
 
 @Composable
-fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
+fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
     var page by remember { mutableStateOf("main") }
+    // a short choice (reasoning level, mode) opens right in the panel as a sheet from below, like in Kimi
+    var drop by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val agents by Graph.catalog.agents.collectAsState()
     LaunchedEffect(Unit) { if (agents.isEmpty()) runCatching { Graph.catalog.refresh() } }
     val current = Graph.catalog.model(prefs.providerId, prefs.modelId)
+    val agentList = agents.filter { it.mode != "subagent" && !it.hidden }.map { it.name to it.description }
+        .ifEmpty { listOf("build" to "Makes changes and runs commands", "plan" to "Reads and plans, doesn't change files") }
+    fun pickAgent(name: String) {
+        prefs.agent = name
+        scope.launch { runCatching { Graph.api.patchConfig(kotlinx.serialization.json.buildJsonObject { put("default_agent", kotlinx.serialization.json.JsonPrimitive(name)) }) } }
+    }
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
     val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId) {
         val out = LinkedHashMap<String, Pair<String, ModelInfo>>()
         fun add(pid: String, m: ModelInfo?) { if (m != null) out.putIfAbsent("$pid/${m.id}", pid to m) }
-        add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
+        // the order of the recent list, not "selected first": the picked model stays where it was
         prefs.recentModels.split(',').filter { it.contains('/') }.forEach { k -> add(k.substringBefore('/'), Graph.catalog.model(k.substringBefore('/'), k.substringAfter('/'))) }
+        add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
         providers.firstOrNull { it.id == prefs.providerId }?.models?.values?.sortedByDescending { it.release_date ?: "" }?.forEach { add(prefs.providerId, it) }
         out.values.take(3).toList()
     }
@@ -267,8 +264,9 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
                         (androidx.compose.animation.slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 * dir } + androidx.compose.animation.fadeOut(tween(140)))
                 }) { pg ->
                     Column {
-                        if (pg != "main") KimiBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; else -> "More models" }) { page = "main" }
+                        if (pg != "main") KimiBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
                         when (pg) {
+                            "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { app.ocmobile.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
                             "effort" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
                                 KimiPanelRow("Default", "Let the model decide", prefs.variant.isBlank()) { prefs.variant = ""; page = "main" }
                                 current?.variantNames.orEmpty().forEach { n ->
@@ -304,21 +302,69 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
                                     }
                                 }
                             }
-                            else -> Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState())) {
+                            else -> Box {
+                            val dim by androidx.compose.animation.core.animateFloatAsState(if (drop != null) 0.35f else 1f, tween(160), label = "dim")
+                            Column(Modifier.heightIn(max = 600.dp).graphicsLayer { alpha = dim }.verticalScroll(rememberScrollState())) {
                                 if (featured.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
                                 featured.forEach { (pid, m) ->
-                                    val sel = prefs.providerId == pid && prefs.modelId == m.id
+                                    val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
                                     KimiPanelRow(m.name.ifBlank { m.id }, describe(m), sel) {
                                         pickModel(pid, m)
                                         onDismiss()
                                     }
                                 }
+                                // saved setups: one tap switches model, agent and permission mode together
+                                app.ocmobile.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
+                                    KimiDivider()
+                                    list.forEach { pr -> KimiPanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && app.ocmobile.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; app.ocmobile.data.Profiles.apply(pr); onDismiss() } }
+                                }
+                                if (prefs.megaEnabled) {
+                                    KimiDivider()
+                                    KimiPanelRow("Mega search  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
+                                }
                                 KimiDivider()
                                 KimiNavRow("More models", null) { page = "all" }
                                 KimiDivider()
+                                KimiNavRow("Sub-agents", teamLabel()) { page = "team" }; KimiDivider()
                                 if (current != null && current.variantNames.isNotEmpty())
-                                    KimiNavRow("Reasoning level", prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() }) { page = "effort" }
-                                KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { page = "agent" }
+                                    KimiNavRow("Reasoning level", prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() }) { drop = "effort" }
+                                KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
+                            }
+                            // a tap on the dimmed list closes the choice
+                            if (drop != null) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null) { drop = null })
+                            var shownDrop by remember { mutableStateOf("effort") }
+                            drop?.let { shownDrop = it }
+                            androidx.compose.animation.AnimatedVisibility(
+                                drop != null, Modifier.align(Alignment.BottomCenter),
+                                enter = androidx.compose.animation.slideInVertically(tween(180, easing = FastOutSlowInEasing)) { it / 3 } + androidx.compose.animation.fadeIn(tween(140)),
+                                exit = androidx.compose.animation.slideOutVertically(tween(140)) { it / 3 } + androidx.compose.animation.fadeOut(tween(100)),
+                            ) {
+                                val effort = shownDrop == "effort"
+                                Column(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.surfaceHigh)
+                                        .border(1.dp, c.border, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                                        .clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
+                                ) {
+                                    // the same row, now open: a tap folds it back
+                                    Row(
+                                        Modifier.fillMaxWidth().tap(scale = 1f) { drop = null }.padding(horizontal = 28.dp, vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Txt(if (effort) "Reasoning level" else "Mode", Modifier.weight(1f), size = 17.sp, weight = FontWeight.Medium, maxLines = 1)
+                                        Txt(if (effort) prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() } else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
+                                        Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 20.dp)
+                                    }
+                                    KimiDivider()
+                                    if (effort) {
+                                        KimiPanelRow("Standard", "Let the model decide", prefs.variant.isBlank()) { prefs.variant = ""; drop = null }
+                                        current?.variantNames.orEmpty().forEach { n ->
+                                            KimiPanelRow(n.replaceFirstChar { it.uppercase() }, if (n == "high" || n == "max") "Thinks longer, answers slower" else null, prefs.variant == n) { prefs.variant = n; drop = null }
+                                        }
+                                    } else agentList.forEach { (name, desc) ->
+                                        KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
+                                    }
+                                }
+                            }
                             }
                         }
                     }
@@ -385,70 +431,6 @@ private fun KimiNavRow(title: String, value: String?, onClick: () -> Unit) {
 @Composable
 private fun KimiDivider() = Box(Modifier.padding(horizontal = 28.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Oc.c.text.copy(alpha = 0.1f)))
 
-// ---------- "+" sheet: tiles and sections ----------
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun KimiAddSheet(
-    nav: Nav,
-    onDismiss: () -> Unit,
-    onCamera: () -> Unit,
-    onPhotos: () -> Unit,
-    onFiles: () -> Unit,
-    onVoice: (() -> Unit)?,
-) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    fun close(after: () -> Unit) { scope.launch { state.hide() }.invokeOnCompletion { onDismiss(); after() } }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = c.surfaceHigh, shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp), dragHandle = null) {
-        Column(Modifier.navigationBarsPadding().padding(top = 26.dp, bottom = 16.dp)) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KimiTile("Camera", Ic.Camera) { onDismiss(); onCamera() }
-                KimiTile("Photos", Ic.Image) { onDismiss(); onPhotos() }
-                KimiTile("Local file", Ic.FileUp) { onDismiss(); onFiles() }
-                if (onVoice != null) KimiTile("Call", Ic.Phone) { onDismiss(); onVoice() }
-                KimiTile("Devices", Ic.Laptop) { close { nav.push(Route.Code) } }
-            }
-            Spacer(Modifier.height(18.dp))
-            KimiSheetRow(Ic.Puzzle, "Connectors", "Connect apps and databases to automate what you do") { close { nav.push(Route.Connectors) } }
-            KimiSheetRow(Ic.Scroll, "Skills", "Reuse specialised skills to get tasks done reliably") { close { nav.push(Route.Skills) } }
-            KimiSheetRow(Ic.Clock2, "Scheduled", "OpenCode runs a task on its own at the time you pick") { close { nav.root(Route.Scheduled) } }
-            KimiSheetRow(Ic.Shield, "Permissions", mapOf("ask" to "Asks before every change", "edits" to "Edits files freely, asks before commands", "auto" to "Runs everything without asking")[prefs.permissionMode] ?: "") { close { nav.push(Route.PermissionsCfg) } }
-        }
-    }
-}
-
-@Composable
-private fun KimiTile(label: String, icon: ImageVector, onClick: () -> Unit) {
-    val c = Oc.c
-    Column(
-        Modifier.size(112.dp).clip(RoundedCornerShape(28.dp)).background(c.text.copy(alpha = 0.07f)).tap(scale = 0.96f, onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Ico(icon, size = 26.dp)
-        Spacer(Modifier.height(10.dp))
-        Txt(label, size = 16.sp, align = TextAlign.Center, maxLines = 2, lineHeight = 20.sp)
-    }
-}
-
-@Composable
-private fun KimiSheetRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    val c = Oc.c
-    Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 26.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Ico(icon, tint = c.text, size = 24.dp)
-        Spacer(Modifier.width(20.dp))
-        Column(Modifier.weight(1f)) {
-            Txt(title, size = 18.sp, weight = FontWeight.SemiBold)
-            Txt(sub, Modifier.padding(top = 3.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-        }
-        Spacer(Modifier.width(10.dp))
-        Ico(Ic.ChevronRight, tint = c.textDim, size = 20.dp)
-    }
-}
-
-/** Kimi's empty home screen: the ball, a greeting by name and a blue pill under it. */
 @Composable
 fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
     val c = Oc.c
@@ -470,3 +452,151 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
         }
     }
 }
+
+/**
+ * "Add to session" in the cl0udly and Kimi looks: the same floating panel as the model picker, only
+ * rising from the input instead of dropping from the top bar, with the same pages sliding in and out.
+ */
+@Composable
+fun KimiAddPanel(
+    onDismiss: () -> Unit,
+    sessionId: String?,
+    nav: Nav,
+    onCamera: () -> Unit,
+    onPhotos: () -> Unit,
+    onFiles: () -> Unit,
+    onVoice: (() -> Unit)?,
+    /** Opened from the + menu's More: what that menu already has (attach, Connectors, Skills) isn't repeated. */
+    fromMenu: Boolean = false,
+) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    val scope = rememberCoroutineScope()
+    var page by remember { mutableStateOf("main") }
+    val agents by Graph.catalog.agents.collectAsState()
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
+    var memHere by remember { mutableStateOf(prefs.memoryOn(sessionId)) }
+    fun go(to: () -> Unit) { onDismiss(); to() }
+    val permLabel = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
+            Column(
+                Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
+                    .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * 24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
+                    .clip(RoundedCornerShape(32.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(32.dp))
+                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .animateContentSize(tween(240, easing = FastOutSlowInEasing))
+                    .padding(vertical = 10.dp),
+            ) {
+                androidx.compose.animation.AnimatedContent(page, label = "add", transitionSpec = {
+                    val dir = if (targetState != "main") 1 else -1
+                    (androidx.compose.animation.slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 3 * dir } + androidx.compose.animation.fadeIn(tween(200))) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 * dir } + androidx.compose.animation.fadeOut(tween(140)))
+                }) { pg ->
+                    Column(Modifier.heightIn(max = 620.dp).verticalScroll(rememberScrollState())) {
+                        when (pg) {
+                            "perm" -> {
+                                KimiBackRow("Permission") { page = "main" }
+                                listOf(
+                                    Triple("ask", "Ask", "Confirm every file edit and command"),
+                                    Triple("edits", "Auto-edit", "Edit files freely, ask before commands and web"),
+                                    Triple("auto", "Auto", "Run everything without asking"),
+                                ).forEach { (k, l, d) ->
+                                    KimiPanelRow(l, d, prefs.permissionMode == k) {
+                                        prefs.permissionMode = k
+                                        if (sessionId != null) scope.launch {
+                                            runCatching {
+                                                Graph.api.setSessionPermission(sessionId, Graph.chats.session(sessionId)?.directory,
+                                                    Graph.chats.permissionRules(k, sessionId) ?: kotlinx.serialization.json.JsonArray(emptyList()))
+                                            }
+                                        }
+                                        page = "main"
+                                    }
+                                }
+                            }
+                            "agent" -> {
+                                KimiBackRow("Agent") { page = "main" }
+                                agents.filter { it.mode != "subagent" && !it.hidden }.ifEmpty { agents }.forEach { a ->
+                                    KimiPanelRow(a.name.replaceFirstChar { it.uppercase() }, a.description, prefs.agent == a.name) { prefs.agent = a.name; page = "main" }
+                                }
+                            }
+                            else -> {
+                                // what to attach: three round buttons, like the input's own (the + menu already has them)
+                                if (!fromMenu) {
+                                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        AddTile("Camera", Ic.Camera, Modifier.weight(1f)) { go(onCamera) }
+                                        AddTile("Photos", Ic.Image, Modifier.weight(1f)) { go(onPhotos) }
+                                        AddTile("Files", Ic.FileUp, Modifier.weight(1f)) { go(onFiles) }
+                                    }
+                                    KimiDivider()
+                                }
+                                // no Agent and Plan mode rows: build and plan switch from the top of the chat
+                                KimiNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
+                                KimiDivider()
+                                KimiNavRow("Sub-agents", teamLabel()) { go { nav.push(Route.Team) } }
+                                if (!fromMenu) {
+                                    KimiNavRow("Connectors", null) { go { nav.push(Route.Connectors) } }
+                                    KimiNavRow("Skills", null) { go { nav.push(Route.Skills) } }
+                                }
+                                KimiNavRow("Scheduled", null) { go { nav.root(Route.Scheduled) } }
+                                KimiNavRow("Devices", null) { go { nav.push(Route.Code) } }
+                                if (onVoice != null) KimiNavRow("Call", null) { go(onVoice) }
+                                KimiDivider()
+                                KimiToggleRow("Memory", prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); app.ocmobile.data.Memory.sync() }
+                                if (sessionId != null && prefs.memoryEnabled) KimiToggleRow("Memory in this chat", memHere) { memHere = it; Graph.chats.setChatMemory(sessionId, it) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddTile(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    val c = Oc.c
+    Column(
+        modifier.clip(RoundedCornerShape(24.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.95f, onClick = onClick).padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) { Ico(icon, size = 24.dp) }
+        Spacer(Modifier.height(8.dp))
+        Txt(label, size = 16.sp)
+    }
+}
+
+@Composable
+private fun KimiToggleRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().tap(scale = 1f) { onChange(!on) }.padding(horizontal = 28.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(title, Modifier.weight(1f), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
+        OcSwitch(on, onChange)
+    }
+}
+
+/** Three things to ask, under the greeting of a new chat; a different three every time. Tapping one puts it in the input. */
+@Composable
+fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
+    val c = Oc.c
+    val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
+    Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ideas.forEach { t ->
+            Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)
+            }
+        }
+    }
+}
+
+private val CHAT_IDEAS = listOf(
+    "Plan my week from a messy list", "Explain something like I'm new to it", "Write a short message for me",
+    "Help me choose between two options", "Sum up a long text I paste", "Make a packing list for a trip",
+    "Turn my notes into a clear plan", "Ask me questions to find a gift idea",
+)
+
+private val CODE_IDEAS = listOf(
+    "Make a small web page with a button", "Find and fix a bug in my project", "Explain what this repo does",
+    "Write a script that renames my photos", "Add tests to a file", "Set up a new project for me",
+    "Make a tiny game I can play here", "Clean up messy code without changing it",
+)

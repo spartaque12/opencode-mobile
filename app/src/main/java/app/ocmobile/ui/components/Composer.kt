@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawBehind
@@ -41,6 +42,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +54,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +84,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 class ComposerState {
+    /** The small + menu (Settings → Layout); its More opens the full one ([showAdd]). */
+    var showPlus by mutableStateOf(false)
     /** Text together with the cursor: the "/" menu opens where the cursor is, not only at the start. */
     var input by mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(""))
     var text: String
@@ -118,6 +134,8 @@ fun ComposerHost(
     dashed: Boolean = false,
     modifier: Modifier = Modifier,
     onVoice: (() -> Unit)? = null,
+    /** Over the chat, which shows a little through it. */
+    floating: Boolean = false,
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -146,6 +164,14 @@ fun ComposerHost(
         if (ok && u != null) state.attachments.add(Attachments.describe(ctx, u))
     }
 
+    val terminal = Oc.terminal
+    fun openPlus() { if (prefs.plusStyle == "popover" && !terminal) state.showPlus = true else state.showAdd = true }
+    fun openCamera() {
+        val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
+        val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        cameraUri = u
+        camera.launch(u)
+    }
     val model = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)
     val modelName = model?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Select model" }
     val (dict, startDict) = rememberDictation()
@@ -160,6 +186,25 @@ fun ComposerHost(
     val sendCol = Oc.look.sendColor?.invoke(c)
     // in Messenger/Hairline/Cards/Notebook the send button is colored too; in ChatGPT/Kimi it's white, like the originals
     val readyCol = if (Oc.look.compact) null else sendCol
+    var focused by remember { mutableStateOf(false) }
+    // cl0udly: a hairline that darkens a little while you type, no glow
+    // cl0udly: the keyboard going away (back, swipe) ends typing, so a short draft folds back into one line
+    if (look == "cloud") {
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+        val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+        var imeSeen by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(imeUp) {
+            if (imeUp) imeSeen = true
+            else if (imeSeen) { imeSeen = false; if (focused) focusManager.clearFocus() }
+        }
+    }
+    // the field folds back into one line only when it's empty: any draft or attachment keeps it open when the keyboard goes away
+    val longDraft = state.text.isNotEmpty() || state.attachments.isNotEmpty()
+    // new design: the frame turns ink while typing, like the fields on the almost site
+    val almost = Oc.almost
+    val kb = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val fieldFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val cloudEdge by animateColorAsState(if (focused) (if (almost) c.text else c.textDim.copy(alpha = 0.6f)) else c.border, tween(120), label = "edge")
 
     Column(modifier) {
     SlashMenu(state, nav)
@@ -169,32 +214,98 @@ fun ComposerHost(
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .animateContentSize(tween(140))
+            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
-            .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
+            .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
                 when {
                     dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
-                    // Hairline: an empty 1px frame; Notebook: no frame, just a rule on top, like a line in a notebook
-                    look == "hairline" -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
-                    look == "notebook" -> Modifier.drawBehind { drawRect(c.accent.copy(alpha = 0.55f), size = androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx())) }
                     compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
                     Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
                     Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
+                    look == "cloud" -> Modifier.border(1.dp, cloudEdge, Oc.round(30.dp))
                     else -> Modifier.border(1.5.dp, c.border, Oc.round(30.dp))
                 },
             ),
     ) {
-        if (state.attachments.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                state.attachments.toList().forEach { a -> AttachmentChip(a) { state.attachments.remove(a) } }
+        // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
+        // away instead of snapping, and the chat behind does not jump by its height
+        Box(Modifier.fillMaxWidth().then(if (look == "cloud") Modifier.animateContentSize(tween(140)) else Modifier)) {
+            if (state.attachments.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AttachmentStrip(state.attachments)
+                }
             }
         }
-        if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color.Transparent)
+        if (look == "cloud" && !dict.active) {
+            val ready = busy || state.canSend
+            // the call lives in + → Call; here the button only sends or stops
+            val voice = false
+            val stopping = busy && !state.canSend
+            CloudInput(
+                // while typing, and while a draft longer than a line waits with the keyboard down
+                expanded = focused || longDraft,
+                hint = costHintText(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size),
+                micShown = true,
+                field = {
+                    // grows line by line instead of jumping; past six lines it scrolls inside
+                    // the whole line takes the tap, not just the 24dp of text in it
+                    Box(Modifier.animateContentSize(tween(140)).heightIn(min = if (focused || longDraft) 0.dp else 40.dp).pointerInput(Unit) {
+                        detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
+                    }, contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) Txt(placeholder, size = 19.sp, color = c.textDim, maxLines = 1)
+                        BasicTextField(
+                            value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
+                            textStyle = TextStyle(color = c.text, fontSize = 19.sp, fontFamily = Oc.body),
+                            cursorBrush = SolidColor(c.text), maxLines = if (focused || longDraft) 6 else 1,
+                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                                // a tap on a field that kept its focus with the keyboard down brings the keyboard back
+                                .pointerInput(Unit) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                        if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) != null) kb?.show()
+                                    }
+                                },
+                        )
+                    }
+                },
+                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = c.text.copy(alpha = 0.08f)) },
+                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.text.copy(alpha = 0.08f), c.text) },
+                send = {
+                    val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
+                    val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
+                    // while the answer comes, a thin arc runs around the stop square (a line, not a pulse)
+                    val spin = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
+                        androidx.compose.animation.core.rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(1100, easing = androidx.compose.animation.core.LinearEasing)), label = "spinA")
+                    else null
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(bg)
+                            .drawBehind {
+                                val a = spin?.value ?: return@drawBehind
+                                val sw = 1.5.dp.toPx(); val inset = 4.dp.toPx()
+                                drawArc(ink.copy(alpha = 0.55f), a, 80f, false, androidx.compose.ui.geometry.Offset(inset, inset),
+                                    androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                            }
+                            .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stopping) onStop() else onSend() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.animation.AnimatedContent(
+                            if (voice) 2 else if (stopping) 1 else 0, label = "sendIcon",
+                            transitionSpec = {
+                                // the arrow comes up from below, the others grow in place
+                                val enter = if (targetState == 0) androidx.compose.animation.slideInVertically(tween(140)) { it / 2 } + androidx.compose.animation.fadeIn(tween(100))
+                                else androidx.compose.animation.scaleIn(tween(140), 0.6f) + androidx.compose.animation.fadeIn(tween(100))
+                                enter togetherWith (androidx.compose.animation.fadeOut(tween(70)) + androidx.compose.animation.scaleOut(tween(70), 0.8f))
+                            },
+                        ) { k -> Ico(when (k) { 2 -> Ic.Waveform; 1 -> Ic.Stop; else -> Ic.ArrowUp }, tint = ink, size = 20.dp) }
+                    }
+                },
+            )
+        } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else if (look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
             Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp), contentAlignment = Alignment.CenterStart) {
                 if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
                 BasicTextField(
@@ -203,17 +314,18 @@ fun ComposerHost(
                     cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
                 )
             }
-            IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text)
+            HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
             Spacer(Modifier.width(4.dp))
             val ready = busy || state.canSend
             val voice = !ready && onVoice != null
-            val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: c.border; else -> c.border }
+            // Alternative Claude: a white voice button while the field is empty, like the app
+            val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: if (look == "claude") c.text else c.border; else -> c.border }
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(bg)
                     .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {
-                Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text, size = 20.dp)
+                Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text, size = 20.dp)
             }
         } else {
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
@@ -221,14 +333,10 @@ fun ComposerHost(
                 // what's been said goes right into the input, like in Claude
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
             } else {
-            if (state.text.isEmpty()) when (look) {
-                "hairline" -> Txt(placeholder.uppercase().removeSuffix("…") + " _", size = 13.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 2.dp))
-                "notebook" -> androidx.compose.material3.Text(placeholder, fontSize = 18.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                else -> Txt(placeholder, size = 17.sp, color = c.textDim)
-            }
+            if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
             BasicTextField(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                textStyle = TextStyle(color = c.text, fontSize = if (look == "notebook") 18.sp else 17.sp, fontFamily = if (look == "notebook") Oc.reply else Oc.body),
+                textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -237,19 +345,23 @@ fun ComposerHost(
         if (dict.active) DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { haptic(); takeDictation(); if (state.canSend) onSend() })
         else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (Oc.claudeLike) {
-                IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 40.dp, bg = c.surfaceHigh)
+                IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, bg = c.surfaceHigh)
                 Spacer(Modifier.width(8.dp))
-                Row(
-                    Modifier.widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
-                        .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                    if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+                // the chip takes only the room left: a long model name is cut short, it never squeezes mic and send
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f, fill = false).widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
+                            .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                        if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+                    }
                 }
+                Spacer(Modifier.width(8.dp))
             } else {
                 val providerName = providers.firstOrNull { it.id == prefs.providerId }?.name.orEmpty()
-                IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 36.dp)
+                IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 36.dp)
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     // agent: switched with a tap, like Tab in the terminal
                     Row(
@@ -278,16 +390,20 @@ fun ComposerHost(
                     }
                 }
             }
-            if (Oc.claudeLike) Spacer(Modifier.weight(1f))
             // the mic is always at hand: add by voice to what's typed and send even while the agent works
-            IconBtn(Ic.Mic, { haptic(); startDict() }, size = 40.dp, bg = c.surfaceHigh, tint = c.textDim)
+            HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.surfaceHigh, c.textDim)
             Spacer(Modifier.width(8.dp))
             val ready = busy || state.canSend
             // empty and idle: the voice mode button, like in Claude
             val voice = !ready && onVoice != null
             val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(90), label = "sendBg")
+            // stop breathes slowly while the agent works (not when motion is off)
+            val stopping = !voice && busy && !state.canSend
+            val pulse = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
+                androidx.compose.animation.core.rememberInfiniteTransition(label = "stop").animateFloat(1f, 0.7f, androidx.compose.animation.core.infiniteRepeatable(tween(600), androidx.compose.animation.core.RepeatMode.Reverse), label = "stopA")
+            else null
             Box(
-                Modifier.size(40.dp).clip(Oc.pill).background(sendBg)
+                Modifier.size(40.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.clip(Oc.pill).background(sendBg)
                     .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -301,13 +417,23 @@ fun ComposerHost(
     }
 
     // message price before sending
-    if (!dict.active) CostHint(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size)
+    // cl0udly shows it inside the input, so the input doesn't jump up when typing starts
+    if (!dict.active && look != "cloud") CostHint(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size)
     }
 
+    if (state.showPlus) FloatMenu({ state.showPlus = false }, listOf(
+        FloatItem("Camera", Ic.Camera) { openCamera() },
+        FloatItem("Photos", Ic.Image) { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        FloatItem("Files", Ic.FileUp) { files.launch(arrayOf("*/*")) },
+        FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav.push(Route.Connectors) },
+        FloatItem("Skills", Ic.Scroll) { nav.push(Route.Skills) },
+        FloatItem("More", Ic.More) { state.showAdd = true },
+    ))
     if (state.showAdd && look.kimiLike) {
-        KimiAddSheet(
-            nav = nav,
+        KimiAddPanel(
             onDismiss = { state.showAdd = false },
+            sessionId = sessionId,
+            nav = nav,
             onCamera = {
                 val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
                 val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
@@ -317,6 +443,7 @@ fun ComposerHost(
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
+            fromMenu = prefs.plusStyle == "popover" && !terminal,
         )
     } else if (state.showAdd) {
         AddSheet(
@@ -332,15 +459,59 @@ fun ComposerHost(
             },
             onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
+            onVoice = onVoice,
         )
     }
     var allModels by remember { mutableStateOf(false) }
-    if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true })
-    else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main")
+    if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav.push(Route.Team) })
+    else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav.push(Route.Team) })
+}
+
+/**
+ * The attachments above the input. Hold one and drag it sideways to change the order; with two or more
+ * each gets a number, and the agent is told the same numbers, so "photo 2" means the second one here.
+ */
+@Composable
+private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotStateList<Attachment>) {
+    val haptic = rememberHaptic()
+    var held by remember { mutableStateOf<Attachment?>(null) }
+    var dx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val widths = remember { androidx.compose.runtime.mutableStateMapOf<Attachment, Int>() }
+    val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }
+    list.toList().forEachIndexed { i, a ->
+        androidx.compose.runtime.key(a) {
+            val lifted by androidx.compose.animation.core.animateFloatAsState(if (held == a) 1f else 0f, androidx.compose.animation.core.tween(120), label = "lift")
+            Box(
+                Modifier.zIndex(if (held == a) 1f else 0f)
+                    .onSizeChanged { widths[a] = it.width }
+                    .graphicsLayer { translationX = if (held == a) dx else 0f; scaleX = 1f + 0.06f * lifted; scaleY = scaleX }
+                    .pointerInput(a) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { held = a; dx = 0f; haptic() },
+                            onDrag = { ch, d ->
+                                ch.consume()
+                                dx += d.x
+                                val at = list.indexOf(a)
+                                // past half of the neighbour: swap with it and keep the chip under the finger
+                                if (dx > 0 && at < list.lastIndex) {
+                                    val w = (widths[list[at + 1]] ?: 0) + gap
+                                    if (dx > w / 2) { list.removeAt(at); list.add(at + 1, a); dx -= w; haptic() }
+                                } else if (dx < 0 && at > 0) {
+                                    val w = (widths[list[at - 1]] ?: 0) + gap
+                                    if (-dx > w / 2) { list.removeAt(at); list.add(at - 1, a); dx += w; haptic() }
+                                }
+                            },
+                            onDragEnd = { held = null; dx = 0f },
+                            onDragCancel = { held = null; dx = 0f },
+                        )
+                    },
+            ) { AttachmentChip(a, if (list.size > 1) i + 1 else null) { list.remove(a) } }
+        }
+    }
 }
 
 @Composable
-private fun AttachmentChip(a: Attachment, onRemove: () -> Unit) {
+private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
     val c = Oc.c
     Box {
         if (a.isImage) {
@@ -355,6 +526,11 @@ private fun AttachmentChip(a: Attachment, onRemove: () -> Unit) {
             Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).clickable(onClick = onRemove),
             contentAlignment = Alignment.Center,
         ) { Ico(Ic.Close, tint = c.text, size = 14.dp) }
+        // the same number the agent is told
+        if (number != null) Box(
+            Modifier.align(Alignment.TopStart).padding(4.dp).size(22.dp).clip(CircleShape).background(c.text),
+            contentAlignment = Alignment.Center,
+        ) { Txt("$number", size = 12.sp, color = c.bg, weight = FontWeight.SemiBold) }
     }
 }
 
@@ -366,6 +542,7 @@ private fun AddSheet(
     onCamera: () -> Unit,
     onPhotos: () -> Unit,
     onFiles: () -> Unit,
+    onVoice: (() -> Unit)? = null,
 ) {
     val c = Oc.c
     val prefs = Graph.prefs
@@ -374,13 +551,12 @@ private fun AddSheet(
     val agents by Graph.catalog.agents.collectAsState()
     val permLabel = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")
 
-    PickerFrame(
-        onDismiss = onDismiss,
-        title = when (page) { "perm" -> "Permission"; "agent" -> "Agent"; else -> if (Oc.terminal) "Commands" else "Add to session" },
-        onBack = if (page != "main") ({ page = "main" }) else null,
-        skipHalf = !Oc.claudeLike,
-    ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = if (Oc.claudeLike) 24.dp else 10.dp)) {
+    // Terminal keeps its TUI dialog; every other look gets the sheet with tiles and groups, like Claude's
+    val sheet = !Oc.terminal
+    val title = when (page) { "perm" -> "Permission"; "agent" -> "Agent"; else -> if (Oc.terminal) "Commands" else "Add to session" }
+    val back = if (page != "main") ({ page = "main" }) else null
+    val body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = if (sheet) 24.dp else 10.dp)) {
             when (page) {
                 "perm" -> {
                     listOf(
@@ -393,7 +569,7 @@ private fun AddSheet(
                             if (sessionId != null) scope.launch {
                                 runCatching {
                                     Graph.api.setSessionPermission(sessionId, Graph.chats.session(sessionId)?.directory,
-                                        Graph.chats.permissionRules(k) ?: kotlinx.serialization.json.JsonArray(emptyList()))
+                                        Graph.chats.permissionRules(k, sessionId) ?: kotlinx.serialization.json.JsonArray(emptyList()))
                                 }
                             }
                             page = "main"
@@ -403,7 +579,11 @@ private fun AddSheet(
                 "agent" -> agents.forEach { a ->
                     PickRow(a.name.replaceFirstChar { it.uppercase() }, { prefs.agent = a.name; page = "main" }, selected = prefs.agent == a.name, subtitle = a.description)
                 }
-                else -> if (Oc.claudeLike) {
+                else -> if (sheet) {
+                    // leaving for another screen: the sheet slides away first, then the screen opens
+                    val close = LocalSheetClose.current
+                    fun go(to: () -> Unit) = close(to)
+                    var memHere by remember { mutableStateOf(prefs.memoryOn(sessionId)) }
                     Row(Modifier.padding(horizontal = 16.dp).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Tile("Camera", Ic.Camera, Modifier.weight(1f), onCamera)
                         Tile("Photos", Ic.Image, Modifier.weight(1f), onPhotos)
@@ -413,17 +593,24 @@ private fun AddSheet(
                     SettingsGroup {
                         SettingsRow("Permission", subtitle = permLabel[prefs.permissionMode], icon = Ic.FastForward, circleIcon = true, chevron = true, onClick = { page = "perm" })
                         SettingsRow("Agent", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, circleIcon = true, chevron = true, onClick = { page = "agent" })
-                        SettingsRow("Devices", icon = Ic.Laptop, circleIcon = true, chevron = true, onClick = { onDismiss(); nav.push(Route.Code) })
+                        SettingsRow("Devices", icon = Ic.Laptop, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Code) } })
+                        if (onVoice != null) SettingsRow("Call", icon = Ic.Phone, circleIcon = true, chevron = true, onClick = { go(onVoice) })
                     }
                     Spacer(Modifier.height(14.dp))
                     SettingsGroup {
                         SettingsRow("Plan mode", icon = Ic.ListCheck, circleIcon = true, trailing = {
                             OcSwitch(prefs.agent == "plan") { prefs.agent = if (it) "plan" else "build" }
                         })
-                        SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { onDismiss(); nav.push(Route.Connectors) })
-                        SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { onDismiss(); nav.push(Route.Skills) })
-                        SettingsRow("Memory", icon = Ic.Scroll, circleIcon = true, trailing = {
-                            OcSwitch(prefs.memoryEnabled) { prefs.memoryEnabled = it; app.ocmobile.data.Memory.sync() }
+                        SettingsRow("Sub-agents", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Team) } })
+                        SettingsRow("Add a sub-agent", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { app.ocmobile.data.Team.addRequested = true; nav.push(Route.Team) } })
+                        SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Connectors) } })
+                        SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Skills) } })
+                        SettingsRow("Scheduled", icon = Ic.Clock2, circleIcon = true, chevron = true, onClick = { go { nav.root(Route.Scheduled) } })
+                        SettingsRow("Memory", icon = Ic.Sparkle, circleIcon = true, trailing = {
+                            OcSwitch(prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); app.ocmobile.data.Memory.sync() }
+                        })
+                        if (sessionId != null && prefs.memoryEnabled) SettingsRow("Memory in this chat", icon = Ic.Chat, circleIcon = true, trailing = {
+                            OcSwitch(memHere) { memHere = it; Graph.chats.setChatMemory(sessionId, it) }
                         })
                     }
                 } else {
@@ -443,6 +630,8 @@ private fun AddSheet(
             }
         }
     }
+    if (sheet) MagnetSheet(onDismiss = onDismiss, title = title, onBack = back, content = body)
+    else PickerFrame(onDismiss = onDismiss, title = title, onBack = back, content = body)
 }
 
 @Composable
@@ -459,7 +648,7 @@ private fun Tile(label: String, icon: androidx.compose.ui.graphics.vector.ImageV
 }
 
 @Composable
-fun ModelSheet(start: String = "main", onDismiss: () -> Unit) {
+fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
@@ -469,10 +658,15 @@ fun ModelSheet(start: String = "main", onDismiss: () -> Unit) {
 
     PickerFrame(
         onDismiss = onDismiss,
-        title = when (page) { "effort" -> "Effort"; "all" -> "More models"; else -> "Select model" },
+        title = when (page) { "effort" -> "Effort"; "all" -> "More models"; "team" -> "Sub-agents"; else -> "Select model" },
         onBack = if (page != "main") ({ page = "main" }) else null,
         skipHalf = false,
     ) {
+        // sub-agents right here, a page like More models; the full screen is one row away
+        if (page == "team") {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) { app.ocmobile.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
+            return@PickerFrame
+        }
         if (page == "effort") {
             val names = current?.variantNames.orEmpty()
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -486,7 +680,7 @@ fun ModelSheet(start: String = "main", onDismiss: () -> Unit) {
         }
         val claudeEd = Oc.claudeLike
         if (claudeEd && page == "main") {
-            ClaudeModelMain(current, onDismiss = onDismiss, onEffort = { page = "effort" }, onMore = { page = "all" })
+            ClaudeModelMain(current, onDismiss = onDismiss, onEffort = { page = "effort" }, onMore = { page = "all" }, onTeam = { page = "team" })
             return@PickerFrame
         }
         PickSearch(query, { query = it }, "Search models")
@@ -525,6 +719,67 @@ fun ModelSheet(start: String = "main", onDismiss: () -> Unit) {
     }
 }
 
+/**
+ * cl0udly input: one line while idle; on focus (or with text) it grows into a card:
+ * the text on top and the buttons under it. The same four elements move, so the field keeps focus and the keyboard stays.
+ */
+@Composable
+private fun CloudInput(
+    expanded: Boolean,
+    hint: String?,
+    micShown: Boolean,
+    field: @Composable () -> Unit,
+    plus: @Composable () -> Unit,
+    mic: @Composable () -> Unit,
+    send: @Composable () -> Unit,
+) {
+    val c = Oc.c
+    val t = androidx.compose.animation.core.animateFloatAsState(
+        if (expanded) 1f else 0f, tween(120, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
+    )
+    val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(140), label = "micIn")
+    // the price fades with the card and keeps its last text while it fades out
+    var lastHint by remember { mutableStateOf("") }
+    if (hint != null) lastHint = hint
+    androidx.compose.ui.layout.Layout(
+        contents = listOf(field, plus, mic, send, { Txt(lastHint, size = 12.sp, color = c.textDim, maxLines = 1) }),
+        modifier = Modifier.fillMaxWidth(),
+    ) { (fieldM, plusM, micM, sendM, hintM), cons ->
+        val p = t.value
+        fun lerp(a: Float, b: Float) = a + (b - a) * p
+        val w = cons.maxWidth
+        // measured off the Claude app: 40dp buttons, 10dp from the edge on every side (so one line is 60dp and
+        // the ends are true half circles), text 15dp after "+", 14dp between mic and send
+        val pad = 10.dp.toPx(); val btn = 40.dp.toPx()
+        val sendX = w - pad - btn
+        val micX = sendX - 14.dp.toPx() - btn
+        // one line: between plus and mic; card: across the top, a little in from the buttons' edge
+        val lineX = pad + btn + 15.dp.toPx()
+        val fieldX = lerp(lineX, 16.dp.toPx())
+        val fieldW = lerp(micX - 10.dp.toPx() - lineX, w - 32.dp.toPx()).toInt().coerceAtLeast(0)
+        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
+        val lineH = btn + pad * 2
+        val top = 18.dp.toPx()
+        val rowY = top + f.height + 14.dp.toPx()
+        val h = lerp(maxOf(lineH, f.height + pad * 2), rowY + btn + pad)
+        val btnY = lerp((h - btn) / 2f, rowY)
+        val fieldY = lerp((h - f.height) / 2f, top)
+        val bc = androidx.compose.ui.unit.Constraints.fixed(btn.toInt(), btn.toInt())
+        val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
+        val hintX = pad + btn + 15.dp.toPx()
+        val hi = hintM.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = (micX - 12.dp.toPx() - hintX).toInt().coerceAtLeast(0)))
+        layout(w, h.toInt()) {
+            f.place(fieldX.toInt(), fieldY.toInt())
+            val mv = m.value
+            pl.place(pad.toInt(), btnY.toInt())
+            // the mic hides under send (placed after it, so send takes the taps)
+            mi.placeWithLayer((sendX + (micX - sendX) * mv).toInt(), btnY.toInt()) { alpha = mv; scaleX = 0.7f + 0.3f * mv; scaleY = scaleX }
+            se.place(sendX.toInt(), btnY.toInt())
+            if (p > 0f) hi.placeWithLayer(hintX.toInt(), (btnY + (btn - hi.height) / 2f).toInt()) { alpha = if (hint != null) p else 0f }
+        }
+    }
+}
+
 private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, radius: Dp, width: Dp = 1.5.dp): Modifier = drawBehind {
     drawRoundRect(color, cornerRadius = CornerRadius(radius.toPx()), style = Stroke(width.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
 }
@@ -532,15 +787,19 @@ private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, rad
 
 internal fun pickModel(providerId: String, m: app.ocmobile.api.ModelInfo) {
     val prefs = Graph.prefs
+    prefs.megaArmed = false
     prefs.providerId = providerId; prefs.modelId = m.id
     if (prefs.variant !in m.variantNames) prefs.variant = ""
     val key = "$providerId/${m.id}"
-    prefs.recentModels = (listOf(key) + prefs.recentModels.split(',').filter { it.isNotBlank() && it != key }).take(6).joinToString(",")
+    val recent = prefs.recentModels.split(',').filter { it.isNotBlank() }
+    // a model already in the short list keeps its place: picking the second one must not make it the first
+    if (key in recent.take(3)) return
+    prefs.recentModels = (listOf(key) + recent.filter { it != key }).take(6).joinToString(",")
 }
 
 /** The main model picker page, like Claude mobile: a short list as a card, a hint, Effort and "More models". */
 @Composable
-private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () -> Unit, onEffort: () -> Unit, onMore: () -> Unit) {
+private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () -> Unit, onEffort: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
@@ -548,8 +807,9 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
     val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId) {
         val out = LinkedHashMap<String, Pair<String, app.ocmobile.api.ModelInfo>>()
         fun add(pid: String, m: app.ocmobile.api.ModelInfo?) { if (m != null) out.putIfAbsent("$pid/${m.id}", pid to m) }
-        add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
+        // the order of the recent list, not "selected first": the picked model stays where it was
         prefs.recentModels.split(',').filter { it.contains('/') }.forEach { k -> add(k.substringBefore('/'), Graph.catalog.model(k.substringBefore('/'), k.substringAfter('/'))) }
+        add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
         providers.firstOrNull { it.id == prefs.providerId }?.models?.values
             ?.sortedByDescending { it.release_date ?: "" }?.forEach { add(prefs.providerId, it) }
         out.values.take(4).toList()
@@ -559,7 +819,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
             Txt("No connected providers yet. Connect one in Settings → Providers.", color = c.textDim, modifier = Modifier.padding(24.dp))
         } else SettingsGroup {
             featured.forEach { (pid, m) ->
-                val sel = prefs.providerId == pid && prefs.modelId == m.id
+                val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
                 val meta = buildList {
                     m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k context") }
                     if (m.supportsImages) add("images")
@@ -596,8 +856,27 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
                 }
             }
         }
+        // saved setups: one tap switches model, agent and permission mode together
+        app.ocmobile.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
+            Box(Modifier.padding(bottom = 14.dp)) {
+                SettingsGroup {
+                    list.forEach { pr ->
+                        SettingsRow(pr.name, subtitle = "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "),
+                            trailing = { if (!prefs.megaArmed && app.ocmobile.data.Profiles.isCurrent(pr)) Ico(Ic.Check, tint = c.link, size = 24.dp) },
+                            onClick = { prefs.megaArmed = false; app.ocmobile.data.Profiles.apply(pr); onDismiss() })
+                    }
+                }
+            }
+        }
+        if (prefs.megaEnabled) Box(Modifier.padding(bottom = 14.dp)) {
+            SettingsGroup {
+                SettingsRow("Mega search", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
+            }
+        }
         SettingsGroup {
             SettingsRow("More models", chevron = true, onClick = onMore)
+            // helpers: who they are, their models and names, and which ones are on
+            if (onTeam != null) SettingsRow("Sub-agents", subtitle = teamLabel(), chevron = true, onClick = onTeam)
         }
     }
 }
@@ -615,8 +894,8 @@ fun TopModelPill(state: ComposerState) {
         Modifier.padding(start = 6.dp).height(40.dp).widthIn(max = 220.dp).clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.97f) { state.showModel = true }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt(name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(5.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+        Txt(if (prefs.megaEnabled && prefs.megaArmed) "Mega search" else name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+        if (prefs.variant.isNotBlank() && !(prefs.megaEnabled && prefs.megaArmed)) { Spacer(Modifier.width(5.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
         Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
     }
 }
@@ -638,3 +917,30 @@ class SkillHighlight(private val names: Set<String>, private val color: androidx
 
 /** "/name" at the start of the text or after a space. */
 val SLASH_TOKEN = Regex("""(^|\s)/([\w.:-]+)""")
+
+/** The sub-agents row's value: off, automatic, or how many of your helpers are on. */
+internal fun teamLabel(): String = when (Graph.prefs.teamMode) {
+    "manual" -> app.ocmobile.data.Team.members.count { it.on }.let { if (it == 1) "1 helper" else "$it helpers" }
+    "auto" -> "Automatic"
+    else -> "Off"
+}
+
+/**
+ * The mic: a tap starts dictation as before; with "Hold the mic" on (Settings → Layout) holding it records
+ * and letting go puts the words into the field.
+ */
+@Composable
+private fun HoldMic(start: () -> Unit, finish: () -> Unit, size: Dp, bg: androidx.compose.ui.graphics.Color?, tint: androidx.compose.ui.graphics.Color) {
+    val haptic = rememberHaptic()
+    val hold = Graph.prefs.micHold
+    Box(
+        Modifier.minimumInteractiveComponentSize().size(size).clip(CircleShape).then(if (bg != null) Modifier.background(bg) else Modifier)
+            .pointerInput(hold) {
+                detectTapGestures(
+                    onTap = { start() },
+                    onLongPress = if (hold) { _ -> haptic(); HoldRelease.arm(finish); start() } else null,
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) { Ico(Ic.Mic, tint = tint, size = 24.dp, contentDescription = if (hold) "Dictate, or hold to talk" else "Dictate") }
+}

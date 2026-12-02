@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -151,9 +152,12 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     // choose | web | browser | paste | saving | done | error
-    var stage by remember { mutableStateOf(if (method.isBlank()) "choose" else if (method == "google") "browser" else "web") }
-    var via by remember { mutableStateOf(method.ifBlank { "github" }) }
-    var webStage by remember { mutableStateOf("login") }   // login | console | keys
+    // saveable: the sign-in page or the browser can make Android recreate the activity, and it must come back to the same step
+    var stage by rememberSaveable { mutableStateOf(if (method.isBlank()) "choose" else if (method == "google") "browser" else "web") }
+    var via by rememberSaveable { mutableStateOf(method.ifBlank { "github" }) }
+    var webStage by rememberSaveable { mutableStateOf("login") }   // login | console | keys
+    // seen: the first-launch sign-in offer must not come back on top of this screen
+    LaunchedEffect(Unit) { Graph.prefs.loginSeen = true }
     var error by remember { mutableStateOf<String?>(null) }
     var handled by remember { mutableStateOf(false) }
 
@@ -194,7 +198,13 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
         AnimatedContent(stage, Modifier.weight(1f), label = "acct", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }) { s ->
             when (s) {
                 "choose" -> Choose(
-                    onMethod = { m -> via = m; stage = if (m == "google") "browser".also { openBrowser() } else "web" },
+                    onMethod = { m ->
+                        via = m
+                        if (m == "google") {
+                            // Xiaomi and others may kill the app while the browser is open: the route itself remembers the step
+                            openBrowser(); nav.pop(); nav.push(Route.ConsoleLogin("google"))
+                        } else stage = "web"
+                    },
                     onPaste = { stage = "paste" },
                 )
                 "web" -> Box(Modifier.fillMaxSize()) {

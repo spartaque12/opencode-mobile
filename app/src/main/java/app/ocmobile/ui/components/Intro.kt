@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.ui.theme.Oc
@@ -88,7 +89,9 @@ fun IntroHost() {
     LaunchedEffect(replay) { if (replay > 0) show = true }
     if (!show) return
     val look = Oc.look.id
-    val dur = when (look) { "terminal" -> 2300; "cloud" -> 2800; "kimi" -> 2200; "notebook" -> 2300; else -> 2000 }
+    // cl0udly classic flies its cloud over to the home screen; the new design just settles and fades
+    val classic = look == "cloud" && app.ocmobile.ui.theme.Looks.classic
+    val dur = when (look) { "terminal" -> 2300; "cloud" -> if (classic) 2800 else 1500; "kimi" -> 2200; else -> 2000 }
     val t = remember(replay) { Animatable(0f) }
     val fade = remember(replay) { Animatable(1f) }
     LaunchedEffect(replay) {
@@ -96,22 +99,20 @@ fun IntroHost() {
         t.snapTo(0f); fade.snapTo(1f)
         t.animateTo(1f, tween(dur, easing = LinearEasing))
         // cl0udly: the cloud flies over to the home screen, the exit is longer and smoother
-        fade.animateTo(0f, if (look == "cloud") tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing) else tween(320))
+        fade.animateTo(0f, if (classic) tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing) else if (look == "cloud") tween(200) else tween(320))
         show = false
     }
     val p = t.value
     Box(
-        Modifier.fillMaxSize().graphicsLayer { alpha = if (look == "cloud") 1f else fade.value }
+        Modifier.fillMaxSize().graphicsLayer { alpha = if (classic) 1f else fade.value }
             .clickable(remember { MutableInteractionSource() }, null) { show = false },
     ) {
         when (look) {
             "terminal" -> TerminalIntro(p)
             "desktop" -> DesktopIntro(p)
-            "hairline" -> HairlineIntro(p)
             "chatgpt" -> ChatGptIntro(p)
-            "cloud" -> CloudIntro(p, exit = 1f - fade.value)
+            "cloud" -> if (classic) CloudIntro(p, exit = 1f - fade.value) else AlmostIntro(p, exit = 1f - fade.value)
             "kimi" -> KimiIntro(p)
-            "notebook" -> NotebookIntro(p)
             else -> ClaudeIntro(p)
         }
     }
@@ -292,55 +293,6 @@ private fun DesktopIntro(t: Float) {
     }
 }
 
-// ---------- Hairline: 1px lines rule the screen, a blue square, a wide heading slides out from under a line ----------
-
-@Composable
-private fun HairlineIntro(t: Float) {
-    val c = Oc.c
-    Box(Modifier.fillMaxSize().background(c.bg)) {
-        Canvas(Modifier.fillMaxSize()) {
-            val line = c.border
-            val px = 1.dp.toPx()
-            // three horizontals and a vertical, each with its own delay
-            listOf(0.3f, 0.5f, 0.7f).forEachIndexed { i, fy ->
-                val k = seg(t, 0.02f + i * 0.07f, 0.3f + i * 0.07f)
-                val y = size.height * fy
-                if (i % 2 == 0) drawRect(line, Offset(0f, y), Size(size.width * k, px))
-                else drawRect(line, Offset(size.width * (1 - k), y), Size(size.width * k, px))
-            }
-            val kv = seg(t, 0.12f, 0.42f)
-            drawRect(line, Offset(24.dp.toPx(), 0f), Size(px, size.height * kv))
-            // blue square at the crossing
-            val q = pop(t, 0.36f, 0.5f)
-            val s = 10.dp.toPx() * q
-            drawRect(c.accent, Offset(24.dp.toPx() - s / 2, size.height * 0.5f - s / 2), Size(s, s))
-        }
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 40.dp).offset(y = (-6).dp)) {
-            val label = "TEXFI / OPENCODE"
-            val n = (seg(t, 0.3f, 0.52f) * label.length).toInt()
-            Text(label.take(n), fontFamily = Oc.label, fontSize = 11.sp, color = c.textDim)
-            Spacer(Modifier.height(10.dp))
-            RiseLine("Open", t, 0.46f, 0.64f, c.text)
-            RiseLine("Code.", t, 0.56f, 0.74f, c.accent)
-        }
-        // a counter in the corner, like in TexFi
-        val pct = (seg(t, 0f, 0.92f) * 100).toInt()
-        Text("%03d".format(pct), Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 40.dp), fontFamily = Oc.label, fontSize = 11.sp, color = c.textDim)
-    }
-}
-
-/** A line slides up from under an invisible edge. */
-@Composable
-private fun RiseLine(text: String, t: Float, a: Float, b: Float, color: Color) {
-    val k = seg(t, a, b)
-    Box(Modifier.clipToBounds()) {
-        Text(
-            text, Modifier.graphicsLayer { translationY = (1 - k) * 46.dp.toPx() },
-            fontFamily = Oc.heading, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, lineHeight = 46.sp, color = color,
-        )
-    }
-}
-
 // ---------- ChatGPT: a dot breathes, opens into a ring, the name below ----------
 
 @Composable
@@ -409,54 +361,62 @@ private fun KimiIntro(t: Float) {
     }
 }
 
-// ---------- Notebook: the name is handwritten, a pen follows the line, then a wavy rule and the date ----------
+// ---------- cl0udly: the cloud drops in and settles, looks around, the name rises letter by letter ----------
 
+/**
+ * The new cl0udly splash on paper: the mascot drops a little and settles, blinks and glances left and
+ * right, "cl0udly" rises under it one letter at a time while a 1px line draws out from the middle, and
+ * "almost" shows at the bottom. On exit everything lifts 8 dp and fades. Flat color, no glow.
+ */
 @Composable
-private fun NotebookIntro(t: Float) {
+private fun AlmostIntro(t: Float, exit: Float) {
     val c = Oc.c
+    val lift = exit * 8f
     Box(Modifier.fillMaxSize().background(c.bg)) {
-        Canvas(Modifier.fillMaxSize()) {
-            // notebook rules appear from top to bottom
-            val step = 34.dp.toPx()
-            var y = step * 3; var i = 0
-            while (y < size.height) {
-                val k = seg(t, 0.02f * i, 0.2f + 0.02f * i)
-                drawRect(c.border.copy(alpha = 0.55f * k), Offset(0f, y), Size(size.width, 1f))
-                y += step; i++
+        Column(
+            Modifier.align(Alignment.Center).offset(y = (-40).dp).graphicsLayer { translationY = -lift.dp.toPx() },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Canvas(Modifier.size(width = 124.dp, height = 84.dp)) {
+                val drop = pop(t, 0f, 0.3f)
+                val w = size.width
+                val y = (size.height - CH * w / CW) / 2 - (1f - drop) * 28.dp.toPx()
+                val blink = if (t in 0.4f..0.45f) 1f else 0f
+                val eyeDx = if (t in 0.5f..0.6f) -0.035f else if (t in 0.6f..0.7f) 0.035f else 0f
+                val mood = if (t > 0.8f) CloudMood.Happy else CloudMood.Idle
+                val a = seg(t, 0f, 0.16f)
+                if (a > 0f) {
+                    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(-w, -size.height, w * 2, size.height * 2), androidx.compose.ui.graphics.Paint().apply { alpha = a })
+                    drawIconCloud(0f, y, w, mood, eyeDx, blink, if (c.isDark) c.bg else INK, outline = if (c.isDark) null else INK)
+                    drawContext.canvas.restore()
+                }
             }
-            drawRect(c.accent.copy(alpha = 0.3f * seg(t, 0f, 0.25f)), Offset(12.dp.toPx(), 0f), Size(1.dp.toPx(), size.height * seg(t, 0f, 0.35f)))
+            Spacer(Modifier.height(28.dp))
+            // each letter rises 0.3 em and darkens from the pale line color into ink; the last stays pale
+            val word = "cl0udly"
+            Row {
+                word.forEachIndexed { i, ch ->
+                    val k = seg(t, 0.22f + i * 0.045f, 0.42f + i * 0.045f)
+                    val ink = if (i == word.lastIndex) c.textDim.copy(alpha = 0.55f) else c.text
+                    Text(
+                        ch.toString(),
+                        Modifier.graphicsLayer { alpha = k; translationY = (1f - k) * 12.dp.toPx() },
+                        color = lerp(c.border, ink, k), fontSize = 40.sp, fontFamily = app.ocmobile.ui.theme.MarkFamily,
+                        letterSpacing = (-0.03).em,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Canvas(Modifier.width(72.dp).height(1.dp)) {
+                val k = seg(t, 0.5f, 0.74f)
+                val half = size.width / 2 * k
+                drawRect(c.border, Offset(size.width / 2 - half, 0f), Size(half * 2, size.height.coerceAtLeast(1f)))
+            }
         }
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 32.dp)) {
-            val write = seg(t, 0.12f, 0.62f)
-            Box {
-                Text(
-                    "OpenCode", Modifier.drawWithReveal(write, c.accent),
-                    fontFamily = Oc.heading, fontStyle = FontStyle.Italic, fontSize = 52.sp, color = c.text,
-                )
-            }
-            Canvas(Modifier.width(220.dp).height(14.dp)) {
-                val k = seg(t, 0.6f, 0.78f)
-                val path = Path(); var x = 0f
-                path.moveTo(0f, size.height / 2)
-                while (x < size.width * k) { x += 3f; path.lineTo(x, size.height / 2 + sin(x / 11f) * size.height * 0.28f) }
-                drawPath(path, c.accent, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-            }
-            Spacer(Modifier.height(10.dp))
-            val d = seg(t, 0.74f, 0.9f)
-            Text(
-                java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.ENGLISH).format(java.util.Date()),
-                Modifier.graphicsLayer { alpha = d }, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, fontSize = 16.sp, color = c.textDim,
-            )
-        }
-    }
-}
-
-/** Text is revealed from left to right, with a pen at the edge (an ink dot with a slanted stroke). */
-private fun Modifier.drawWithReveal(k: Float, ink: Color): Modifier = this.drawWithContent {
-    val x = size.width * k
-    clipRect(right = x) { this@drawWithContent.drawContent() }
-    if (k in 0.001f..0.999f) {
-        drawLine(ink, Offset(x, size.height * 0.78f), Offset(x + size.height * 0.28f, size.height * 0.2f), 3.dp.toPx(), StrokeCap.Round)
-        drawCircle(ink, 3.dp.toPx(), Offset(x, size.height * 0.78f))
+        AlmostMark(
+            15.sp,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp).graphicsLayer { alpha = seg(t, 0.55f, 0.8f) },
+            ink = c.textDim,
+        )
     }
 }

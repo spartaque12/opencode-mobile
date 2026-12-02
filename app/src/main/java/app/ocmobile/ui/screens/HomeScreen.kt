@@ -104,7 +104,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.graphicsLayer { alpha = 1f - prog.value }) {
             TopBar(
-                left = { Row(verticalAlignment = Alignment.CenterVertically) { IconBtn(Ic.Menu, onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
+                left = { Row(verticalAlignment = Alignment.CenterVertically) { app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
                 right = {
                     app.ocmobile.ui.components.UsageRing(null, nav)
                     if (Oc.look.id == "cloud") app.ocmobile.ui.components.GhostCloudButton(ghost) { ghost = !ghost }
@@ -143,6 +143,9 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                         } else {
                             if (Oc.look.id.kimiLike) {
                                 app.ocmobile.ui.components.KimiHero(code, typing = state.text.isNotEmpty()) { nav.push(app.ocmobile.ui.Route.Providers) }
+                                androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
+                                    Column { Spacer(Modifier.height(22.dp)); app.ocmobile.ui.components.AskIdeas(code) { state.text = it } }
+                                }
                             } else if (Oc.look.id in lookHomes) {
                                 LookHome(Oc.look.id, code) { state.text = it }
                             } else if (Oc.desktop) {
@@ -165,10 +168,10 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             Modifier.navigationBarsPadding().onGloballyPositioned { composerRect = it.boundsInRoot() }
                 .graphicsLayer { alpha = 1f - prog.value * 1.4f; translationY = prog.value * 90f },
         ) {
-            if (Oc.look.id.kimiLike && !ghost && !state.text.startsWith("/")) app.ocmobile.ui.components.KimiQuickChips(nav, code) { state.text = it }
+            // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
-                placeholder = if (Oc.look.id.kimiLike) "Ask me. Give me a task." else if (code) "Describe a task…" else "Chat with OpenCode…",
+                placeholder = if (Oc.look.id.kimiLike) "Ask me. Give me a task." else if (Oc.look.id == "claude") "Type or hold to talk" else if (code) "Describe a task…" else "Chat with OpenCode…",
                 onStop = {},
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {
@@ -180,6 +183,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
                             val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
                             val s = Graph.chats.createSession(dir)
                             if (ghost) Graph.chats.markIncognito(s.id)
                             Graph.chats.send(ctx, s.id, text, atts)

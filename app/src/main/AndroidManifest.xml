@@ -33,7 +33,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|smallestScreenSize|screenLayout|locale|layoutDirection"
             android:windowSoftInputMode="adjustResize">
             <!-- "Share" from any app: text, links, images and files become a task -->
             <!-- QR code for connecting to a computer: cl0udly://connect?n=…&u=…&p=… -->

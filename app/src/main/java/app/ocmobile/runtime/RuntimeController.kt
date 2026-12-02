@@ -117,20 +117,6 @@ class RuntimeController(
 
     private fun OC_URL_OR(v: String) = ocUrl(v)
 
-    /** Update OpenCode to the latest 1.x release (the client is tested on 1.19.4). */
-    suspend fun updateOpencode(): String = withContext(Dispatchers.IO) {
-        val wasRunning = state.value is RuntimeState.Running
-        val latest = Regex("\"version\":\\s*\"([0-9.]+)\"").find(Downloader.getText("https://registry.npmjs.org/opencode-ai/latest"))?.groupValues?.get(1)
-            ?: error("Could not determine the latest version")
-        if (!latest.startsWith("1.")) error("Latest version $latest is not on the 1.x line; this client was only verified against 1.x")
-        if (latest == prefs.opencodeVersion) return@withContext latest
-        requestStop(); delay(1500)
-        installOpencode(latest, ocUrl(latest), null)
-        smokeTest()
-        if (wasRunning) startServer()
-        latest
-    }
-
     private fun installOpencode(version: String, url: String, sha: String?) {
         val tgz = File(paths.downloads, "opencode-$version.tar.gz")
         step("Downloading OpenCode $version", 0f)
@@ -182,6 +168,7 @@ class RuntimeController(
         w("/etc/hostname", "opencode-mobile\n")
         // apt inside proot can't drop privileges to the _apt user.
         w("/etc/apt/apt.conf.d/99proot", "APT::Sandbox::User \"root\";\nAcquire::Retries \"3\";\n")
+        Storage.slimApt(paths)
         val pem = app.assets.open("cacert.pem").use { it.readBytes() }
         for (p in listOf("/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem")) {
             val f = paths.host(p); f.parentFile?.mkdirs(); f.delete(); f.writeBytes(pem)
@@ -205,6 +192,7 @@ class RuntimeController(
         // A root-launched server is reparented out of the app and survives force-stop, so a previous
         // app session can leave one squatting the port. Clear orphans before we try to bind.
         if (useRoot()) root.killServer()
+        Storage.slimApt(paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
@@ -298,6 +286,13 @@ class RuntimeController(
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
     }
 
+    /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */
+    fun startGuest(argv: List<String>, cwd: String, extraEnv: Map<String, String>, logTo: File): Process {
+        val pb = ProcessBuilder(proot.build(argv, cwd, extraEnv)).redirectErrorStream(true).redirectOutput(logTo)
+        pb.environment().putAll(proot.env())
+        return pb.start()
+    }
+
     /** Run a command inside Ubuntu (installing git and so on). */
     suspend fun runGuest(
         argv: List<String>,
@@ -316,9 +311,14 @@ class RuntimeController(
         p.exitValue()
     }
 
-    /** git, ripgrep and the like: without them the agent in Ubuntu is nearly useless. */
-    suspend fun installDevTools(onLine: (String) -> Unit): Int {
-        val script = "apt-get update && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates openssh-client unzip less nano python3 build-essential"
+    /**
+     * git, ripgrep and the like: without them the agent in Ubuntu is nearly useless. Compilers (gcc, g++, make,
+     * about 250 MB) only when asked. Old uncompressed package lists go first, so the new ones are gzipped.
+     */
+    suspend fun installDevTools(compilers: Boolean = false, onLine: (String) -> Unit): Int {
+        Storage.slimApt(paths)
+        val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3"
+        val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 

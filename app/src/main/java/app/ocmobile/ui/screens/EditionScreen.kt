@@ -49,7 +49,6 @@ import app.ocmobile.ui.theme.Look
 import app.ocmobile.ui.theme.Looks
 import app.ocmobile.ui.theme.SerifDisplay
 import app.ocmobile.ui.theme.SerifFamily
-import app.ocmobile.ui.theme.UnboundedFamily
 
 @Composable
 fun EditionScreen(nav: Nav) {
@@ -67,7 +66,7 @@ fun EditionScreen(nav: Nav) {
                                 .border(if (on) 2.dp else 1.dp, if (on) c.link else c.border, Oc.round(20.dp))
                                 .clickable { Graph.prefs.edition = l.id }.padding(10.dp),
                         ) {
-                            LookPreview(l)
+                            LookPreview(Looks.of(l.id))
                             Spacer(Modifier.height(10.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Txt(l.title, Modifier.weight(1f), size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
@@ -77,6 +76,22 @@ fun EditionScreen(nav: Nav) {
                         }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+            // cl0udly has two designs under one look: the new paper one and the classic night sky with pixel clouds
+            if (Graph.prefs.edition == "cloud") {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).border(1.dp, c.border, RoundedCornerShape(50)).padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf("new" to "New", "classic" to "Classic").forEach { (id, label) ->
+                        val on = (Graph.prefs.cloudStyle == "classic") == (id == "classic")
+                        val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(140), label = "style")
+                        Box(
+                            Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(50)).background(bg).clickable { Graph.prefs.cloudStyle = id },
+                            contentAlignment = Alignment.Center,
+                        ) { Txt(label, size = 15.sp, weight = FontWeight.Medium, color = if (on) c.bg else c.textDim) }
+                    }
                 }
             }
             Txt("Colors, fonts and corners switch right away. Light and dark mode work in every interface.", Modifier.padding(horizontal = 6.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp)
@@ -103,14 +118,14 @@ fun EditionScreen(nav: Nav) {
 @Composable
 internal fun LookPreview(l: Look) {
     val p: OcColors = l.dark
-    val font: FontFamily = when (l.id) { "terminal" -> FontFamily.Monospace; "notebook" -> SerifFamily; "messenger" -> FontFamily.Default; "claude" -> InterFamily; else -> InterFamily }
-    val head: FontFamily = when (l.id) { "claude", "notebook" -> SerifDisplay; "hairline" -> UnboundedFamily; else -> font }
+    val font: FontFamily = when (l.id) { "terminal" -> FontFamily.Monospace; else -> InterFamily }
+    val head: FontFamily = when (l.id) { "claude" -> SerifDisplay; else -> font }
     val r: (Dp) -> Shape = { d -> when (l.id) { "terminal" -> RoundedCornerShape(0.dp); "desktop" -> RoundedCornerShape(6.dp); else -> RoundedCornerShape((d * l.radius).let { x -> l.radiusMax?.let { x.coerceAtMost(it.dp) } ?: x }) } }
     val send = l.sendColor?.invoke(p) ?: p.text
     Box(Modifier.fillMaxWidth().height(132.dp).clip(r(14.dp)).background(p.bg).padding(9.dp)) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Txt(if (l.id == "terminal") "opencode" else "OpenCode", size = 14.sp, color = p.text, family = head, weight = if (l.id == "hairline" || l.id == "terminal") FontWeight.Bold else null)
+                Txt(if (l.id == "terminal") "opencode" else "OpenCode", size = 14.sp, color = p.text, family = head, weight = if (l.id == "terminal") FontWeight.Bold else null)
                 Spacer(Modifier.height(6.dp))
                 val msg = "make it blue"
                 when (l.user) {
@@ -126,7 +141,7 @@ internal fun LookPreview(l: Look) {
                 when (l.reply) {
                     "bubble" -> Box(Modifier.clip(r(12.dp)).background(p.surface).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }
                     "card" -> Box(Modifier.fillMaxWidth().clip(r(10.dp)).background(p.surface).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }
-                    else -> Txt(ans, size = 10.sp, color = p.text, family = if (l.id == "claude" || l.id == "notebook") SerifFamily else font)
+                    else -> Txt(ans, size = 10.sp, color = p.text, family = if (l.id == "claude") SerifFamily else font)
                 }
             }
             Row(

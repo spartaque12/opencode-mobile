@@ -8,14 +8,33 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** Line icons 24×24 (Feather-style outlines): colored via tint. */
+/** What TalkBack reads for a button with this icon (English, like the rest of the interface). Null: decorative. */
+fun iconLabel(v: ImageVector): String? = when (v.name) {
+    "menu" -> "Menu"; "close" -> "Close"; "plus" -> "New"; "back" -> "Back"; "up" -> "Send"; "stop" -> "Stop"
+    "search" -> "Search"; "edit" -> "New chat"; "chev_d" -> "Scroll down"; "more" -> "More"; "copy" -> "Copy"
+    "share" -> "Share"; "volume" -> "Read aloud"; "refresh" -> "Retry"; "mic" -> "Dictate"; "waveform" -> "Voice mode"
+    "sliders" -> "Settings"; "info" -> "About"; "trash" -> "Delete"; "check" -> "Done"
+    else -> null
+}
+
+/**
+ * cl0udly's icons, 24×24: a rounded line, and every closed shape (a folder, a page, a bubble, a dial)
+ * carries a soft fill of the same color behind it. Two tones of one tint, so they read as ours and not
+ * as a stock outline set, and still take any color through tint.
+ */
 object Ic {
+    private const val FILL = 0.16f
+
     private fun icon(name: String, vararg paths: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            // the fills first, so the lines sit on top of them
+            paths.filter { it.trimEnd().endsWith("z", ignoreCase = true) }.forEach { d ->
+                addPath(pathData = addPathNodes(d), fill = SolidColor(Color.Black), fillAlpha = FILL)
+            }
             paths.forEach { d ->
                 addPath(
                     pathData = addPathNodes(d), fill = null, stroke = SolidColor(Color.Black),
-                    strokeLineWidth = 1.75f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+                    strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
                 )
             }
         }.build()
@@ -23,6 +42,9 @@ object Ic {
     private const val CIRCLE = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"
 
     val Menu by lazy { icon("menu", "M4 7h16", "M4 12h11", "M4 17h7") }
+    val Palette by lazy { icon("palette", "M12 21a9 9 0 1 1 9-9c0 2-1.6 3-3.5 3H16a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21z", "M7.5 11.5h.01", "M10 7.5h.01", "M14.5 7.5h.01") }
+    val Sections by lazy { icon("sections", "M5 3h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M5 13h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z") }
+    val Chart by lazy { icon("chart", "M5 20v-6", "M12 20V5", "M19 20v-10") }
     val Close by lazy { icon("close", "M18 6L6 18", "M6 6l12 12") }
     val Plus by lazy { icon("plus", "M12 5v14", "M5 12h14") }
     val Back by lazy { icon("back", "M19 12H5", "M12 19l-7-7 7-7") }
@@ -33,6 +55,7 @@ object Ic {
     val Search by lazy { icon("search", "M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16z", "M21 21l-4.35-4.35") }
     val Copy by lazy { icon("copy", "M11 9h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z", "M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1") }
     val Trash by lazy { icon("trash", "M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6", "M10 11v6", "M14 11v6") }
+    val Settings by lazy { icon("settings", "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z") }
     val Sliders by lazy { icon("sliders", "M4 21v-7", "M4 10V3", "M12 21v-9", "M12 8V3", "M20 21v-5", "M20 12V3", "M1 14h6", "M9 8h6", "M17 16h6") }
     val Clock by lazy { icon("clock", CIRCLE, "M12 7v5l3 2") }
     val Code by lazy { icon("code", "M16 18l6-6-6-6", "M8 6l-6 6 6 6") }
@@ -41,7 +64,7 @@ object Ic {
     val FileUp by lazy { icon("file_up", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5", "M12 17v-6", "M9 13l3-3 3 3") }
     val File by lazy { icon("file", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5", "M9 13h6", "M9 17h6") }
     val Camera by lazy { icon("camera", "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z", "M12 9a4 4 0 1 0 0 8a4 4 0 0 0 0-8z") }
-    val User by lazy { icon("user", CIRCLE, "M12 10a2.6 2.6 0 1 0 0 .01", "M6.5 18.5c1-2.2 3-3.3 5.5-3.3s4.5 1.1 5.5 3.3") }
+    val User by lazy { icon("user", CIRCLE, "M9.2 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0", "M6.5 18.5c1-2.2 3-3.3 5.5-3.3s4.5 1.1 5.5 3.3") }
     val Users by lazy { icon("users", "M9 11a3 3 0 1 0 0-.01", "M3.5 19c.8-2.6 2.9-4 5.5-4s4.7 1.4 5.5 4", "M16 8.2a2.6 2.6 0 1 1 0 5.2", "M17.5 15.3c1.6.5 2.6 1.8 3 3.7") }
     val Dollar by lazy { icon("dollar", CIRCLE, "M12 6.5v11", "M14.8 9.4c0-1-1.2-1.9-2.8-1.9s-2.8.8-2.8 1.9 1.2 1.7 2.8 2.1 2.8 1.1 2.8 2.2-1.2 1.9-2.8 1.9-2.8-.9-2.8-1.9") }
     val Drop by lazy { icon("drop", "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z", "M12 17.2a2.4 2.4 0 0 1-2.2-2.2") }
@@ -65,9 +88,11 @@ object Ic {
     val Wrench by lazy { icon("wrench", "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z") }
     val Globe by lazy { icon("globe", CIRCLE, "M3 12h18", "M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z") }
     val Bot by lazy { icon("bot", "M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M12 2v6", "M9 14h.01", "M15 14h.01") }
-    val Chat by lazy { icon("chat", "M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z") }
+    // a speech bubble shaped like the mascot's cloud: two bumps on top, a flat base and a short tail
+    val Chat by lazy { icon("chat", "M7 18H6a4 4 0 0 1-.6-7.95A5 5 0 0 1 12 6.2a4.6 4.6 0 0 1 7.6 3.9A4 4 0 0 1 18 18h-6l-4 3z") }
     val FastForward by lazy { icon("ff", "M3 5l8 7-8 7z", "M12 5l8 7-8 7z") }
-    val Sparkle by lazy { icon("sparkle", "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z") }
+    // memory: a big spark and a small one beside it, like the stars around the mascot
+    val Sparkle by lazy { icon("sparkle", "M10 4l1.7 4.6L16.3 10.3l-4.6 1.7L10 16.6l-1.7-4.6L3.7 10.3l4.6-1.7z", "M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z") }
     val Download by lazy { icon("download", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3") }
     val Server by lazy { icon("server", "M4 3h16a1 1 0 0 1 1 1v6H3V4a1 1 0 0 1 1-1z", "M3 14h18v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z", "M7 7h.01", "M7 17h.01") }
     val Key by lazy { icon("key", "M15 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12z", "M10.8 13.2L3 21", "M7 17l2 2", "M5 19l2 2") }
@@ -77,7 +102,7 @@ object Ic {
     val Eye by lazy { icon("eye", "M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z") }
     val FilePlus by lazy { icon("file_plus", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5", "M12 12v6", "M9 15h6") }
     val Diff by lazy { icon("diff", "M12 3v10", "M7 8h10", "M7 19h10") }
-    val Git by lazy { icon("git", "M6 3v12", "M18 9a3 3 0 1 0 0 .01", "M6 18a3 3 0 1 0 0 .01", "M18 12a9 9 0 0 1-9 9") }
+    val Git by lazy { icon("git", "M6 3v12", "M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M18 9a9 9 0 0 1-9 9") }
     val Undo by lazy { icon("undo", "M3 7v6h6", "M21 17a9 9 0 0 0-15-6.7L3 13") }
     val Mic by lazy { icon("mic", "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v1a7 7 0 0 1-14 0v-1", "M12 18v4", "M8 22h8") }
     val Ghost by lazy { icon("ghost", "M12 3a7 7 0 0 0-7 7v11l2.3-2 2.3 2 2.4-2 2.4 2 2.3-2 2.3 2V10a7 7 0 0 0-7-7z", "M9.5 10.5h.01", "M14.5 10.5h.01") }
@@ -96,7 +121,7 @@ object Ic {
         ).build()
     }
     val Play by lazy { icon("play", "M7 4.5v15l12-7.5z") }
-    val Branch by lazy { icon("branch", "M6 3v12", "M18 9a3 3 0 1 0 0 .01", "M6 18a3 3 0 1 0 0 .01", "M18 12a9 9 0 0 1-9 9") }
+    val Branch by lazy { icon("branch", "M6 3v12", "M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M18 9a9 9 0 0 1-9 9") }
     val Pause by lazy { icon("pause", "M8 5v14", "M16 5v14") }
     val Music by lazy { icon("music", "M9 18V5l12-2v13", "M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z") }
     val Video by lazy { icon("video", "M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z", "M16 10l5-3v10l-5-3") }

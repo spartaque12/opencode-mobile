@@ -2,6 +2,7 @@ package app.ocmobile.ui.theme
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.Font
@@ -39,9 +40,9 @@ class Look(
 
 private fun v(res: Int, w: Int) = Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 
-/** Unbounded: a wide grotesque for Hairline headings (OFL). */
-val UnboundedFamily = FontFamily(v(R.font.unbounded, 400), v(R.font.unbounded, 500), v(R.font.unbounded, 600), v(R.font.unbounded, 700))
-/** JetBrains Mono: Hairline's mono labels (OFL). */
+/** Red Hat Display Bold: the cl0udly and almost wordmarks in the new design, Latin only (OFL). */
+val MarkFamily = FontFamily(Font(R.font.red_hat_display_bold, FontWeight.Bold))
+/** JetBrains Mono for code (OFL). */
 val JetBrainsMono = FontFamily(v(R.font.jetbrains_mono, 400), v(R.font.jetbrains_mono, 500), v(R.font.jetbrains_mono, 600), v(R.font.jetbrains_mono, 700))
 
 private fun pal(
@@ -55,41 +56,17 @@ private fun pal(
 )
 
 object Looks {
-    val claude = Look("claude", "Warm", "Soft and warm, with serif replies", DarkColors, LightColors)
+    // Alternative Claude: the new Claude app one to one (colors taken from its screenshots): a near-black
+    // strip on top, the content on a #151515 sheet with rounded corners, #20201f cards, round #2f2f2f
+    // buttons, a one-line input with a white voice button, serif greetings and replies
+    val claude = Look(
+        "claude", "Alternative Claude", "The new Claude app, one to one",
+        pal(true, 0xFF151515, 0xFF20201F, 0xFF2F2F2F, 0xFFF0EFEC, 0xFF9B9A94, 0xFF2E2E2C, 0xFFD97757, 0xFF2A78D6, 0xFF20201F, 0xFF1B1B1A, 0xFF0B2547),
+        pal(false, 0xFFFAF9F5, 0xFFFFFFFF, 0xFFEDEBE4, 0xFF1F1E1D, 0xFF73726C, 0xFFE3E0D6, 0xFFC6613F, 0xFF2A78D6, 0xFFF0EEE6, 0xFFF3F1EA, 0xFFD6E4F7),
+        compact = true, radius = 0.6f,
+    )
     val terminal = Look("terminal", "OpenCode · Terminal", "Monospace, square corners, like the TUI", TerminalDark, TerminalLight, frame = "terminal")
     val desktop = Look("desktop", "OpenCode · Desktop", "Flat panels and Inter, like the desktop app", DesktopDark, DesktopLight, frame = "desktop")
-
-    // TexFi v4: black, 1px lines, Unbounded in headings, a single #4a7dfb accent
-    val hairline = Look(
-        "hairline", "Hairline", "Black, 1px lines, wide headings, one blue accent",
-        pal(true, 0xFF000000, 0xFF0A0A0A, 0xFF151515, 0xFFF2F2F2, 0xFF8C8C8C, 0xFF262626, 0xFF4A7DFB, 0xFF4A7DFB, 0xFF000000, 0xFF0A0A0A, 0xFF0E1A33),
-        pal(false, 0xFFFFFFFF, 0xFFF6F6F6, 0xFFECECEC, 0xFF0A0A0A, 0xFF7A7A7A, 0xFFE2E2E2, 0xFF4A7DFB, 0xFF4A7DFB, 0xFFFFFFFF, 0xFFF6F6F6, 0xFFE3EBFF),
-        user = "line", radius = 0.35f, radiusMax = 10f, pill = 8f, sendColor = { it.accent },
-    )
-
-    // Notebook: paper, serifs, no bubbles
-    val notebook = Look(
-        "notebook", "Notebook", "Paper, serif text, no bubbles — reads like a journal",
-        pal(true, 0xFF1C1A16, 0xFF25221D, 0xFF2F2B25, 0xFFEDE6D6, 0xFF9C927F, 0xFF3A352C, 0xFFD0794A, 0xFF7FA7D9, 0xFF25221D, 0xFF211E19, 0xFF2A2620),
-        pal(false, 0xFFF7F3EA, 0xFFEFE9DC, 0xFFE5DDCC, 0xFF2B2721, 0xFF857C6C, 0xFFD9D0BD, 0xFFB5562F, 0xFF2F6FB0, 0xFFEFE9DC, 0xFFEFE9DC, 0xFFE8DFCB),
-        user = "plain", radius = 0.3f, radiusMax = 8f, pill = 6f, sendColor = { it.accent },
-    )
-
-    // Messenger: bubbles with tails on both sides, time inside the bubble
-    val messenger = Look(
-        "messenger", "Messenger", "Bubbles on both sides with tails, like Telegram",
-        pal(true, 0xFF0E1621, 0xFF182533, 0xFF1F2B38, 0xFFF5F5F5, 0xFF7F91A4, 0xFF22303F, 0xFF5288C1, 0xFF6AB3F3, 0xFF2B5278, 0xFF0B121A, 0xFF13283F),
-        pal(false, 0xFFE6EBEE, 0xFFFFFFFF, 0xFFF1F4F6, 0xFF000000, 0xFF707579, 0xFFD6DCE0, 0xFF3390EC, 0xFF3390EC, 0xFFEEFFDE, 0xFFF4F6F8, 0xFFDCEBFA),
-        user = "tail", reply = "bubble", sendColor = { it.accent },
-    )
-
-    // Cards: every reply is its own card
-    val cards = Look(
-        "cards", "Cards", "Every message is a card — tidy for long tasks",
-        pal(true, 0xFF0F1012, 0xFF18191C, 0xFF222327, 0xFFECEDEE, 0xFF8B8D93, 0xFF2A2C31, 0xFF8B7CF6, 0xFF9D90FF, 0xFF18191C, 0xFF121316, 0xFF211C3D),
-        pal(false, 0xFFF4F4F6, 0xFFFFFFFF, 0xFFEEEEF2, 0xFF141518, 0xFF6E7079, 0xFFDEDFE4, 0xFF6E5CF0, 0xFF5B4BE0, 0xFFFFFFFF, 0xFFF2F2F5, 0xFFE7E3FF),
-        user = "card", reply = "card", radius = 0.75f, sendColor = { it.accent },
-    )
 
     // ChatGPT (taken from the phone): pure black, #303030 buttons, blue voice button, one-line input
     val chatgpt = Look(
@@ -107,18 +84,34 @@ object Looks {
         compact = true,
     )
 
-    // cl0udly: the Kimi frame, a pixel cloud instead of the ball, a strip of pixel clouds on top.
-    // Only black, white and a very dim blue.
+    // cl0udly, the new design (almost): warm paper and near-black ink, flat sheets with 1px lines, no
+    // accent color of its own. The pixel cloud mascot stays as it is; everything around it is plain.
     val cloud = Look(
-        "cloud", "cl0udly", "Graphite, pixel clouds, a little cloud mascot",
-        pal(true, 0xFF0B0C0E, 0xFF141619, 0xFF1D2024, 0xFFE4E7EB, 0xFF8B9199, 0xFF25292E, 0xFF7C93AF, 0xFF97AAC2, 0xFF1D2024, 0xFF111316, 0xFF1A222C),
-        pal(false, 0xFFF7F8FA, 0xFFEEF0F3, 0xFFE4E7EB, 0xFF15171A, 0xFF7B828B, 0xFFDDE1E6, 0xFF5A7393, 0xFF5A7393, 0xFFE9ECF0, 0xFFEEF0F3, 0xFFDCE3EC),
+        "cloud", "cl0udly", "Paper and ink, flat, the little cloud",
+        pal(true, 0xFF141413, 0xFF1D1C1A, 0xFF262522, 0xFFF0EEE6, 0xFFA3A199, 0xFF2D2C29, 0xFFF0EEE6, 0xFFD4D1C8, 0xFF262522, 0xFF1D1C1A, 0xFF2D2C29),
+        pal(false, 0xFFF0EEE6, 0xFFFAF9F5, 0xFFE3DACC, 0xFF141413, 0xFF5E5D58, 0xFFD6D3C9, 0xFF141413, 0xFF3D3D3A, 0xFFE3DACC, 0xFFFAF9F5, 0xFFD6D3C9),
         compact = true,
     )
 
-    val all = listOf(cloud, claude, terminal, desktop, hairline, notebook, messenger, cards, chatgpt, kimi)
-    fun of(id: String): Look = all.firstOrNull { it.id == id } ?: cloud
+    // cl0udly classic: the Kimi frame, a pixel cloud instead of the ball, a strip of pixel clouds on top.
+    // The sky of a photo of dark clouds at night (cold blue-black) under neutral grey text, frames and
+    // icons; the clouds' warm stone color is kept for the clouds alone. Same id as the new design: it's
+    // the same look, picked with Graph.prefs.cloudStyle.
+    val cloudClassic = Look(
+        "cloud", "cl0udly classic", "Night sky, pixel clouds, a little cloud mascot",
+        pal(true, 0xFF04070C, 0xFF111317, 0xFF1B1C1F, 0xFFE6E8EB, 0xFF8B9199, 0xFF24272C, 0xFFC9CFD8, 0xFFC9CFD8, 0xFF1B1C20, 0xFF080B10, 0xFF1E2228),
+        pal(false, 0xFFF7F8FA, 0xFFEEF0F3, 0xFFE4E7EB, 0xFF15171A, 0xFF5F656D, 0xFFDDE1E6, 0xFF3E4652, 0xFF3E4652, 0xFFE9ECF0, 0xFFEEF0F3, 0xFFDCE3EC),
+        compact = true,
+    )
+
+    val all = listOf(cloud, claude, terminal, desktop, chatgpt, kimi)
+    fun of(id: String): Look = all.firstOrNull { it.id == id }?.let { if (it === cloud && classic) cloudClassic else it } ?: of("cloud")
+    /** cl0udly in its classic pixel design. */
+    val classic: Boolean get() = app.ocmobile.Graph.prefs.cloudStyle == "classic"
 }
+
+/** The strip above the sheet in Alternative Claude: darker than the page in dark mode, a shade under it in light. */
+val OcColors.claudeTop: Color get() = if (isDark) Color(0xFF0B0B0B) else Color(0xFFF0EEE6)
 
 /** Looks on the Kimi frame: round buttons, model pill on top, mascot on the home screen. */
 val String.kimiLike: Boolean get() = this == "kimi" || this == "cloud"
@@ -130,24 +123,44 @@ val String.kimiLike: Boolean get() = this == "kimi" || this == "cloud"
 @androidx.compose.runtime.Composable
 fun androidx.compose.ui.Modifier.screenBackdrop(variant: String): androidx.compose.ui.Modifier {
     val c = Oc.c
-    if (Oc.look.id == "cloud") return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, variant, topOnly = false) }
+    if (Oc.look.id == "cloud" && Looks.classic) return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, variant, topOnly = false) }
     return this.background(c.bg)
 }
 
 /**
- * Background for the look. Notebook is a notebook page: pale rules and a margin as an accent line on the left.
- * The rest get just the background color.
+ * Background for the look: pixel clouds in cl0udly classic, the plain background color everywhere else.
  */
 @androidx.compose.runtime.Composable
 fun androidx.compose.ui.Modifier.lookBackdrop(home: Boolean = false): androidx.compose.ui.Modifier {
     val c = Oc.c
-    // cl0udly: on home and in chat the clouds are only at the top, the input area stays clean
-    if (Oc.look.id == "cloud") return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, if (home) "home" else "chat", topOnly = true) }
-    if (Oc.look.id != "notebook") return this.background(c.bg)
-    return this.background(c.bg).drawBehind {
-        val step = 34.dp.toPx()
-        var y = step * 3
-        while (y < size.height) { drawRect(c.border.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, 1f)); y += step }
-        drawRect(c.accent.copy(alpha = 0.3f), androidx.compose.ui.geometry.Offset(12.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
+    // your own picture behind the chat, covered by the background color so the text stays readable
+    val pic = app.ocmobile.Graph.prefs.chatBackground
+    if (!home && pic.isNotBlank()) {
+        val img = androidx.compose.runtime.remember(pic) {
+            runCatching {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(pic, o)
+                // about screen size is enough: a full photo would take tens of MB
+                var s = 1; while (o.outWidth / (s * 2) >= 1080 && o.outHeight / (s * 2) >= 1080) s *= 2
+                android.graphics.BitmapFactory.decodeFile(pic, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })?.asImageBitmap()
+            }.getOrNull()
+        }
+        if (img != null) {
+            val dim = (app.ocmobile.Graph.prefs.chatBgDim.toIntOrNull() ?: 70).coerceIn(0, 90) / 100f
+            return this.background(c.bg).drawBehind { coverImage(img); drawRect(c.bg.copy(alpha = dim)) }
+        }
     }
+    // cl0udly: on home and in chat the clouds are only at the top, the input area stays clean
+    if (Oc.look.id == "cloud" && Looks.classic) return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, if (home) "home" else "chat", topOnly = true) }
+    return this.background(c.bg)
+}
+
+/** Draws [img] to fill the area, cut to its proportions (like ContentScale.Crop). */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.coverImage(img: androidx.compose.ui.graphics.ImageBitmap) {
+    val k = maxOf(size.width / img.width, size.height / img.height)
+    val sw = (size.width / k).toInt().coerceIn(1, img.width); val sh = (size.height / k).toInt().coerceIn(1, img.height)
+    drawImage(
+        img, androidx.compose.ui.unit.IntOffset((img.width - sw) / 2, (img.height - sh) / 2), androidx.compose.ui.unit.IntSize(sw, sh),
+        dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()),
+    )
 }

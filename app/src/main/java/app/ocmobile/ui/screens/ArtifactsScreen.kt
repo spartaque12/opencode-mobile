@@ -40,9 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.api.long
+import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.components.CodeBlock
+import app.ocmobile.ui.components.DiffView
 import app.ocmobile.ui.components.EmptyState
 import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.IconBtn
@@ -61,7 +63,26 @@ import kotlinx.serialization.json.JsonObject
 /** A file the agent created or changed in one of the sessions. */
 private data class Artifact(val file: String, val sessionTitle: String, val updated: Long, val adds: Long, val dels: Long, val content: String?, val patch: String?)
 
-/** The Artifacts tab: files from recent sessions (from each session's diff). */
+private val WRITES = setOf("edit", "write", "apply_patch", "patch", "multiedit")
+
+/** Files the agent wrote or edited in a session, from its finished tool calls; the newest call per file wins. */
+private fun fromTools(s: app.ocmobile.api.Session, msgs: List<app.ocmobile.api.MessageWithParts>): List<Artifact> {
+    val out = LinkedHashMap<String, Artifact>()
+    for (m in msgs) for (p in m.parts) {
+        if (p.type != "tool" || p.raw.str("tool") !in WRITES) continue
+        val st = p.raw.obj("state") ?: continue
+        if (st.str("status") != "completed") continue
+        val input = st.obj("input")
+        val path = input?.str("filePath") ?: continue
+        val content = if (p.raw.str("tool") == "write") input.str("content") else null
+        val at = st.obj("time")?.long("end") ?: s.time.updated
+        out.remove(path)
+        out[path] = Artifact(path, s.displayTitle, at, 0, 0, content, st.obj("metadata")?.str("diff"))
+    }
+    return out.values.toList()
+}
+
+/** The Artifacts tab: files from recent sessions (each session's diff, or the agent's write and edit calls). */
 @Composable
 fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
     val c = Oc.c
@@ -70,22 +91,28 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var open by remember { mutableStateOf<Artifact?>(null) }
 
-    LaunchedEffect(sessions.size, Graph.devices.activeId.collectAsState().value) {
-        val recent = sessions.filter { (it.summary?.long("files") ?: 0L) > 0 }.take(14)
+    // reloads when a session changes too (the newest update time), not only when one is added
+    LaunchedEffect(sessions.size, sessions.maxOfOrNull { it.time.updated }, Graph.devices.activeId.collectAsState().value) {
+        // while a reply streams the update time changes often: wait for a pause before reloading
+        if (items != null) kotlinx.coroutines.delay(1500)
+        val recent = sessions.sortedByDescending { it.time.updated }.take(14)
         items = coroutineScope {
             recent.map { s ->
                 async {
-                    runCatching { Graph.api.diff(s.id, s.directory) }.getOrNull().orEmpty().mapNotNull { it as? JsonObject }.map { f ->
+                    // the session diff needs git: plain chats (/root/chats) have none, so their files come from
+                    // the agent's own write and edit calls instead (#18)
+                    val diff = if ((s.summary?.long("files") ?: 0L) > 0) runCatching { Graph.api.diff(s.id, s.directory) }.getOrNull().orEmpty().mapNotNull { it as? JsonObject }.map { f ->
                         Artifact(f.str("file") ?: "?", s.displayTitle, s.time.updated, f.long("additions") ?: 0, f.long("deletions") ?: 0, f.str("after"), f.str("patch"))
-                    }
+                    } else emptyList()
+                    diff.ifEmpty { runCatching { fromTools(s, Graph.api.messages(s.id, s.directory, 300)) }.getOrDefault(emptyList()) }
                 }
-            }.awaitAll().flatten()
+            }.awaitAll().flatten().sortedByDescending { it.updated }
         }
     }
     val list = items?.filter { query.isBlank() || it.file.contains(query, true) || it.sessionTitle.contains(query, true) }
 
     Column(Modifier.fillMaxSize().screenBackdrop("ArtifactsScreen1")) {
-        TopBar("Artifacts", left = { IconBtn(Ic.Menu, onMenu) })
+        TopBar("Artifacts", left = { app.ocmobile.ui.components.MenuBtn(onMenu) })
         Row(
             Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(30.dp)).border(1.5.dp, c.border, Oc.round(30.dp)).padding(horizontal = 20.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -118,7 +145,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                                 Txt(a.sessionTitle, size = 16.sp, color = c.textDim, maxLines = 1)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Txt("Edited ${ago(a.updated)} · +${a.adds} −${a.dels}", size = 15.sp, color = c.textDim, maxLines = 1)
+                            Txt(if (a.adds + a.dels > 0) "Edited ${ago(a.updated)} · +${a.adds} −${a.dels}" else "Edited ${ago(a.updated)}", size = 15.sp, color = c.textDim, maxLines = 1)
                         }
                     }
                 }
@@ -132,7 +159,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                 Txt(a.file, size = 14.sp, color = Oc.c.textDim)
                 a.content?.let { CodeBlock(it, a.file.substringAfterLast('.', "")) }
                 if (a.content == null) a.patch?.let { DiffView(it) }
-                a.content?.let { Row { app.ocmobile.ui.components.SmallButton("Copy", { clip.setText(AnnotatedString(it)); Graph.chats.toasts.tryEmit("Copied") }) } }
+                a.content?.let { Row { app.ocmobile.ui.components.SmallButton("Copy", { clip.setText(AnnotatedString(it)); app.ocmobile.ui.components.copiedNote() }) } }
             }
         }
     }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +84,7 @@ enum class CloudMood { Idle, Happy, Angry, Sleep, Love, Wink, Surprised, Dizzy, 
  */
 internal fun DrawScope.drawIconCloud(
     x: Float, y: Float, w: Float, mood: CloudMood, eyeDx: Float, blink: Float, eye: Color,
-    eyeDy: Float = 0f, outline: Color? = null,
+    eyeDy: Float = 0f, outline: Color? = null, body: Color = WHITE, shade: Color = GREY,
 ) {
     val k = w / CW
     // start on a whole pixel and size the blocks from it: when moving, the cloud shifts as a whole
@@ -99,12 +100,12 @@ internal fun DrawScope.drawIconCloud(
         r(-o, 113f - o, CW + o, CH + o, outline)
         r(152f - o, -o, 635f + o, 113f, outline)
     }
-    r(0f, 113f, CW, CH, WHITE)
-    r(152f, 0f, 565f, 114f, WHITE)
-    r(565f, 0f, 635f, 113f, GREY)
-    r(635f, 113f, 704f, 193f, GREY)
-    r(0f, 213f, 62f, CH, GREY)
-    r(62f, 333f, 127f, CH, GREY)
+    r(0f, 113f, CW, CH, body)
+    r(152f, 0f, 565f, 114f, body)
+    r(565f, 0f, 635f, 113f, shade)
+    r(635f, 113f, 704f, 193f, shade)
+    r(0f, 213f, 62f, CH, shade)
+    r(62f, 333f, 127f, CH, shade)
 
     val ew = 68f; val eh = 198f; val top = 110f + eyeDy * CW
     val dx = eyeDx * CW
@@ -126,7 +127,7 @@ internal fun DrawScope.drawIconCloud(
                 r(ex, top + 80f, ex + ew, top + eh, eye)
                 val inner = if (i == 0) ex + ew - 34f else ex
                 r(inner, top + 40f, inner + 34f, top + 80f, eye)
-                r(if (i == 0) ex else ex + 34f, top + 80f, if (i == 0) ex + 34f else ex + ew, top + 110f, WHITE)
+                r(if (i == 0) ex else ex + 34f, top + 80f, if (i == 0) ex + 34f else ex + ew, top + 110f, body)
             }
             CloudMood.Sleep -> r(ex - 10f, top + eh - 34f, ex + ew + 10f, top + eh, eye)
             // being petted: "^" and lilac cheeks under the eyes
@@ -156,12 +157,32 @@ internal fun DrawScope.drawIconCloud(
     }
 }
 
-/** Step counter: jerky motion, redrawn only a few times a second. */
+/**
+ * Step counter: jerky motion, redrawn only a few times a second. Read it while drawing (not in composition),
+ * so a tick redraws the canvas and recomposes nothing. Stands still with motion off or the app in the background.
+ */
 @Composable
-private fun rememberSteps(periodMs: Long): Int {
-    var n by remember { mutableIntStateOf(0) }
-    LaunchedEffect(periodMs) { while (true) { delay(periodMs); n++ } }
+private fun rememberSteps(periodMs: Long): androidx.compose.runtime.State<Int> {
+    val n = remember { mutableIntStateOf(0) }
+    if (app.ocmobile.ui.theme.rememberMotionEnabled()) app.ocmobile.ui.theme.WhileStarted(periodMs) { while (true) { delay(periodMs); n.intValue++ } }
     return n
+}
+
+/** The mascot's endless idle motion: blinking, looking around, floating. Null with motion off: a still frame. */
+private class IdleMotion(val blink: androidx.compose.runtime.State<Float>, val look: androidx.compose.runtime.State<Float>, val bob: androidx.compose.runtime.State<Float>)
+
+@Composable
+private fun rememberIdleMotion(): IdleMotion {
+    val t = rememberInfiniteTransition(label = "cloud")
+    val blinkT = t.animateFloat(0f, 1f, infiniteRepeatable(keyframes { durationMillis = 4400; 0f at 0; 0f at 4100; 1f at 4180; 1f at 4260; 0f at 4340 }), label = "blink")
+    // looks around rarely and calmly: every 12 seconds to the left, then right, and back
+    val lookT = t.animateFloat(0f, 0f, infiniteRepeatable(keyframes {
+        durationMillis = 12000
+        0f at 0; 0f at 6000; -1f at 6400 using androidx.compose.animation.core.FastOutSlowInEasing; -1f at 7600
+        1f at 8200 using androidx.compose.animation.core.FastOutSlowInEasing; 1f at 9400; 0f at 9800 using androidx.compose.animation.core.FastOutSlowInEasing
+    }), label = "look")
+    val bob = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
+    return remember { IdleMotion(blinkT, lookT, bob) }
 }
 
 /**
@@ -181,7 +202,9 @@ private fun rememberSteps(periodMs: Long): Int {
 fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boolean = true, watching: Boolean = false, onReact: ((String) -> Unit)? = null, cue: Any? = null) {
     val c = Oc.c
     val vibrate = rememberHaptic()
-    val haptic = { if (Graph.prefs.mascotHaptics) vibrate() }
+    // it never buzzes from the background (a plug-in, a pocket): only while the app is in front
+    val life = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val haptic = { if (Graph.prefs.mascotHaptics && life.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) vibrate() }
     val scope = rememberCoroutineScope()
     var mood by remember { mutableStateOf(CloudMood.Idle) }
     val taps = remember { ArrayDeque<Long>() }
@@ -257,6 +280,23 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
 
     // a cue from outside (a new tour page): answers with a random reaction, like a tap
     LaunchedEffect(cue) { if (cue != null) { delay(250); tapReaction() } }
+    // the agent finished: a happy hop; an error: eyes down and a small settle
+    val outcome = MascotSignals.outcome
+    val hop = app.ocmobile.ui.theme.rememberMotionEnabled()
+    LaunchedEffect(outcome) {
+        if (outcome == null || !interactive || System.currentTimeMillis() - outcome.at > 3000) return@LaunchedEffect
+        calmJob?.cancel()
+        if (outcome.ok) {
+            mood = CloudMood.Happy
+            if (hop) { jump.animateTo(-0.22f, tween(110)); jump.animateTo(0f, tween(110)); boing(0.85f) }
+            delay(900)
+        } else {
+            mood = CloudMood.Drowsy
+            if (hop) boing(0.93f)
+            delay(1200)
+        }
+        mood = CloudMood.Idle
+    }
     // hearts float up for ~0.9 s; the clock ticks only while they exist
     LaunchedEffect(hearts.isNotEmpty()) {
         while (hearts.isNotEmpty()) {
@@ -265,11 +305,19 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
             hearts.removeAll { clock - it.born > it.life }
         }
     }
-    // bored: after 40 s without touches it nods off, after 80 s it falls asleep by itself
-    LaunchedEffect(interactive) {
-        if (!interactive) return@LaunchedEffect
+    // someone started typing: it wakes up (if it dozed off) and looks down at the input
+    val typing by androidx.compose.runtime.rememberUpdatedState(watching)
+    LaunchedEffect(watching) {
+        if (!watching) return@LaunchedEffect
+        lastTouch = System.currentTimeMillis()
+        if (mood == CloudMood.Sleep || mood == CloudMood.Drowsy) { onReact?.invoke("wake"); set(CloudMood.Surprised, 600) }
+    }
+    // bored: after 40 s without touches it nods off, after 80 s it falls asleep by itself (never while you type)
+    app.ocmobile.ui.theme.WhileStarted(interactive) {
+        if (!interactive) return@WhileStarted
         while (true) {
             delay(2000)
+            if (typing) { lastTouch = System.currentTimeMillis(); continue }
             val idle = System.currentTimeMillis() - lastTouch
             if (!prefs.mascotSleepy) continue
             if (mood == CloudMood.Idle && idle > 40_000) mood = CloudMood.Drowsy
@@ -293,7 +341,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 val scale = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
                 lowBattery = !now && lvl in 0 until scale * 15 / 100
                 if (plugged == false && now) {
-                    lastTouch = System.currentTimeMillis(); haptic(); set(CloudMood.Happy, 1500); boing(0.8f)
+                    lastTouch = System.currentTimeMillis(); haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Tap); set(CloudMood.Happy, 1500); boing(0.8f)
                     bit('z', 0.78f); bit('z', 0.78f, 450); bit('z', 0.78f, 900)
                 }
                 plugged = now
@@ -317,8 +365,8 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
         delay(700); mood = CloudMood.Idle
     }
     // holiday: its own things fly around (snow, confetti, leaves, bats); in autumn it "sneezes" by itself; on April 1 it suddenly turns around
-    LaunchedEffect(holiday, interactive) {
-        if (!interactive || holiday == null || !prefs.mascotSeasonal) return@LaunchedEffect
+    app.ocmobile.ui.theme.WhileStarted(holiday, interactive) {
+        if (!interactive || holiday == null || !prefs.mascotSeasonal) return@WhileStarted
         var tick = 0
         while (true) {
             delay(if (holiday.ambient != null) holiday.every else 4000)
@@ -335,11 +383,18 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
     }
     // dictation: while you speak, volume bars hop above its head
     val listening = MascotSignals.listening && interactive
-    // phone shake and tilt
-    androidx.compose.runtime.DisposableEffect(interactive) {
+    // phone shake and tilt (not with motion off: battery saver or animations turned off)
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    // the side menu: eyes follow it out; fully open, a short wide-eyed look; closed again, back to normal
+    val drawerOut = MascotSignals.drawer
+    val drawerOpen = interactive && drawerOut > 0.9f
+    LaunchedEffect(drawerOpen) { if (drawerOpen && mood == CloudMood.Idle) set(CloudMood.Surprised, 500) }
+    // only while the app is in front: in the background a shaken pocket made it react and vibrate
+    val resumed = app.ocmobile.ui.theme.rememberResumed()
+    androidx.compose.runtime.DisposableEffect(interactive, motion, resumed) {
         val sm = ctx.getSystemService(android.content.Context.SENSOR_SERVICE) as? android.hardware.SensorManager
         val acc = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)
-        if (!interactive || !prefs.mascotSensors || sm == null || acc == null) return@DisposableEffect onDispose { }
+        if (!interactive || !motion || !resumed || !prefs.mascotSensors || sm == null || acc == null) return@DisposableEffect onDispose { }
         var lastShake = 0L; var jolts = 0; var gx = 0f
         val l = object : android.hardware.SensorEventListener {
             override fun onSensorChanged(e: android.hardware.SensorEvent) {
@@ -364,18 +419,10 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
         onDispose { sm.unregisterListener(l) }
     }
 
-    val frame = rememberSteps(if (thinking) 130 else 240)
-    val t = rememberInfiniteTransition(label = "cloud")
-    val blinkT by t.animateFloat(0f, 1f, infiniteRepeatable(keyframes { durationMillis = 4400; 0f at 0; 0f at 4100; 1f at 4180; 1f at 4260; 0f at 4340 }), label = "blink")
-    // looks around rarely and calmly: every 12 seconds to the left, then right, and back
-    val lookT by t.animateFloat(0f, 0f, infiniteRepeatable(keyframes {
-        durationMillis = 12000
-        0f at 0; 0f at 6000; -1f at 6400 using androidx.compose.animation.core.FastOutSlowInEasing; -1f at 7600
-        1f at 8200 using androidx.compose.animation.core.FastOutSlowInEasing; 1f at 9400; 0f at 9800 using androidx.compose.animation.core.FastOutSlowInEasing
-    }), label = "look")
+    val frameS = rememberSteps(if (thinking) 130 else 240)
+    val idleMotion = if (motion) rememberIdleMotion() else null
     val down by androidx.compose.animation.core.animateFloatAsState(if (watching) 1f else 0f, tween(200), label = "down")
     val tiltA by androidx.compose.animation.core.animateFloatAsState(tilt, tween(150), label = "tilt")
-    val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
     val night = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 0..4 }
 
     Canvas(
@@ -449,7 +496,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                         if (nd != dir && run > size.width * 0.12f) {
                             turns++; run = 0f
                             if (turns >= 2) {
-                                if (mood != CloudMood.Love) { haptic(); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
+                                if (mood != CloudMood.Love) { haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pet); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
                                 set(CloudMood.Love, 1600); heart()
                             }
                         }
@@ -478,17 +525,24 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
             }),
     ) {
         // the cloud is centered; rain, "z" and hearts are drawn beyond the canvas edges
+        val frame = frameS.value
+        val blinkT = idleMotion?.blink?.value ?: 0f
+        val lookT = idleMotion?.look?.value ?: 0f
+        val bob = idleMotion?.bob?.value ?: 0f
         val w = minOf(size.width * 0.9f, size.height * 0.85f * CW / CH)
         val k = w / CW
         val step = floor(26f * k).coerceAtLeast(1f)          // the cloud's "pixel"
         val lift = if (mood == CloudMood.Sleep) 0f else bob * step * 1.5f
         val x = (size.width - w) / 2
         val y = (size.height - CH * k) / 2 + step * 0.75f - lift
-        val shown = if (mood == CloudMood.Idle && (night || lowBattery)) CloudMood.Drowsy else mood
+        // at night or on low battery it's drowsy, but not while you type to it
+        val shown = if (mood == CloudMood.Idle && (night || lowBattery) && !watching) CloudMood.Drowsy else mood
         val tl = touchLook
         val eyeDx = when {
             tl != null -> tl.x * 0.035f
             listening -> 0.035f
+            // the side menu comes out from the left: its eyes follow it
+            interactive && drawerOut > 0.02f -> -0.045f * drawerOut
             thinking || watching -> 0f
             else -> (lookT * 0.03f + tiltA * 0.03f + dartX.value * 0.035f).coerceIn(-0.045f, 0.045f)
         }
@@ -503,12 +557,13 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
             if (s < 5) drawRect(GREY.copy(alpha = 1f - s * 0.18f), Offset(x + (110f + i * 170f) * k, bottom + (s * 1.4f + 0.6f) * step), Size(step, step * 1.6f))
         }
         // "z" only during real sleep, not when it squints for a moment (peekaboo, sneeze)
-        if (mood == CloudMood.Sleep && calmJob?.isActive != true) for (n in 0..1) {
-            val s = (frame + n * 4) % 8
-            val zx = x + w + (s / 2 - 1) * step
-            val zy = y - (s + 1) * step
-            val col = GREY.copy(alpha = 1f - s / 8f)
-            listOf(0 to 0, 1 to 0, 2 to 0, 1 to 1, 0 to 2, 1 to 2, 2 to 2).forEach { (a, b) -> drawRect(col, Offset(zx + a * step, zy + b * step), Size(step, step)) }
+        if (mood == CloudMood.Sleep && calmJob?.isActive != true) for (n in 0..2) {
+            val s = (frame + n * 4) % 12
+            val glyph = SLEEP_Z[s / 4]
+            val zx = x + w * 0.8f + (s / 2) * step
+            val zy = y - glyph.size * step - s * step
+            val col = GREY.copy(alpha = 1f - (s / 12f) * (s / 12f))
+            glyph.forEachIndexed { r, row -> row.forEachIndexed { cI, ch -> if (ch == 'x') drawRect(col, Offset(zx + cI * step, zy + r * step), Size(step, step)) } }
         }
         // woke up: "!" above its head
         if (mood == CloudMood.Surprised) {
@@ -539,7 +594,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
             val fall = CH * k * 1.4f
             val conf = listOf(Color(LILAC), Color(0xFFF2C94C), Color(0xFFF08DB0), Color(0xFF7FD1C7))
             val (px, py, col) = when (b.kind) {
-                'f' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 6f + b.x * 9f) * step), floor(y - CH * k * 0.5f + age * fall), Color.White.copy(alpha = 0.75f * (1f - age)))
+                'f' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 6f + b.x * 9f) * step), floor(y - CH * k * 0.5f + age * fall), (if (c.isDark) Color.White else Color(0xFF8FA8C8)).copy(alpha = 0.75f * (1f - age)))
                 'c' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 10f + b.x * 31f) * step * 1.5f), floor(y - CH * k * 0.5f + age * fall), conf[((b.x * 997).toInt() and 3)].copy(alpha = 1f - age * age))
                 'l' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 7f + b.x * 13f) * step * 2f), floor(y - CH * k * 0.4f + age * fall), Color(0xFFE09A4F).copy(alpha = 0.9f * (1f - age)))
                 'b' -> Triple(floor(x - w * 0.4f + age * w * 1.8f), floor(y - step * 4 + kotlin.math.sin(age * 12f) * step * 1.5f), GREY.copy(alpha = if (age < 0.85f) 0.9f else (1f - age) * 6f))
@@ -576,96 +631,21 @@ private val LEAF = listOf(".x", "xx", "x.")
 private val BAT_A = listOf("x...x", "xx.xx", ".xxx.")
 private val BAT_B = listOf(".xxx.", "xx.xx", "x...x")
 private val BOLT = listOf(".x", "xx", "x.")
+// sleeping "Z" in three sizes: a full top and bottom with a clean diagonal, so it doesn't read as "I" or "H"
+private val SLEEP_Z = listOf(
+    listOf("xxxxx", "...x.", "..x..", ".x...", "xxxxx"),
+    listOf("xxxxxx", "....x.", "...x..", "..x...", ".x....", "xxxxxx"),
+    listOf("xxxxxxx", ".....x.", "....x..", "...x...", "..x....", ".x.....", "xxxxxxx"),
+)
 
-// ---------- sky above the top bar ----------
+// ---------- pixel colors ----------
 
-// ridge colors: white, two blues, a shadow below (the author's palette)
-private val SKY_TONES = longArrayOf(0xFFFFFFFF, 0xFFCBDBFC, 0xFFAFC4ED, 0xFFADC0E7, 0xFF4C618B)
-// lilac for rare details: folds of some puffs and a couple of stripes in the tail
+// lilac for the mascot's sparks and hearts
 private const val LILAC = 0xFF9F9DF2.toInt()
-// the same, darkened for the dark theme: the blue tint kept, low brightness
-private val DARK_TONES = longArrayOf(0xFF4A5873, 0xFF3A465E, 0xFF2E384D, 0xFF283145, 0xFF1C2333)
-
-private fun bankTones(dark: Boolean, sky: Int, boost: Float = 1f) =
-    if (dark) IntArray(5) { mix(sky, DARK_TONES[it].toInt(), boost.coerceAtMost(1f)).let { c -> if (boost > 1f) mix(c, SKY_TONES[it].toInt(), boost - 1f) else c } } + mix(sky, LILAC, 0.62f * boost)
-    else IntArray(5) { mix(sky, SKY_TONES[it].toInt(), 0.6f) } + mix(sky, LILAC, 0.7f)
 
 private fun mix(a: Int, b: Int, k: Float): Int {
     fun ch(s: Int) = (((a shr s) and 255) * (1 - k) + ((b shr s) and 255) * k).roundToInt()
     return (255 shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
-}
-
-/**
- * A pixel ridge of clouds [gw]×[gh] on an opaque sky. Big full-height puffs on the left,
- * smaller puffs to the right, the ridge thins and breaks into horizontal stripes and wisps.
- * [tones]: highlight, light, middle, bottom, shadow.
- */
-private fun paintBank(gw: Int, gh: Int, sky: Int, tones: IntArray, frame: Int?, reveal: Int = gw): IntArray {
-    val px = IntArray(gw * gh) { sky }
-    val rnd = java.util.Random(11)
-    val h = gh - (if (frame != null) 3 else 1)
-    fun put(x: Int, y: Int, tone: Int) { if (x in 0 until minOf(gw, reveal) && y in 0 until h) px[y * gw + x] = tones[tone] }
-
-    // puffs: left to right, the radius shrinks, the centers sit on a shared bottom
-    class Billow(val x: Float, val y: Float, val r: Float, val lilac: Boolean)
-    val billows = ArrayList<Billow>()
-    var bx = -2f
-    while (true) {
-        val f = bx / gw
-        if (f > 0.66f) break
-        val base = h * (0.86f - 0.22f * f)
-        val r = (h * 0.42f * (1f - f / 0.75f).coerceAtLeast(0.14f) * (0.8f + rnd.nextFloat() * 0.4f)).coerceAtMost((base - 1) / 1.5f)
-        // a puff is now higher, now lower: the ridge top is uneven, like a cumulus cloud
-        billows += Billow(bx, base - r * (0.45f + rnd.nextFloat() * 0.5f), r, billows.size % 2 == 1)
-        bx += r * (0.7f + rnd.nextFloat() * 0.45f)
-    }
-    fun bottom(x: Int): Float { val f = x.toFloat() / gw; return h * (0.86f - 0.22f * f) + (if ((x / 5) % 2 == 0) 0f else 1f) * (1f - f) }
-
-    for (x in 0 until gw) {
-        val cx = x + 0.5f
-        val bot = bottom(x).toInt().coerceAtMost(h - 1)
-        // column top and folds: where one puff's arc passes inside another
-        var top = Int.MAX_VALUE
-        var topLilac = false
-        val creases = HashMap<Int, Boolean>()      // fold row → whether it's lilac
-        for (b in billows) {
-            val dx = cx - b.x
-            if (dx * dx > b.r * b.r) continue
-            val arc = (b.y - kotlin.math.sqrt(b.r * b.r - dx * dx)).toInt()
-            if (arc < top) { if (top != Int.MAX_VALUE) creases[top] = topLilac; top = arc; topLilac = b.lilac } else creases[arc] = b.lilac
-        }
-        if (top == Int.MAX_VALUE || top > bot) continue
-        var depth = 0
-        for (y in top.coerceAtLeast(0)..bot) {
-            if (y in creases && y > top + 1) depth = if (creases[y] == true) -2 else -1
-            val tone = when {
-                y == bot -> 4
-                y == bot - 1 -> 3
-                depth == -2 -> 5                         // lilac fold
-                depth == -1 -> 2                         // fold
-                depth == 0 -> 0                          // highlight along the top of a puff
-                depth <= 2 -> 1
-                depth == 3 -> if ((x + y) % 2 == 0) 1 else 2
-                else -> 2
-            }
-            put(x, y, tone)
-            depth = if (depth < 0) 1 else depth + 1
-        }
-    }
-    // tail: horizontal stripes and wisps, rarer and shorter further right
-    var x = (gw * 0.5f).toInt()
-    while (x < gw) {
-        val f = x.toFloat() / gw
-        val y = (h * (0.55f + rnd.nextFloat() * 0.3f - 0.25f * f)).toInt()
-        val len = (3 + rnd.nextInt(9) * (1.15f - f)).toInt().coerceAtLeast(2)
-        val lilac = rnd.nextInt(2) == 0
-        for (i in 0 until len) {
-            put(x + i, y, if (lilac) 5 else if (i == 0 || i == len - 1) 2 else 1)
-            put(x + i, y + 1, if (i == 0 || i == len - 1) 4 else 3)
-        }
-        x += len + 2 + (rnd.nextInt(5) + 12 * f).toInt()
-    }
-    return px
 }
 
 private fun IntArray.toImage(w: Int, h: Int): ImageBitmap = Bitmap.createBitmap(this, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -687,80 +667,118 @@ object CloudBackdrop {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>) = size > 10
     }
 
-    /** One cloud: puffs in a bell shape (bigger in the middle), a flat bottom on row [base]. */
-    private fun paintCumulus(out: IntArray, gw: Int, gh: Int, billows: List<Triple<Float, Float, Float>>, base: Int, tones: IntArray, ground: Boolean) {
-        val minX = billows.minOf { it.first - it.third }.toInt().coerceAtLeast(0)
-        val maxX = billows.maxOf { it.first + it.third }.toInt().coerceAtMost(gw - 1)
-        for (x in minX..maxX) {
-            val cx = x + 0.5f
-            var top = Int.MAX_VALUE; var topLilac = false
-            val creases = HashMap<Int, Boolean>()
-            billows.forEachIndexed { i, (bx, by, r) ->
-                val dx = cx - bx
-                if (dx * dx > r * r) return@forEachIndexed
-                val arc = (by - kotlin.math.sqrt(r * r - dx * dx)).toInt()
-                val lilac = i % 3 == 1
-                if (arc < top) { if (top != Int.MAX_VALUE) creases[top] = topLilac; top = arc; topLilac = lilac } else creases[arc] = lilac
-            }
-            val bot = base.coerceAtMost(gh - 1)
-            if (top == Int.MAX_VALUE || top > bot) continue
-            var depth = 0
-            for (y in top.coerceAtLeast(0)..bot) {
-                if (y in creases && y > top + 1) depth = if (creases[y] == true) -2 else -1
-                val tone = when {
-                    !ground && y == base -> 4
-                    !ground && y == base - 1 -> 3
-                    depth == -2 -> 5
-                    depth == -1 -> 2
-                    depth == 0 -> 0
-                    depth <= 2 -> 1
-                    depth == 3 -> if ((x + y) % 2 == 0) 1 else 2
-                    else -> 2
-                }
-                out[y * gw + x] = tones[tone]
-                depth = if (depth < 0) 1 else depth + 1
-            }
-        }
-    }
+    /** Cloud tones over the backdrop's sky: lit cap, light body, lower body, base, tail, loose streak. */
+    internal val NIGHT = longArrayOf(0xFFDDD5C7, 0xFFABA090, 0xFF7C7466, 0xFF4F4A42, 0xFF37342F, 0xFF2A2825)
+    internal val DAY = longArrayOf(0xFFFFFFFF, 0xFFE2DCD2, 0xFFCEC6B8, 0xFFB5AC9C, 0xFFC2BAAC, 0xFFCFC8BC)
 
-    private fun cumulusBillows(rnd: java.util.Random, cx: Float, base: Int, width: Float): List<Triple<Float, Float, Float>> {
-        val n = (width / 4.5f).toInt().coerceAtLeast(3)
-        return List(n) { i ->
+    /**
+     * One cloud as in a pixel-art night sky: lumps with lit caps on a solid body, smaller lumps inside it,
+     * a flat base that runs out into thin tails, and a few loose streaks by it. [base] is its bottom row.
+     */
+    internal fun paintCloud(out: IntArray, gw: Int, gh: Int, rnd: java.util.Random, cx: Float, base: Int, w: Float, tones: IntArray, bg: Int) {
+        fun put(x: Int, y: Int, c: Int) { if (x in 0 until gw && y in 0 until gh) out[y * gw + x] = c }
+        fun empty(x: Int, y: Int) = x in 0 until gw && y in 0 until gh && out[y * gw + x] == bg
+        fun u(a: Float, b: Float) = a + rnd.nextFloat() * (b - a)
+        class Puff(val x: Float, val y: Float, val r: Float)
+        val core = w * 0.6f
+        val floor = base - 2
+        val n = maxOf(4, (core / 9).toInt())
+        val puffs = List(n) { i ->
             val f = i / (n - 1f)
-            val bell = sin(Math.PI.toFloat() * f)
-            val r = (1.8f + bell * width * 0.16f) * (0.8f + rnd.nextFloat() * 0.4f)
-            Triple(cx - width / 2 + f * width, base - r * (0.35f + rnd.nextFloat() * 0.45f), r)
+            val bell = kotlin.math.sin(Math.PI.toFloat() * (0.12f + 0.76f * f))
+            val r = core * (0.11f + 0.13f * bell) * u(0.85f, 1.15f)
+            Puff(cx - core / 2 + f * core + u(-1.5f, 1.5f), floor - r * (0.35f + 0.55f * bell), r)
+        }
+        // the silhouette, then a solid body under it: lighter above, a darker lower third
+        val top = HashMap<Int, Int>()
+        puffs.forEach { p ->
+            for (x in (p.x - p.r).toInt()..(p.x + p.r).toInt()) {
+                val dx = x + 0.5f - p.x
+                if (dx * dx > p.r * p.r) continue
+                val a = (p.y - kotlin.math.sqrt(p.r * p.r - dx * dx)).toInt()
+                top[x] = minOf(top[x] ?: Int.MAX_VALUE, a)
+            }
+        }
+        if (top.isEmpty()) return
+        top.forEach { (x, t) ->
+            val h = maxOf(1, floor - t)
+            for (y in t until floor) put(x, y, if (y > floor - h * 0.38f) tones[2] else tones[1])
+        }
+        // a lump's lit cap; [inside] keeps it within the body
+        fun cap(p: Puff, edge: Float, hi: Float, inside: Boolean) {
+            for (y in (p.y - p.r).toInt() - 1 until floor) for (x in (p.x - p.r).toInt() - 1..(p.x + p.r).toInt() + 1) {
+                val t = top[x]
+                if (inside && (t == null || y < t + 1)) continue
+                val dx = (x + 0.5f - p.x) / p.r
+                val dy = (y + 0.5f - p.y) / p.r
+                if (dx * dx + dy * dy > 1f || dy > edge) continue
+                put(x, y, if (dy < hi && kotlin.math.abs(dx) < (if (inside) 0.6f else 0.75f)) tones[0] else tones[1])
+            }
+        }
+        // top lumps first, so the lower ones overlap them
+        puffs.sortedBy { it.y }.forEach { cap(it, -0.15f, -0.55f, false) }
+        // smaller lumps inside the body, lower down: their caps catch light too, so it reads as a heap of puffs
+        val xs = top.keys.sorted()
+        val m = xs.size / 8
+        repeat(maxOf(2, n - 1)) {
+            val x = xs[m + rnd.nextInt(maxOf(1, xs.size - 2 * m))]
+            val t = top.getValue(x)
+            val h = floor - t
+            if (h < 6) return@repeat
+            val r = h * u(0.28f, 0.4f)
+            cap(Puff(x + 0.5f, t + h * u(0.45f, 0.6f) + r * 0.3f, r), -0.2f, -0.6f, true)
+        }
+        // the flat base, wider than the body, running out into thin tails
+        val l = xs.first()
+        val rr = xs.last()
+        val tl = (w * u(0.22f, 0.32f)).toInt()
+        val tr = (w * u(0.28f, 0.4f)).toInt()
+        for (x in l - 2..rr + 2) { put(x, floor, tones[3]); put(x, floor + 1, tones[3]) }
+        for (x in l - tl / 2 until rr + tr / 2) if (empty(x, floor + 1)) put(x, floor + 1, tones[4])
+        for (x in l - tl until rr + tr) put(x, floor + 2, if (x in l - 2..rr + 2) tones[4] else tones[5])
+        // loose streaks near the base
+        repeat(3) {
+            val y = floor + intArrayOf(-2, 4, 5, 7)[rnd.nextInt(4)]
+            val x0 = (cx + u(-w * 0.75f, w * 0.55f)).toInt()
+            for (x in x0 until x0 + 6 + rnd.nextInt(13)) if (empty(x, y)) put(x, y, tones[5])
         }
     }
 
-    private fun build(gw: Int, gh: Int, bg: Int, dark: Boolean, variant: String, topOnly: Boolean): ImageBitmap {
+    /** [safe] rows at the top hold the bar's buttons (menu, (i), the avatar): no cloud reaches into them. */
+    private fun build(gw: Int, gh: Int, bg: Int, dark: Boolean, variant: String, topOnly: Boolean, safe: Int): ImageBitmap {
         val out = IntArray(gw * gh) { bg }
         val rnd = java.util.Random(variant.hashCode().toLong())
         fun r(a: Float, b: Float) = a + rnd.nextFloat() * (b - a)
-        val tones = if (dark) IntArray(5) { mix(bg, DARK_TONES[it].toInt(), 0.45f) } + mix(bg, LILAC, 0.23f)
-            else IntArray(5) { mix(bg, SKY_TONES[it].toInt(), 0.25f) } + mix(bg, LILAC, 0.2f)
+        // the clouds of a pixel-art night sky in the colors of the photo, faint: they sit behind the work
+        val tones = IntArray(6) { mix(bg, (if (dark) NIGHT else DAY)[it].toInt(), 0.3f) }
         // clouds alternate at the left and right edges, top to bottom; the first one's side depends on the screen
         val n = if (topOnly) 2 else 3 + rnd.nextInt(2)
         val leftFirst = rnd.nextBoolean()
         val spots = List(n) { i ->
             val left = (i % 2 == 0) == leftFirst
-            val cy = if (topOnly) gh * r(0.07f, 0.17f) + i * gh * 0.05f
-                else gh * ((i + 0.3f + r(0f, 0.5f)) / n)
-            Cumulus(if (left) r(-0.02f, 0.2f) else r(0.75f, 1.02f), cy.toInt(), gw * r(0.26f, 0.44f))
+            val width = gw * r(0.26f, 0.44f)
+            // a cloud rises about a third of its width above its flat bottom
+            val clear = safe + width * 0.36f + 2f
+            val cy = if (topOnly) clear + gh * r(0f, 0.06f) + i * gh * 0.05f
+                else maxOf(clear, gh * ((i + 0.3f + r(0f, 0.5f)) / n))
+            Cumulus(if (left) r(-0.02f, 0.2f) else r(0.75f, 1.02f), cy.toInt(), width)
         }
-        spots.forEach { c -> paintCumulus(out, gw, gh, cumulusBillows(rnd, c.cx * gw, c.base, c.width), c.base, tones, false) }
+        spots.forEach { c -> paintCloud(out, gw, gh, rnd, c.cx * gw, c.base, c.width, tones, bg) }
         return out.toImage(gw, gh)
     }
 
     @Composable
     fun Modifier.backdrop(bg: Color, dark: Boolean, variant: String, topOnly: Boolean): Modifier {
         val bgArgb = bg.toArgb()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val safeTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density) + with(density) { 72.dp.roundToPx() }
         return this.drawWithCache {
             val px = 4.dp.toPx().roundToInt().toFloat()
             val gw = ceil(size.width / px).toInt()
             val gh = ceil(size.height / px).toInt()
-            val key = "$gw:$gh:$bgArgb:$variant"
-            val img = synchronized(cache) { cache.getOrPut(key) { build(gw, gh, bgArgb, dark, variant, topOnly) } }
+            val safe = ceil(safeTop / px).toInt()
+            val key = "$gw:$gh:$bgArgb:$variant:$safe"
+            val img = synchronized(cache) { cache.getOrPut(key) { build(gw, gh, bgArgb, dark, variant, topOnly, safe) } }
             onDrawBehind { pixels(img, 0f, 0f, px) }
         }
     }
@@ -796,50 +814,89 @@ private fun DrawScope.drawPixelWord(s: String, left: Float, top: Float, px: Floa
     }
 }
 
+/** What the splash draws, painted once: the cloud the little cloud lands on, two that drift in, the stars. */
+private class IntroArt(val mid: ImageBitmap, val left: ImageBitmap, val right: ImageBitmap, val landRow: Int, val stars: List<Offset>) {
+    companion object {
+        fun paint(sky: Int, dark: Boolean): IntroArt {
+            fun cloud(gw: Int, gh: Int, w: Float, seed: Long, k: Float): Pair<IntArray, ImageBitmap> {
+                val out = IntArray(gw * gh) { sky }
+                val tones = IntArray(6) { mix(sky, (if (dark) CloudBackdrop.NIGHT else CloudBackdrop.DAY)[it].toInt(), k) }
+                CloudBackdrop.paintCloud(out, gw, gh, java.util.Random(seed), gw / 2f, gh - 9, w, tones, sky)
+                return out to out.toImage(gw, gh)
+            }
+            val (midPx, mid) = cloud(100, 38, 90f, 5, 0.95f)
+            // where the middle cloud's top is under the little cloud
+            val land = (0 until 38).firstOrNull { y -> (44..56).any { x -> midPx[y * 100 + x] != sky } } ?: 12
+            val rnd = java.util.Random(17)
+            val stars = if (dark) List(18) { Offset(rnd.nextFloat(), 0.04f + rnd.nextFloat() * 0.3f) } else emptyList()
+            return IntroArt(mid, cloud(60, 26, 42f, 8, 0.6f).second, cloud(60, 26, 40f, 13, 0.6f).second, land, stars)
+        }
+    }
+}
+
 /**
- * The cl0udly splash: the cloud ridge appears from left to right, the little cloud steps down
- * and lands, blinks and looks around, the letters "cl0udly" pop up one by one, the cloud cheers.
+ * The cl0udly splash, a pixel-art night sky: stars blink, two clouds drift in from the sides, the middle
+ * cloud appears from left to right, the little cloud steps down and lands on it, blinks and looks around,
+ * the letters "cl0udly" pop up one by one, the cloud cheers. On exit the clouds part and drift away.
  */
 @Composable
 internal fun CloudIntro(t: Float, exit: Float = 0f) {
     val c = Oc.c
     val sky = c.bg.toArgb()
-    val banks = remember { HashMap<Int, ImageBitmap>() }     // ridge reveal frames, by the number of open columns
+    val art = remember(sky, c.isDark) { IntroArt.paint(sky, c.isDark) }
     Canvas(Modifier.fillMaxSize()) {
         // exit: the background dissolves, the home screen is already underneath
         val e = exit.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
-        drawRect(c.bg.copy(alpha = 1f - e))
+        val a = 1f - e
+        drawRect(c.bg.copy(alpha = a))
         val px = floor(size.width / 100f).coerceAtLeast(2f)
-        val gw = 100; val gh = 22
-        val bankTop = size.height * 0.4f
-        // ridge: columns open from left to right during the first 40%
-        val reveal = ((t / 0.4f).coerceIn(0f, 1f) * gw).toInt()
-        val img = banks.getOrPut(reveal) { paintBank(gw, gh, sky, bankTones(c.isDark, sky, 1.12f), null, reveal).toImage(gw, gh) }
-        if (e == 0f) pixels(img, (size.width - gw * px) / 2, bankTop, px)
-        else {
-            // the ridge parts: the left half goes left, the right half right
-            val half = gw / 2
-            val x0 = (size.width - gw * px) / 2
-            val shift = e * size.width * 0.7f
-            val a = 1f - e
-            drawImage(img, IntOffset(0, 0), IntSize(half, gh), IntOffset((x0 - shift).roundToInt(), bankTop.roundToInt()), IntSize((half * px).roundToInt(), (gh * px).roundToInt()), alpha = a, filterQuality = FilterQuality.None)
-            drawImage(img, IntOffset(half, 0), IntSize(gw - half, gh), IntOffset((x0 + half * px + shift).roundToInt(), bankTop.roundToInt()), IntSize(((gw - half) * px).roundToInt(), (gh * px).roundToInt()), alpha = a, filterQuality = FilterQuality.None)
+        fun snap(v: Float) = floor(v / px) * px
+        fun blit(img: ImageBitmap, x: Float, y: Float, cols: Int = img.width, from: Int = 0, alpha: Float = a) {
+            if (cols <= 0) return
+            drawImage(img, IntOffset(from, 0), IntSize(cols, img.height), IntOffset(x.roundToInt(), y.roundToInt()),
+                IntSize((cols * px).roundToInt(), (img.height * px).roundToInt()), alpha = alpha, filterQuality = FilterQuality.None)
         }
 
-        // the little cloud steps down and lands on the ridge
+        // stars: single pixels, each blinking on its own beat, in steps (no glow)
+        val beat = (t * 36f).toInt()
+        art.stars.forEachIndexed { i, s ->
+            if ((beat + i * 5) % 9 > 1) drawRect(c.textDim.copy(alpha = a * (if (i % 3 == 0) 0.9f else 0.45f)), Offset(snap(s.x * size.width), snap(s.y * size.height)), Size(px, px))
+        }
+
+        // the side clouds slide in whole pixels at a time, and back out on exit
+        val slide = (t / 0.5f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        val sw = art.left.width * px
+        val lRest = -sw * 0.22f; val lOut = -sw
+        val rRest = size.width - sw * 0.78f; val rOut = size.width
+        blit(art.left, snap(lOut + (lRest - lOut) * slide + (lOut - lRest) * e), snap(size.height * 0.15f))
+        blit(art.right, snap(rOut + (rRest - rOut) * slide + (rOut - rRest) * e), snap(size.height * 0.7f))
+
+        // the middle cloud: columns open from left to right during the first 40%, then it parts on exit
+        val gw = art.mid.width; val gh = art.mid.height
+        val x0 = snap((size.width - gw * px) / 2)
+        val top = snap(size.height * 0.36f)
+        if (e == 0f) blit(art.mid, x0, top, ((t / 0.4f).coerceIn(0f, 1f) * gw).toInt())
+        else {
+            val half = gw / 2
+            val shift = e * size.width * 0.7f
+            blit(art.mid, x0 - shift, top, half)
+            blit(art.mid, x0 + half * px + shift, top, gw - half, half)
+        }
+
+        // the little cloud steps down and lands on the middle cloud
         val w = size.width * 0.34f
         val k = w / CW
         val step = floor(26f * k)
-        // the little cloud starts where the system launch screen's cloud was (centered) and rises onto the ridge
+        // it starts where the system launch screen's cloud was (centered)
         val fall = (t / 0.4f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
         val bounce = if (t in 0.43f..0.48f) 1 else 0
         val mood = if (t > 0.82f) CloudMood.Happy else CloudMood.Idle
         val blink = if (t in 0.56f..0.6f) 1f else 0f
         val eyeDx = if (t in 0.62f..0.69f) -0.04f else if (t in 0.69f..0.76f) 0.04f else 0f
-        // the little cloud: by the end of the exit it's where the home screen cloud is, and melts on top of it
+        // by the end of the exit it's where the home screen cloud is, and melts on top of it
         val wHome = size.width * 0.295f
         val wNow = w + (wHome - w) * e
-        val yLand = bankTop - CH * k * 0.55f
+        val yLand = top + art.landRow * px - CH * k * 0.55f
         val ySplash = size.height * 0.5f - CH * k / 2
         val yStart = ySplash + floor((yLand - ySplash) * fall / step) * step + bounce * step
         val yHome = size.height * 0.375f - CH * (wHome / CW) / 2
@@ -855,7 +912,7 @@ internal fun CloudIntro(t: Float, exit: Float = 0f) {
         val word = "cl0udly"
         val shown = ((t - 0.5f) / 0.3f).coerceIn(0f, 1f) * word.length
         val wa = (1f - e * 2f).coerceIn(0f, 1f)
-        if (wa > 0f) drawPixelWord(word, ((size.width - wordWidth(word) * px) / 2).roundToInt().toFloat(), bankTop + (gh + 6) * px + e * 60f, px, shown, c.text.copy(alpha = wa), c.accent.copy(alpha = wa))
+        if (wa > 0f) drawPixelWord(word, snap((size.width - wordWidth(word) * px) / 2), top + (gh + 2) * px + e * 60f, px, shown, c.text.copy(alpha = wa), c.accent.copy(alpha = wa))
     }
 }
 
@@ -908,10 +965,11 @@ private fun DrawScope.cell(x: Int, y: Int, px: Float, col: Color, w: Int = 1, h:
 @Composable
 fun CloudWorkGlyph(work: Work, size: androidx.compose.ui.unit.Dp) {
     val ink = miniInk()
-    val f = rememberSteps(if (work == Work.Wait) 260 else 150)
+    val fS = rememberSteps(if (work == Work.Wait) 260 else 150)
     // "thinking" is a little different every time, like in the other looks
     val variant = remember { kotlin.random.Random.nextInt(2) }
     Canvas(Modifier.size(width = size * 16f / 12f, height = size)) {
+        val f = fS.value
         val px = floor(this.size.height / 12f).coerceAtLeast(1f)
         when (work) {
             // thinking: looks up, thought dots float up above it one by one
@@ -993,7 +1051,7 @@ fun CloudWorkGlyph(work: Work, size: androidx.compose.ui.unit.Dp) {
                 drawMini(ink, 0, 4, px, eyes = 1)
                 val s = f % 8
                 val zx = 12 + s / 3; val zy = 4 - s / 2
-                if (s < 7) listOf(0 to 0, 1 to 0, 2 to 0, 1 to 1, 0 to 2, 1 to 2, 2 to 2).forEach { (a, b) -> cell(zx + a, zy + b - 1, px, ink.dim) }
+                if (s < 7) listOf(0 to 0, 1 to 0, 2 to 0, 3 to 0, 2 to 1, 1 to 2, 0 to 3, 1 to 3, 2 to 3, 3 to 3).forEach { (a, b) -> cell(zx + a, zy + b - 2, px, ink.dim) }
             }
         }
     }
@@ -1003,11 +1061,36 @@ fun CloudWorkGlyph(work: Work, size: androidx.compose.ui.unit.Dp) {
 @Composable
 internal fun CloudThinking(work: Work, modifier: Modifier) {
     val c = Oc.c
-    val dots = rememberSteps(420) % 4
+    val dots = rememberSteps(420).value % 4
     androidx.compose.foundation.layout.Row(modifier.padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         CloudWorkGlyph(work, 32.dp)
         androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
         Txt(work.label + ".".repeat(dots), size = 15.sp, color = c.textDim)
+    }
+}
+
+/**
+ * The mini cloud right after a reply ends, only by its eyes and a few pixels around it:
+ * [ok] closes them into "^ ^" with two sparks rising; a failed reply looks down, a drop slides off.
+ */
+@Composable
+fun CloudOutcomeGlyph(ok: Boolean, size: androidx.compose.ui.unit.Dp) {
+    val ink = miniInk()
+    val fS = rememberSteps(160)
+    Canvas(Modifier.size(width = size * 16f / 12f, height = size)) {
+        val f = fS.value
+        val px = floor(this.size.height / 12f).coerceAtLeast(1f)
+        if (ok) {
+            drawMini(ink, 0, 3, px, eyes = 0)
+            for (ex in intArrayOf(4, 7)) { cell(ex, 5, px, ink.eye); cell(ex - 1, 6, px, ink.eye); cell(ex + 1, 6, px, ink.eye) }
+            val s = f % 8
+            if (s < 6) cell(12, 4 - s / 2, px, ink.accent)
+            if (s in 2..7) cell(14, 6 - (s - 2) / 2, px, ink.lilac)
+        } else {
+            drawMini(ink, 0, 3, px, eyes = 1)
+            val s = f % 6
+            cell(11, 4 + s, px, ink.accent, 1, if (s < 4) 2 else 1)
+        }
     }
 }
 

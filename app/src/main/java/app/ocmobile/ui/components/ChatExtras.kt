@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,7 +43,6 @@ import kotlinx.serialization.json.jsonPrimitive
 fun InterruptedCard(id: String) {
     val c = Oc.c
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val set by Graph.chats.interrupted.collectAsState()
     if (id !in set) return
     val look = Oc.look.id
@@ -62,7 +60,7 @@ fun InterruptedCard(id: String) {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallButton("Cancel", { Graph.chats.dismissInterrupted(id) })
-            SmallButton("Continue", { scope.launch { runCatching { Graph.chats.resumeInterrupted(ctx, id) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Could not continue") } } }, filled = true)
+            SmallButton("Continue", { Graph.scope.launch { runCatching { Graph.chats.resumeInterrupted(ctx, id) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Could not continue") } } }, filled = true)
         }
     }
 }
@@ -114,11 +112,23 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
  */
 @Composable
 fun CostHint(chat: Chat?, text: String, attachments: Int) {
-    val prefs = Graph.prefs
-    if (!prefs.costHint || text.isBlank()) return
+    val hint = costHintText(chat, text, attachments) ?: return
     val c = Oc.c
     val look = Oc.look.id
-    val m = Graph.catalog.model(prefs.providerId, prefs.modelId) ?: return
+    val mod = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 2.dp)
+    when (look) {
+        "hairline" -> Txt(hint.uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
+        "terminal" -> Txt("~ " + hint.removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
+        "notebook" -> androidx.compose.material3.Text(hint, mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        else -> Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
+    }
+}
+
+/** The price of the message being typed ("Free model", "≈ $0.02 · 1.3% of 5h"), or null when there's nothing to show. */
+fun costHintText(chat: Chat?, text: String, attachments: Int): String? {
+    val prefs = Graph.prefs
+    if (!prefs.costHint || text.isBlank()) return null
+    val m = Graph.catalog.model(prefs.providerId, prefs.modelId) ?: return null
     fun price(k: String) = m.cost?.get(k)?.jsonPrimitive?.doubleOrNull ?: 0.0
     val pin = price("input"); val pout = price("output"); val pcache = m.cost?.get("cache_read")?.jsonPrimitive?.doubleOrNull ?: pin
     val hint = if (pin == 0.0 && pout == 0.0) "Free model" else {
@@ -129,14 +139,8 @@ fun CostHint(chat: Chat?, text: String, attachments: Int) {
         val usd = (ctxTokens * pcache + newTokens * pin + outAvg * pout) / 1_000_000.0
         val counted = prefs.limitProviders.split(',').map { it.trim() }.let { it.isEmpty() || prefs.providerId in it }
         val share = if (counted && prefs.limit5h > 0) usd / prefs.limit5h * 100 else null
-        "≈ " + (if (usd < 0.01) "<$0.01" else "$%.2f".format(java.util.Locale.US, usd)) +
-            (share?.let { " · " + (if (it < 0.1) "<0.1" else "%.1f".format(java.util.Locale.US, it)) + "% of 5h" } ?: "")
+        "≈ " + Fmt.price(usd) +
+            (share?.let { " · " + (if (it < 0.1) "<" + Fmt.percent(0.1, 1) else Fmt.percent(it, 1)) + " of 5h" } ?: "")
     }
-    val mod = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 2.dp)
-    when (look) {
-        "hairline" -> Txt(hint.uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
-        "terminal" -> Txt("~ " + hint.removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
-        "notebook" -> androidx.compose.material3.Text(hint, mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        else -> Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
-    }
+    return hint
 }

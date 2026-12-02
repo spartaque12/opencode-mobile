@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.ui.text.withStyle
 import app.ocmobile.ui.theme.kimiLike
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
@@ -94,7 +95,14 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     }
 
     val needInput = (questions.map { it.sessionID } + perms.map { it.sessionID }).toSet()
-    val list = sessions.filter { s ->
+    val all by Graph.chats.allSessions.collectAsState()
+    val unseen by Graph.chats.doneUnseen.collectAsState()
+    val base = if (filter == "archived") all.values.filter { it.parentID == null && it.time.archived != null }.sortedByDescending { it.time.updated } else sessions
+    val projects = remember(query, sessions) {
+        if (!Graph.prefs.searchProjects || query.isBlank()) emptyList()
+        else knownProjects().map { it.first }.filter { it.substringAfterLast('/').contains(query.trim(), true) }
+    }
+    val list = base.filter { s ->
         (query.isBlank() || s.displayTitle.contains(query, true) || s.directory.contains(query, true)) && when (filter) {
             "pinned" -> s.id in pinned
             "working" -> statuses[s.id] != null
@@ -107,20 +115,16 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             TopBar(
                 "Recents",
-                left = { if (selecting) IconBtn(Ic.Back, { selecting = false; selected.clear() }) else IconBtn(Ic.Menu, onMenu) },
+                left = { if (selecting) IconBtn(Ic.Back, { selecting = false; selected.clear() }) else app.ocmobile.ui.components.MenuBtn(onMenu) },
                 right = {
                     if (selecting) IconBtn(Ic.Trash, { if (selected.isNotEmpty()) confirm = true }, tint = if (selected.isEmpty()) c.textDim else c.text)
                     else {
                         Box {
                             IconBtn(Ic.Sliders, { filterMenu = true })
-                            DropdownMenu(filterMenu, { filterMenu = false }, containerColor = c.surface) {
-                                listOf("all" to "All", "pinned" to "Pinned", "working" to "Working", "input" to "Needs input").forEach { (k, l) ->
-                                    DropdownMenuItem(
-                                        text = { Txt(l, size = 17.sp, color = if (filter == k) c.link else c.text) },
-                                        onClick = { filter = k; filterMenu = false },
-                                    )
-                                }
-                            }
+                            if (filterMenu) app.ocmobile.ui.components.FloatMenu({ filterMenu = false },
+                                listOf("all" to "All", "pinned" to "Pinned", "working" to "Working", "input" to "Needs input", "archived" to "Archived").map { (k, l) ->
+                                    app.ocmobile.ui.components.FloatItem(l, selected = filter == k) { filter = k }
+                                })
                         }
                         IconBtn(Ic.ListCheck, { selecting = true })
                     }
@@ -148,20 +152,20 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
             ) {
                 Ico(Ic.Search, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Txt("Search chats and memory", size = 18.sp, color = c.textDim)
+                    if (query.isEmpty()) Txt(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory", size = 18.sp, color = c.textDim)
                     BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
             }
-            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty()) EmptyState(Ic.Code, "Nothing here", if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp))
+            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, "Nothing here", if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp))
             LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 120.dp)) {
                 items(list, key = { it.id }) { s ->
                     var actions by remember { mutableStateOf(false) }
-                    if (actions) SessionActionsSheet(s) { actions = false }
                     Row(
                         Modifier.fillMaxWidth().tap(scale = 1f, onLongClick = { if (!selecting) actions = true }) { if (selecting) { if (s.id in selected) selected.remove(s.id) else selected.add(s.id) } else nav.openChat(s.id) }
                             .padding(horizontal = 20.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        SessionActionsMenu(s, actions) { actions = false }
                         if (selecting) {
                             val on = s.id in selected
                             Box(Modifier.size(26.dp).clip(Oc.round(8.dp)).border(1.5.dp, if (on) c.link else c.border, Oc.round(8.dp)).background(if (on) c.link else androidx.compose.ui.graphics.Color.Transparent), contentAlignment = Alignment.Center) {
@@ -169,13 +173,22 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                             }
                             Spacer(Modifier.width(16.dp))
                         }
-                        Ico(if (statuses[s.id] != null) Ic.Zap else Ic.Terminal, tint = if (statuses[s.id] != null) c.accent else c.textDim, size = 22.dp)
+                        Ico(if (statuses[s.id] != null) Ic.Zap else if (app.ocmobile.data.ChatKind.of(s) == app.ocmobile.data.ChatKind.Code) Ic.Code else Ic.Chat, tint = if (statuses[s.id] != null) c.accent else c.textDim, size = 22.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Txt(s.displayTitle, size = 19.sp, maxLines = 1)
+                            androidx.compose.material3.Text(marked(s.displayTitle, query.trim(), c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
                             Txt(ago(s.time.updated) + " · " + s.directory.substringAfterLast('/').ifBlank { "/" }, size = 15.sp, color = c.textDim, maxLines = 1)
                         }
-                        if (s.id in needInput) Box(Modifier.size(10.dp).clip(CircleShape).background(c.link))
+                        if (s.id in needInput || s.id in unseen) Box(Modifier.size(10.dp).clip(CircleShape).background(if (s.id in needInput) c.link else c.text))
+                    }
+                }
+                if (projects.isNotEmpty()) {
+                    item(key = "h-proj") { app.ocmobile.ui.components.SectionLabel("Projects") }
+                    items(projects, key = { "pr$it" }) { d ->
+                        Row(Modifier.fillMaxWidth().tap(scale = 1f) { Graph.prefs.currentDir = d; nav.root(Route.Home) }.padding(horizontal = 20.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Ico(Ic.Folder, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(16.dp))
+                            androidx.compose.material3.Text(marked(d.substringAfterLast('/').ifBlank { "/" }, query.trim(), c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
+                        }
                     }
                 }
                 if (hits.isNotEmpty()) {
@@ -184,7 +197,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         val h = hits[i]
                         Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.openChat(h.sessionId) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
                             Txt(h.title.ifBlank { "Untitled" } + " · " + ago(h.time), size = 14.sp, color = c.textDim, maxLines = 1)
-                            Txt((if (h.user) "You: " else "") + h.snippet, size = 16.sp, maxLines = 3, lineHeight = 22.sp)
+                            androidx.compose.material3.Text(marked((if (h.user) "You: " else "") + h.snippet, query.trim(), c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
                         }
                     }
                 }
@@ -194,7 +207,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         val h = memHits[i]
                         Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.push(Route.Memory) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
                             Txt(h.shelf, size = 14.sp, color = c.textDim, maxLines = 1)
-                            Txt(h.line, size = 16.sp, maxLines = 3, lineHeight = 22.sp)
+                            androidx.compose.material3.Text(marked(h.line, query.trim(), c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
                         }
                     }
                 }
@@ -203,12 +216,19 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
         Box(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp)) { Pill("New session", { nav.root(Route.Home) }, icon = Ic.Plus) }
     }
     if (confirm) {
-        OcDialog("Delete ${selected.size} session${if (selected.size == 1) "" else "s"}?", { confirm = false }, "Delete", {
-            val ids = selected.toList(); confirm = false; selecting = false; selected.clear()
-            scope.launch {
-                ids.forEach { id -> runCatching { Graph.api.deleteSession(id, Graph.chats.session(id)?.directory) }; Graph.chats.forget(id) }
-                Graph.chats.refreshSessions()
-            }
-        }, danger = true) { Txt("This cannot be undone.", size = 16.sp, color = c.textDim) }
+        LaunchedEffect(Unit) { val ids = selected.toList(); confirm = false; selecting = false; selected.clear(); Graph.chats.deleteWithUndo(ids) }
+    }
+}
+
+/** The text with every match of [q] in the accent color and a little bolder, so you see why it was found. */
+private fun marked(text: String, q: String, accent: androidx.compose.ui.graphics.Color) = androidx.compose.ui.text.buildAnnotatedString {
+    if (q.length < 2) { append(text); return@buildAnnotatedString }
+    var at = 0
+    while (true) {
+        val i = text.indexOf(q, at, ignoreCase = true)
+        if (i < 0) { append(text.substring(at)); break }
+        append(text.substring(at, i))
+        withStyle(androidx.compose.ui.text.SpanStyle(color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(text.substring(i, i + q.length)) }
+        at = i + q.length
     }
 }
