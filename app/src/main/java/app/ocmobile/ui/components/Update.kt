@@ -58,7 +58,13 @@ object UpdateUi { val open = mutableStateOf(false) }
 fun UpdateHost() {
     val st by Updater.state.collectAsState()
     var dismissed by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { Updater.autoCheck() }
+    // not only on launch: the app lives in the background for days, so coming back to it checks too
+    val resumeOwner = LocalLifecycleOwner.current
+    DisposableEffect(resumeOwner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) Updater.autoCheck() }
+        resumeOwner.lifecycle.addObserver(o)
+        onDispose { resumeOwner.lifecycle.removeObserver(o) }
+    }
     val r = when (val s = st) {
         is State.Available -> s.r
         is State.Downloading -> s.r
@@ -181,6 +187,13 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.3 beta-2" to listOf(
+            "Pages and pictures in Artifacts run right away, the code and more are in ⋮",
+            "Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others",
+            "Much more of the app in Portuguese and Russian, notifications too",
+            "Updates are found sooner: the app checks when you come back to it",
+            "A task cut off by a stopped server can continue by itself (Server settings)",
+        ),
         "0.0.3 beta-1" to listOf(
             "A new look in the almost style: paper colors, bigger menus and settings, calm animations",
             "Charts and pictures right in a reply: ask for a graph or a drawing",

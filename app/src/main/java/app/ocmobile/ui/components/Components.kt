@@ -538,6 +538,13 @@ fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3, height: Dp = 16.dp) 
 @Composable
 fun Monogram(id: String, name: String, size: Dp = 36.dp) {
     val c = Oc.c
+    // a known provider shows its own mark, in the text color on a quiet circle
+    ProviderIcons.of(id)?.let { mark ->
+        Box(Modifier.size(size).clip(CircleShape).background(c.text.copy(alpha = 0.07f)), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Image(mark, name, Modifier.size(size * 0.56f), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(c.text))
+        }
+        return
+    }
     val inks = listOf(c.accent, c.link, c.ok, c.warn, c.danger, c.textDim)
     val ink = inks[(id.hashCode() and 0x7fffffff) % inks.size]
     Box(Modifier.size(size).clip(CircleShape).background(ink.copy(alpha = if (c.isDark) 0.22f else 0.16f)), contentAlignment = Alignment.Center) {

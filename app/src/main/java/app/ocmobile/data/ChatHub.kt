@@ -67,6 +67,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (found.isNotEmpty()) {
             interrupted.update { it + found }
             prefs.interruptedIds = interrupted.value.joinToString(",")
+            // long tasks (#19): picked up again by themselves when the server is back, if you allowed it
+            if (prefs.autoResume) found.forEach { id -> runCatching { resumeInterrupted(Graph.app, id) } }
         }
     }
 
@@ -450,11 +452,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             delay(400)
             val msg = chats[id]?.messages?.lastOrNull { !it.info.isUser }
             val text = msg?.parts?.filter { it.type == "text" }?.joinToString(" ") { it.text }?.replace(Regex("[`*#>_]"), "")?.trim()
-                ?.takeIf { it.isNotBlank() } ?: msg?.info?.errorMessage ?: "The task is done"
+                ?.takeIf { it.isNotBlank() } ?: msg?.info?.errorMessage ?: I18n.t("The task is done")
             val title = session(id)?.displayTitle?.ifBlank { null } ?: "OpenCode"
             runCatching {
                 val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
-                if (nm.getNotificationChannel("replies") == null) nm.createNotificationChannel(android.app.NotificationChannel("replies", "Replies", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+                if (nm.getNotificationChannel("replies") == null) nm.createNotificationChannel(android.app.NotificationChannel("replies", I18n.t("Replies"), android.app.NotificationManager.IMPORTANCE_DEFAULT))
                 val open = android.app.PendingIntent.getActivity(
                     ctx, id.hashCode(), android.content.Intent(ctx, app.ocmobile.MainActivity::class.java).putExtra("session", id).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,

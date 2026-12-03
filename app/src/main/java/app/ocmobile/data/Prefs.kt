@@ -144,6 +144,7 @@ class Prefs(ctx: Context) {
     var brainStyle by bool("brain_style", true)         // brief replies, every step checked (cl0udly-brain plugin)
     var brainPrune by str("brain_prune", "8000")       // tool output cut to head and tail above this many characters; 0 keeps it
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
+    var autoResume by bool("auto_resume", false)          // a task cut off by a stopped server continues by itself
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
     var phoneToken by str("phone_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated

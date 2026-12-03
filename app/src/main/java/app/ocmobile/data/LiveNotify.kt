@@ -27,15 +27,18 @@ object LiveNotify {
     private const val CH_LIVE = "live"
     private const val CH_ASK = "ask"
 
-    private class Run(var step: String = "Thinking…", var steps: Int = 0, val files: MutableSet<String> = linkedSetOf(), val started: Long = System.currentTimeMillis())
+    /** Notifications are drawn by Android, not by Txt, so their words go through the dictionary here. */
+    private fun t(s: String) = app.ocmobile.data.I18n.t(s)
+
+    private class Run(var step: String = app.ocmobile.data.I18n.t("Thinking…"), var steps: Int = 0, val files: MutableSet<String> = linkedSetOf(), val started: Long = System.currentTimeMillis())
     private val runs = HashMap<String, Run>()
 
     private val ctx: Context get() = Graph.app
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
 
     fun start() {
-        if (nm.getNotificationChannel(CH_LIVE) == null) nm.createNotificationChannel(NotificationChannel(CH_LIVE, "Agent at work", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
-        if (nm.getNotificationChannel(CH_ASK) == null) nm.createNotificationChannel(NotificationChannel(CH_ASK, "Agent needs your OK", NotificationManager.IMPORTANCE_HIGH).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
+        if (nm.getNotificationChannel(CH_LIVE) == null) nm.createNotificationChannel(NotificationChannel(CH_LIVE, t("Agent at work"), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
+        if (nm.getNotificationChannel(CH_ASK) == null) nm.createNotificationChannel(NotificationChannel(CH_ASK, t("Agent needs your OK"), NotificationManager.IMPORTANCE_HIGH).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
         Graph.scope.launch { Graph.events.events.collect { runCatching { handle(it) } } }
     }
 
@@ -73,8 +76,8 @@ object LiveNotify {
                             }
                         }
                     }
-                    "reasoning" -> r.step = "Thinking…"
-                    "text" -> r.step = "Writing the answer"
+                    "reasoning" -> r.step = t("Thinking…")
+                    "text" -> r.step = t("Writing the answer")
                 }
                 show(sid)
             }
@@ -93,17 +96,17 @@ object LiveNotify {
     private fun base(name: String) = name.substringAfterLast('/')
 
     private fun label(tool: String, input: kotlinx.serialization.json.JsonObject?): String = when {
-        tool == "bash" -> input?.str("description")?.let { it.replaceFirstChar { c -> c.uppercase() } } ?: "Running a command"
-        tool == "read" -> "Reading " + (input?.str("filePath")?.let(::base) ?: "a file")
-        tool in setOf("edit", "write", "apply_patch", "patch", "multiedit") -> "Editing " + (input?.str("filePath")?.let(::base) ?: "files")
-        tool in setOf("glob", "grep", "list") -> "Searching the code"
-        tool == "webfetch" -> "Reading a web page"
-        tool == "websearch" -> "Searching the web"
-        tool == "task" -> "Working with a subagent"
-        tool == "todowrite" -> "Planning the steps"
-        tool == "skill" -> "Using a skill"
-        tool.startsWith("${PhoneBridge.NAME}_") -> "Using the phone"
-        else -> "Using $tool"
+        tool == "bash" -> input?.str("description")?.let { it.replaceFirstChar { c -> c.uppercase() } } ?: t("Running a command")
+        tool == "read" -> t("Reading") + " " + (input?.str("filePath")?.let(::base) ?: t("a file"))
+        tool in setOf("edit", "write", "apply_patch", "patch", "multiedit") -> t("Editing") + " " + (input?.str("filePath")?.let(::base) ?: t("files"))
+        tool in setOf("glob", "grep", "list") -> t("Searching the code")
+        tool == "webfetch" -> t("Reading a web page")
+        tool == "websearch" -> t("Searching the web")
+        tool == "task" -> t("Working with a subagent")
+        tool == "todowrite" -> t("Planning the steps")
+        tool == "skill" -> t("Using a skill")
+        tool.startsWith("${PhoneBridge.NAME}_") -> t("Using the phone")
+        else -> t("Using") + " " + tool
     }
 
     private fun openChat(sid: String) = PendingIntent.getActivity(
@@ -122,21 +125,21 @@ object LiveNotify {
         if (!Graph.prefs.liveNotify || Graph.chats.foreground || Graph.chats.isIncognito(sid)) { nm.cancel(liveId(sid)); return }
         val title = Graph.chats.session(sid)?.displayTitle?.ifBlank { null } ?: "OpenCode"
         val counts = listOfNotNull(
-            "${r.steps} ${if (r.steps == 1) "step" else "steps"}",
-            r.files.size.takeIf { it > 0 }?.let { "$it ${if (it == 1) "file" else "files"}" },
+            "${r.steps} ${t(if (r.steps == 1) "step" else "steps")}",
+            r.files.size.takeIf { it > 0 }?.let { "$it ${t(if (it == 1) "file" else "files")}" },
         ).joinToString(" · ")
         val b = Notification.Builder(ctx, CH_LIVE)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(r.step).setContentText(title).setSubText(counts)
             .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
             .setUsesChronometer(true).setWhen(r.started).setShowWhen(true)
             .setContentIntent(openChat(sid))
-            .addAction(Notification.Action.Builder(null, "Stop", action("stop", "", sid, Graph.chats.session(sid)?.directory)).build())
-            .setPublicVersion(Notification.Builder(ctx, CH_LIVE).setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode is working").setContentText(counts).build())
+            .addAction(Notification.Action.Builder(null, t("Stop"), action("stop", "", sid, Graph.chats.session(sid)?.directory)).build())
+            .setPublicVersion(Notification.Builder(ctx, CH_LIVE).setSmallIcon(R.drawable.ic_stat).setContentTitle(t("OpenCode is working")).setContentText(counts).build())
             .setProgress(0, 0, true)
         if (Build.VERSION.SDK_INT >= 36) {
             // Android 16: Live Update, a chip in the status bar and a spot at the top of the shade
             b.setStyle(Notification.ProgressStyle().setProgressIndeterminate(true))
-            b.setShortCriticalText(if (r.files.isNotEmpty()) "${r.files.size} files" else "Working")
+            b.setShortCriticalText(if (r.files.isNotEmpty()) "${r.files.size} ${t("files")}" else t("Working"))
             runCatching { b.javaClass.getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType).invoke(b, true) }
         }
         nm.notify(liveId(sid), b.build())
@@ -145,30 +148,30 @@ object LiveNotify {
     private fun ask(req: app.ocmobile.api.PermissionReq, eventDir: String?) {
         val dir = eventDir ?: Graph.chats.session(req.sessionID)?.directory
         val what = when (req.permission) {
-            "bash" -> "Run: " + (req.metadata.str("command") ?: req.patterns.joinToString(" "))
-            "edit", "write" -> "Edit " + req.patterns.joinToString(", ") { base(it) }
-            "webfetch" -> "Open " + req.patterns.joinToString(", ")
-            "external_directory" -> "Work outside the project: " + req.patterns.joinToString(", ")
+            "bash" -> t("Run:") + " " + (req.metadata.str("command") ?: req.patterns.joinToString(" "))
+            "edit", "write" -> t("Edit") + " " + req.patterns.joinToString(", ") { base(it) }
+            "webfetch" -> t("Open") + " " + req.patterns.joinToString(", ")
+            "external_directory" -> t("Work outside the project:") + " " + req.patterns.joinToString(", ")
             else -> req.permission.replaceFirstChar { it.uppercase() } + " " + req.patterns.joinToString(", ")
         }.take(300)
         val title = Graph.chats.session(req.sessionID)?.displayTitle?.ifBlank { null } ?: "OpenCode"
         nm.notify(askId(req.id), Notification.Builder(ctx, CH_ASK)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode needs your OK").setContentText(what).setSubText(title)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(t("OpenCode needs your OK")).setContentText(what).setSubText(title)
             .setStyle(Notification.BigTextStyle().bigText(what))
             .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(Notification.Builder(ctx, CH_ASK).setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode needs your OK").build())
+            .setPublicVersion(Notification.Builder(ctx, CH_ASK).setSmallIcon(R.drawable.ic_stat).setContentTitle(t("OpenCode needs your OK")).build())
             .setContentIntent(openChat(req.sessionID)).setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null, "Allow", action("once", req.id, req.sessionID, dir)).build())
-            .addAction(Notification.Action.Builder(null, "Always", action("always", req.id, req.sessionID, dir)).build())
-            .addAction(Notification.Action.Builder(null, "Deny", action("reject", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, t("Allow"), action("once", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, t("Always"), action("always", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, t("Deny"), action("reject", req.id, req.sessionID, dir)).build())
             .build())
     }
 
     private fun question(p: kotlinx.serialization.json.JsonObject) {
         val q = app.ocmobile.api.parseQuestion(p)
-        val text = q.questions.firstOrNull()?.question ?: "OpenCode has a question"
+        val text = q.questions.firstOrNull()?.question ?: t("OpenCode has a question")
         nm.notify(askId(q.id), Notification.Builder(ctx, CH_ASK)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode is asking you").setContentText(text)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(t("OpenCode is asking you")).setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(openChat(q.sessionID)).setAutoCancel(true).build())
     }

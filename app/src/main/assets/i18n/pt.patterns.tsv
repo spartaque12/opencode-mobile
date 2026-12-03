@@ -57,3 +57,7 @@ Last 14 days (.+)	Últimos 14 dias $1
 Last 14 days ≈ (.+)	Últimos 14 dias ≈ $1
 Limits from opencode\.ai, the same as opencode\.ai/console, updated just now\. Costs by day and model are list prices, estimated\.	Limites do opencode.ai, os mesmos do opencode.ai/console, atualizados agora mesmo. Os custos por dia e modelo são preços de tabela, estimados.
 Limits from opencode\.ai, the same as opencode\.ai/console, updated (\d+) min ago\. Costs by day and model are list prices, estimated\.	Limites do opencode.ai, os mesmos do opencode.ai/console, atualizados há $1 min. Os custos por dia e modelo são preços de tabela, estimados.
+(\d+) lines	$1 linhas
+(\d+) pages	$1 páginas
+(.+) connected	$1 conectado
+(.+) asks	$1 pergunta

@@ -61,7 +61,15 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonObject
 
 /** A file the agent created or changed in one of the sessions. */
-private data class Artifact(val file: String, val sessionTitle: String, val updated: Long, val adds: Long, val dels: Long, val content: String?, val patch: String?)
+private data class Artifact(
+    val file: String, val sessionTitle: String, val updated: Long, val adds: Long, val dels: Long, val content: String?, val patch: String?,
+    /** Where it lives on the server's computer (absolute), its chat and that chat's folder. */
+    val path: String = file, val sessionId: String? = null, val dir: String? = null,
+)
+
+/** Pages and pictures run like in Claude; everything else opens as code. */
+private val RUNNABLE = setOf("html", "htm", "svg")
+private fun Artifact.runnable() = file.substringAfterLast('.', "").lowercase() in RUNNABLE
 
 private val WRITES = setOf("edit", "write", "apply_patch", "patch", "multiedit")
 
@@ -77,7 +85,7 @@ private fun fromTools(s: app.ocmobile.api.Session, msgs: List<app.ocmobile.api.M
         val content = if (p.raw.str("tool") == "write") input.str("content") else null
         val at = st.obj("time")?.long("end") ?: s.time.updated
         out.remove(path)
-        out[path] = Artifact(path, s.displayTitle, at, 0, 0, content, st.obj("metadata")?.str("diff"))
+        out[path] = Artifact(path, s.displayTitle, at, 0, 0, content, st.obj("metadata")?.str("diff"), path = path, sessionId = s.id, dir = s.directory)
     }
     return out.values.toList()
 }
@@ -102,7 +110,10 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                     // the session diff needs git: plain chats (/root/chats) have none, so their files come from
                     // the agent's own write and edit calls instead (#18)
                     val diff = if ((s.summary?.long("files") ?: 0L) > 0) runCatching { Graph.api.diff(s.id, s.directory) }.getOrNull().orEmpty().mapNotNull { it as? JsonObject }.map { f ->
-                        Artifact(f.str("file") ?: "?", s.displayTitle, s.time.updated, f.long("additions") ?: 0, f.long("deletions") ?: 0, f.str("after"), f.str("patch"))
+                        (f.str("file") ?: "?").let { file ->
+                            Artifact(file, s.displayTitle, s.time.updated, f.long("additions") ?: 0, f.long("deletions") ?: 0, f.str("after"), f.str("patch"),
+                                path = if (file.startsWith("/")) file else (s.directory?.trimEnd('/') ?: "") + "/" + file, sessionId = s.id, dir = s.directory)
+                        }
                     } else emptyList()
                     diff.ifEmpty { runCatching { fromTools(s, Graph.api.messages(s.id, s.directory, 300)) }.getOrDefault(emptyList()) }
                 }
@@ -152,15 +163,86 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
             }
         }
     }
-    open?.let { a ->
-        val clip = LocalClipboardManager.current
-        OcSheet({ open = null }, a.file.substringAfterLast('/'), skipHalf = false) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Txt(a.file, size = 14.sp, color = Oc.c.textDim)
-                a.content?.let { CodeBlock(it, a.file.substringAfterLast('.', "")) }
-                if (a.content == null) a.patch?.let { DiffView(it) }
-                a.content?.let { Row { app.ocmobile.ui.components.SmallButton("Copy", { clip.setText(AnnotatedString(it)); app.ocmobile.ui.components.copiedNote() }) } }
+    open?.let { a -> ArtifactSheet(a, nav) { open = null } }
+}
+
+/**
+ * An artifact, like in Claude (#20): a page or a picture runs right away, the code is one tap away in ⋮,
+ * along with full screen, the browser, Share and Downloads. Other files open as code.
+ */
+@Composable
+private fun ArtifactSheet(a: Artifact, nav: Nav, onDismiss: () -> Unit) {
+    val c = Oc.c
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val clip = LocalClipboardManager.current
+    val local = !Graph.devices.isRemote
+    var text by remember(a) { mutableStateOf(a.content) }
+    LaunchedEffect(a) {
+        if (text == null) text = runCatching {
+            if (local) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Graph.paths.host(a.path).takeIf { it.isFile && it.length() < 2_000_000 }?.readText() }
+            else Graph.api.fileContent(a.path, a.dir)?.str("content")
+        }.getOrNull()
+    }
+    // runs from the phone's own preview server when the file is here, so its pictures and scripts load too
+    val url = if (local) app.ocmobile.data.PhoneBridge.previewUrl(a.path) else null
+    var code by remember(a) { mutableStateOf(!a.runnable()) }
+    var menu by remember { mutableStateOf(false) }
+    val name = a.file.substringAfterLast('/')
+    OcSheet(onDismiss, name, skipHalf = true) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt(a.file, Modifier.weight(1f), size = 14.sp, color = c.textDim, maxLines = 1, raw = true)
+                IconBtn(Ic.More, { menu = true }, size = 40.dp, iconSize = 20.dp)
+            }
+            if (!code && a.runnable() && (url != null || text != null)) {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    factory = { cx ->
+                        android.webkit.WebView(cx).apply {
+                            @android.annotation.SuppressLint("SetJavaScriptEnabled")
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            setBackgroundColor(android.graphics.Color.WHITE)
+                            if (url != null) loadUrl(url) else loadDataWithBaseURL(null, text!!, if (a.file.endsWith(".svg", true)) "image/svg+xml" else "text/html", "utf-8", null)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(520.dp).clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp)),
+                    onRelease = { it.destroy() },
+                )
+            } else Column(Modifier.verticalScroll(rememberScrollState())) {
+                val t = text
+                if (t != null) CodeBlock(t, a.file.substringAfterLast('.', ""))
+                else a.patch?.let { DiffView(it) } ?: Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Spinner(24.dp) }
             }
         }
+    }
+    if (menu) app.ocmobile.ui.components.FloatMenu({ menu = false }, listOfNotNull(
+        if (a.runnable()) app.ocmobile.ui.components.FloatItem(if (code) "Run" else "View code", if (code) Ic.Play else Ic.Code) { code = !code } else null,
+        if (a.runnable() && url != null) app.ocmobile.ui.components.FloatItem("Open full screen", Ic.Expand) { onDismiss(); nav.push(app.ocmobile.ui.Route.Preview(url, a.sessionId)) } else null,
+        if (a.runnable() && url != null) app.ocmobile.ui.components.FloatItem("Open in browser", Ic.External) {
+            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        } else null,
+        text?.let { t -> app.ocmobile.ui.components.FloatItem("Copy", Ic.Copy) { clip.setText(AnnotatedString(t)); app.ocmobile.ui.components.copiedNote() } },
+        text?.let { t -> app.ocmobile.ui.components.FloatItem("Share", Ic.Share) {
+            runCatching { ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), name).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        } },
+        text?.let { t -> app.ocmobile.ui.components.FloatItem("Save to Downloads", Ic.Download) {
+            val ok = runCatching { saveToDownloads(ctx, name, t) }.isSuccess
+            Graph.chats.toasts.tryEmit(if (ok) "Saved to Downloads" else "Couldn't save the file")
+        } },
+    ))
+}
+
+private fun saveToDownloads(ctx: android.content.Context, name: String, text: String) {
+    if (android.os.Build.VERSION.SDK_INT >= 29) {
+        val v = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/cl0udly")
+        }
+        val uri = ctx.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: error("no file")
+        ctx.contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }
+    } else {
+        @Suppress("DEPRECATION")
+        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "cl0udly").apply { mkdirs() }
+        java.io.File(dir, name).writeText(text)
     }
 }

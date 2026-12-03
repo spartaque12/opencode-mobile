@@ -53,6 +53,7 @@ object I18n {
         "Oops\\. That was (\\d+)\\. Tap to try again\\." to "Ой. Было $1. Нажми, чтобы ещё раз.",
         "(\\d+) min" to "$1 мин", "(\\d+) hr (\\d+) min" to "$1 ч $2 мин", "(\\d+) d (\\d+) hr" to "$1 д $2 ч",
         "Go on with (.+)" to "Продолжить на $1",
+        "(\\d+) lines" to "строк: $1", "(\\d+) pages" to "страниц: $1", "(.+) connected" to "$1 подключён", "(.+) asks" to "$1 спрашивает",
         "Version (.+)" to "Версия $1", "OpenCode (\\S+) is kept" to "Сохранена OpenCode $1", "OpenCode updated to (.+)" to "OpenCode обновлён до $1",
         "Downloading OpenCode (\\S+)…" to "Скачиваю OpenCode $1…", "OpenCode (\\S+) is waiting for the chats to finish" to "OpenCode $1 ждёт, пока чаты закончат работу",
         "Testing OpenCode (\\S+)…" to "Проверяю OpenCode $1…", "Switching to OpenCode (\\S+)…" to "Переключаюсь на OpenCode $1…", "Going back to OpenCode (\\S+)…" to "Возвращаю OpenCode $1…",

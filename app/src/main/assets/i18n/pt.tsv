@@ -901,7 +901,6 @@ Here is what changed in this version.	Veja o que mudou nesta versão.
 Got it	Entendi
 Try the new design?	Experimentar o novo design?
 You can go back any time in Settings, Interface.	Você pode voltar quando quiser em Configurações, Interface.
-Try it	Experimentar
 Keep the old one	Manter o antigo
 A new look in the almost style: paper colors, bigger menus and settings, calm animations	Um visual novo no estilo almost: cores de papel, menus e configurações maiores, animações calmas
 Charts and pictures right in a reply: ask for a graph or a drawing	Gráficos e imagens direto na resposta: peça um gráfico ou um desenho
@@ -910,3 +909,754 @@ The agent's question pops up like in Claude, with a mic for your own answer	A pe
 A smoother input: sizes like in Claude, the keyboard always comes up	Campo de texto mais alinhado: tamanhos como no Claude, o teclado sempre aparece
 Brazilian Portuguese	Português do Brasil
 Files the agent wrote show up in Artifacts even without git	Arquivos escritos pelo agente aparecem em Artefatos mesmo sem git
+*happy cloud noises*	*barulhinhos felizes de nuvem*
+100% chance of shipping.	100% de chance de lançar.
+5-hour limit	Limite de 5 horas
+99%. Your turn.	99%. Sua vez.
+A bit about you	Um pouco sobre você
+A button to jump down in a chat, and a bar when an update is out	Um botão para pular para o final do chat e uma barra quando sai uma atualização
+A code arrives in your inbox	Um código chega na sua caixa de entrada
+A hint under the message field	Uma dica abaixo do campo de mensagem
+A light tap when you press things	Uma vibração leve quando você toca nas coisas
+A little cloud that lives on your phone. I write code, run it and chat with you — all right here, no computer needed.	Uma nuvenzinha que mora no seu celular. Eu escrevo código, executo e converso com você, tudo aqui mesmo, sem precisar de computador.
+A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Uma pesquisa longa na web: o modelo abre site após site até ter uma resposta ou atingir seus limites. O chat mostra o planeta e um cartão para cada página, e você pode guiar enquanto ele trabalha. Beta.
+API key	Chave de API
+API key (leave empty if none)	Chave de API (deixe vazio se não tiver)
+Add device	Adicionar dispositivo
+Add photo	Adicionar foto
+Add provider	Adicionar provedor
+Add tests to a file	Adicionar testes a um arquivo
+Add to memory	Adicionar à memória
+Agent at work	Agente em ação
+Agent needs your OK	O agente precisa da sua confirmação
+All of them	Todos eles
+All of this lives in Settings too — change it whenever you like.	Tudo isso também está nas Configurações: mude quando quiser.
+All optional. Each one makes a feature work — you can change them later in Android settings.	Tudo opcional. Cada um faz um recurso funcionar: você pode mudá-los depois nas configurações do Android.
+All shelves are deleted. This cannot be undone.	Todas as prateleiras são apagadas. Isso não pode ser desfeito.
+All your base	Toda a sua base
+Allow installs	Permitir instalações
+Allow location	Permitir localização
+Allow once	Permitir uma vez
+Almost there — it opens as soon as setup finishes.	Quase lá: ele abre assim que a configuração terminar.
+Also run commands	Também executar comandos
+Also save as a file	Salvar também como arquivo
+And the odd autumn sneeze	E o espirro esquisito de outono
+Android asks once to let OpenCode install updates.	O Android pergunta uma vez para deixar o OpenCode instalar atualizações.
+Android refused the update	O Android recusou a atualização
+Android refused to create the file	O Android recusou criar o arquivo
+Answers, progress on the lock screen and Allow / Deny buttons	Respostas, progresso na tela de bloqueio e botões Permitir / Negar
+Any icon can still be picked in Settings → App icon	Qualquer ícone ainda pode ser escolhido em Configurações → Ícone do app
+Applied to every session you start. Auto-edit lets the agent change files but asks before shell commands and web access.	Aplicado a toda sessão que você iniciar. A edição automática deixa o agente alterar arquivos, mas pede antes de comandos de terminal e acesso à web.
+Artifacts collects the files OpenCode wrote for you.	Artifacts reúne os arquivos que o OpenCode escreveu para você.
+Ask anything	Pergunte qualquer coisa
+Ask before short links	Perguntar antes de abrir links curtos
+Ask me questions to find a gift idea	Me faça perguntas para encontrar uma ideia de presente
+Attach file	Anexar arquivo
+Attach image	Anexar imagem
+Attach photo	Anexar foto
+Attach screenshots and photos — OpenCode can read them.	Anexe capturas de tela e fotos: o OpenCode pode lê-las.
+Attach server log	Anexar log do servidor
+Auto-edit	Edição automática
+Autocompact buffer	Buffer de compactação automática
+Backup failed	Falha no backup
+Before the first Mega search	Antes da primeira busca Mega
+Best ping-pong rally	Melhor rally de pingue-pongue
+Beta · in the model menu	Beta · no menu de modelos
+Beta · off	Beta · desativado
+Beta · searches the web for a long time	Beta · pesquisa a web por um longo tempo
+Brackets balanced. Go.	Colchetes balanceados. Vá.
+Build · pickle	Build · pickle
+Built in	Integrado
+By date	Por data
+Can't reach the computer	Não foi possível acessar o computador
+Can't reach the server	Não foi possível acessar o servidor
+Change limits	Alterar limites
+Change model	Alterar modelo
+Change photo	Alterar foto
+Chat history	Histórico de conversas
+Chat with OpenCode…	Converse com o OpenCode…
+ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.	ChatGPT: abra seu GPT → Editar → Configurar e copie as instruções. Claude: copie as instruções de um projeto. Elas se tornam uma habilidade que você pode chamar com /name.
+Chats and memory go both ways when the phone is on the same network	Conversas e memória vão nos dois sentidos quando o celular está na mesma rede
+Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.	Conversas, memória, habilidades e configurações do arquivo substituem as daqui. O app reinicia quando terminar.
+Check automatically	Verificar automaticamente
+Check first	Verificar primeiro
+Check for updates	Verificar atualizações
+Check the connection and try again.	Verifique a conexão e tente novamente.
+Checking GitHub…	Verificando GitHub…
+Checking your account	Verificando sua conta
+Choose a model	Escolha um modelo
+Clean up messy code without changing it	Limpe código bagunçado sem alterá-lo
+Clear all memory?	Apagar toda a memória?
+Clone, commit, push, open pull requests, issues and releases with gh	Clonar, commitar, fazer push, abrir pull requests, issues e releases com gh
+Code font	Fonte de código
+Code → Add device lets you steer OpenCode on your computer.	Código → Adicionar dispositivo permite controlar o OpenCode no seu computador.
+Code, Quick, Offline…	Código, Rápido, Offline…
+Code, task, research, writing	Código, tarefa, pesquisa, escrita
+Commits and pull requests are yours alone	Commits e pull requests são somente seus
+Compact chat	Compactar conversa
+Compact context	Compactar contexto
+Compact it to free up room, or switch to a model with a bigger memory.	Compacte para liberar espaço ou mude para um modelo com mais memória.
+Compact rows	Compactar linhas
+Comparison table	Tabela de comparação
+Compatibility mode	Modo de compatibilidade
+Complete sign-in	Concluir login
+Confirm every file edit and command	Confirmar cada edição de arquivo e comando
+Connect GitHub	Conectar GitHub
+Connect OpenCode	Conectar OpenCode
+Connect OpenCode Go, Zen or any other provider to unlock stronger models.	Conecte o OpenCode Go, o Zen ou qualquer outro provedor para desbloquear modelos mais potentes.
+Connect an account	Conectar uma conta
+Connect provider	Conectar provedor
+Connecting Zen and Go…	Conectando Zen e Go…
+Connectors (MCP)	Conectores (MCP)
+Context compacted	Contexto compactado
+Context window	Janela de contexto
+Continue with GitHub	Continuar com GitHub
+Continue with Google	Continuar com Google
+Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:	Controle o OpenCode que roda no seu computador. Nele, execute isto: ele inicia o OpenCode e mostra um código QR:
+Copilot doesn't offer this model on your plan. Pick another one.	O Copilot não oferece este modelo no seu plano. Escolha outro.
+Copilot · free plan	Copilot · plano gratuito
+Copilot's free limit for this month is used up.	O limite gratuito do Copilot deste mês acabou.
+Copilot's free models	Modelos gratuitos do Copilot
+Copy all	Copiar tudo
+Copy and open GitHub	Copiar e abrir no GitHub
+Copying the backup	Copiando o backup
+Cost before sending	Custo antes de enviar
+Could not import	Não foi possível importar
+Could not reach GitHub	Não foi possível acessar o GitHub
+Could not read the file	Não foi possível ler o arquivo
+Could not save	Não foi possível salvar
+Could not switch the model	Não foi possível trocar o modelo
+Couldn't ask for the report	Não foi possível pedir o relatório
+Couldn't import	Não foi possível importar
+Couldn't open this page	Não foi possível abrir esta página
+Couldn't reach the model's server	Não foi possível acessar o servidor do modelo
+Couldn't restore	Não foi possível restaurar
+Couldn't save the agent	Não foi possível salvar o agente
+Couldn't save the file	Não foi possível salvar o arquivo
+Couldn't send again	Não foi possível enviar de novo
+Couldn't start it	Não foi possível iniciá-lo
+Couldn't undo	Não foi possível desfazer
+Create in chat	Criar no chat
+Creating a key for this phone… If nothing happens, tap “Create API Key”.	Criando uma chave para este celular… Se nada acontecer, toque em “Create API Key”.
+Default (serif headings)	Padrão (títulos serifados)
+Default (serif replies)	Padrão (respostas serifadas)
+Delete shelf	Excluir prateleira
+Deletes Ubuntu and everything inside it	Exclui o Ubuntu e tudo que há dentro dele
+Deny	Negar
+Describe it, OpenCode writes it	Descreva, o OpenCode escreve
+Developer options → turn on “Disable child process restrictions”	Opções de desenvolvedor → ative “Disable child process restrictions”
+Dictation and voice mode	Ditado e modo de voz
+Directions at once	Direções de uma só vez
+Display size	Tamanho da tela
+Do a barrel roll,	Dê um barrel roll,
+Do or do not.	Faça ou não faça.
+Don't kill the server in background	Não encerre o servidor em segundo plano
+Done — the button is blue.	Pronto: o botão está azul.
+Download/OpenCode	Baixar/OpenCode
+E.g. Use when I ask for a cover letter or a CV	Ex.: use quando eu pedir uma carta de apresentação ou um currículo
+EEE h:mm a	EEE h:mm a
+Edit as text	Editar como texto
+Edit files freely, ask before commands and web	Edite arquivos livremente, peça antes de comandos e da web
+Edit limits	Editar limites
+Edit your message	Edite sua mensagem
+Edited a file	Editou um arquivo
+Editing message — session rewinds to it	Editando mensagem: a sessão volta para ela
+Enter the address	Digite o endereço
+Enter this code on GitHub	Digite este código no GitHub
+Estimated until the first reply comes in.	Estimativa até a primeira resposta chegar.
+Everything in one file	Tudo em um único arquivo
+Exempt the app from battery optimization	Isente o app da otimização de bateria
+Explain something like I'm new to it	Explique algo como se eu fosse novo nisso
+Explain what this repo does	Explique o que este repositório faz
+Extra large	Extra grande
+Fastest — done inside the app	Mais rápido: feito dentro do app
+File edits	Edições de arquivo
+Files that OpenCode creates in your sessions will show up here.	Os arquivos que o OpenCode cria nas suas sessões aparecerão aqui.
+Find and fix a bug in my project	Encontre e corrija um bug no meu projeto
+Find it in the OpenCode console under API Keys. It starts with “sk-”.	Encontre-o no console do OpenCode em API Keys. Começa com “sk-”.
+Finish in your browser	Conclua no seu navegador
+First rule of cl0udly:	Primeira regra do cl0udly:
+Fit more on the screen	Caiba mais na tela
+Fixed: the \"OK\" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Corrigido: o erro “OK” e o limite gratuito esgotado com o GitHub Copilot, respostas quebradas do GPT-OSS
+Folder name	Nome da pasta
+Font style	Estilo da fonte
+For big tasks I can call helpers and run them in parallel. And I can remember what matters to you — only if you want.	Para tarefas grandes, posso chamar ajudantes e executá-los em paralelo. E posso lembrar o que importa para você: somente se quiser.
+Free access depends on your Copilot plan; GitHub has a free one.	O acesso gratuito depende do seu plano do Copilot; o GitHub tem um plano gratuito.
+Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.	Os modelos gratuitos compartilham um limite por conexão de internet. Entre com GitHub ou Google para ter uma cota gratuita própria.
+Free models share one daily limit per network. Connect more providers in Settings → Providers.	Os modelos gratuitos compartilham um limite diário por rede. Conecte mais provedores em Configurações → Provedores.
+Free models work without one. Sign in to unlock more — keys stay on this phone.	Os modelos gratuitos funcionam sem uma. Entre para desbloquear mais: as chaves ficam neste celular.
+Free space	Espaço livre
+Free usage	Uso gratuito
+Frees up in	Libera em
+From OpenCode (channel)	Do OpenCode (canal)
+From a custom GPT or a Claude project	De um GPT personalizado ou de um projeto do Claude
+Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Completo reproduz o sistema solar uma vez a cada início do app, depois apenas o voo para a Terra. Desligado mostra apenas a lista.
+Gemini · free tier	Gemini · plano gratuito
+Gemini's free tier	Plano gratuito do Gemini
+Generous limits on strong open models for everyday coding.	Limites generosos em modelos abertos fortes para programação do dia a dia.
+Get a key at opencode.ai/console (Go and Zen use the same console).	Obtenha uma chave em opencode.ai/console (Go e Zen usam o mesmo console).
+GitHub code	Código do GitHub
+GitHub did not confirm the sign-in	O GitHub não confirmou o login
+GitHub did not give a code	O GitHub não forneceu um código
+GitHub didn't accept the sign-in. Sign in to GitHub again in the model list.	O GitHub não aceitou o login. Entre no GitHub novamente na lista de modelos.
+GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.	O GitHub abriu no seu navegador. Cole ou digite o código lá e aprove. Esta tela continua sozinha.
+GitHub sign-in failed	O login do GitHub falhou
+GitHub sign-in is for the server on this phone. On a computer, sign in there with gh auth login.	O login do GitHub é para o servidor neste celular. Em um computador, entre lá com gh auth login.
+Give it a hand	Dê uma mãozinha
+Go deeper	Vá mais fundo
+Goes to the inbox; OpenCode files it onto the right shelf in your next chat.	Vai para a caixa de entrada; o OpenCode o arquiva na prateleira certa no seu próximo chat.
+Google AI Studio	Google AI Studio
+Google doesn't allow signing in inside apps, so this one takes a short detour.	O Google não permite login dentro de apps, então este aqui faz um pequeno desvio.
+Got a computer?	Tem um computador?
+Groq Console	Groq Console
+HH:mm	HH:mm
+HH:mm:ss	HH:mm:ss
+Hakuna matata.	Hakuna matata.
+Hand-picked top models, checked to work well with the agent.	Melhores modelos escolhidos a dedo, verificados para funcionar bem com o agente.
+Haptic feedback	Feedback tátil
+Hats, snow and confetti on the right days	Chapéus, neve e confete nos dias certos
+Have you tried turning it off	Você já tentou desligá-lo
+Help me choose between two options	Ajude-me a escolher entre duas opções
+Hi! I'm cl0udly.	Oi! Eu sou cl0udly.
+Hi! This is how I'll read replies aloud.	Oi! É assim que vou ler as respostas em voz alta.
+Hi, I'm OpenCode	Oi, eu sou OpenCode
+Higher effort means more thorough responses, but takes longer and uses your limits faster.	Mais esforço significa respostas mais completas, mas leva mais tempo e usa seus limites mais rápido.
+Holiday outfits	Trajes festivos
+How it should work, added to OpenCode's own prompt	Como deve funcionar, adicionado ao prompt do próprio OpenCode
+I already have an API key	Eu já tenho uma chave de API
+I came, I saw,	Eu vim, eu vi,
+I don't work alone.	Eu não trabalho sozinho.
+I live in Kraków and work nights	Moro em Cracóvia e trabalho à noite
+I understand	Eu entendo
+Icon by chat kind	Ícone por tipo de chat
+Icon on your home screen	Ícone na sua tela inicial
+Import file	Importar arquivo
+In memory	Em memória
+In messages	Em mensagens
+Install dev tools	Instalar ferramentas de desenvolvimento
+Installing git and GitHub CLI	Instalando git e GitHub CLI
+Installing tools	Instalando ferramentas
+Installs git and the GitHub CLI in Ubuntu, about 30 MB.	Instala o git e a GitHub CLI no Ubuntu, cerca de 30 MB.
+Is this just a prompt?	Isso é só um prompt?
+Is this the real life?	Isso é a vida real?
+It happens with some free models. Try again, or pick another model.	Isso acontece com alguns modelos gratuitos. Tente de novo ou escolha outro modelo.
+It knows its name and where it lives; names its real model when asked	Ele sabe o próprio nome e onde mora; diz o nome do modelo real quando perguntado
+It only reads pages unless you allow more in settings.	Ele só lê páginas, a menos que você permita mais nas configurações.
+Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.	A chave ou o login dele são removidos do celular, e os modelos dele saem da lista de modelos. Os chats permanecem.
+Just ask in a chat: \"clone my repo …\", \"fix the bug and push\", \"open a PR\".	É só pedir em um chat: “clone meu repo …”, “corrija o bug e faça push”, “abra um PR”.
+Just ask.	É só pedir.
+Keep CPU awake while running	Manter a CPU ativa durante a execução
+Keep it private: it holds your sign-ins.	Mantenha privado: ele guarda seus logins.
+Keep working in the background	Continuar trabalhando em segundo plano
+Keep your friends close	Mantenha seus amigos por perto
+Keeps short notes about you and your projects on this phone, so you don't repeat yourself. You can see and delete everything.	Mantém notas curtas sobre você e seus projetos neste celular, para você não se repetir. Você pode ver e apagar tudo.
+Last lines, passwords and keys removed	Últimas linhas, senhas e chaves removidas
+Let OpenCode choose	Deixe o OpenCode escolher
+Let OpenCode use this phone	Deixe o OpenCode usar este celular
+Let OpenCode work with your repos	Deixe o OpenCode trabalhar com seus repositórios
+Let the model decide	Deixe o modelo decidir
+Let's be friends.	Vamos ser amigos.
+Limits (USD)	Limites (USD)
+Limits estimated on this device.	Limites estimados neste dispositivo.
+Live long	Vida longa
+Live · reloads when OpenCode edits files	Ao vivo · recarrega quando o OpenCode edita arquivos
+Log out	Sair
+Looking for the first pages…	Procurando as primeiras páginas…
+Looks for a new version when the app starts	Procura uma nova versão quando o app inicia
+MANAGE SKILLS	GERENCIAR HABILIDADES
+MCP servers	Servidores MCP
+MCP tools	Ferramentas MCP
+Make a packing list for a trip	Faça uma lista de bagagem para uma viagem
+Make a small web page with a button	Faça uma página web pequena com um botão
+Make a tiny game I can play here	Faça um joguinho que eu possa jogar aqui
+Make it yours	Deixe do seu jeito
+Makes changes and runs commands	Faz alterações e executa comandos
+Manage skills	Gerenciar habilidades
+Mascot, outfits and games	Mascote, roupas e jogos
+May the source	Que a fonte
+Mega search  beta	Mega busca  beta
+Mega search cancelled	Mega busca cancelada
+Memory files	Arquivos de memória
+Memory in this chat	Memória neste chat
+Microphone access is needed to dictate	O acesso ao microfone é necessário para ditar
+Model name, e.g. llama3.1:8b	Nome do modelo, ex. llama3.1:8b
+Model that searches	Modelo que pesquisa
+Models & small model	Modelos e modelo pequeno
+Name (e.g. Laptop)	Nome (ex. Notebook)
+Name, e.g. Home server	Nome, ex. Servidor doméstico
+Name, e.g. Reviewer	Nome, ex. Revisor
+Name, e.g. code-reviewer	Nome, ex. revisor de código
+Name, e.g. reviewer	Nome, ex. revisor
+Name, when to use, steps	Nome, quando usar, etapas
+Needed for the location tool	Necessário para a ferramenta de localização
+Needs Remote Control on the computer	Precisa do Controle Remoto no computador
+Needs input	Precisa de entrada
+Never open	Nunca abrir
+New games with the cloud: Catch the rain, Cups and Echo	Novos jogos com a nuvem: Pegue a chuva, Copos e Eco
+New project	Novo projeto
+New project…	Novo projeto…
+New session	Nova sessão
+New sessions	Novas sessões
+New skill	Nova habilidade
+Next attempt in	Próxima tentativa em
+Next up	A seguir
+Night sky, pixel clouds, a little cloud mascot	Céu noturno, nuvens pixeladas, um pequeno mascote de nuvem
+No AI co-authors	Sem coautores de IA
+No SKILL.md in the archive	Nenhum SKILL.md no arquivo
+No account — free models right away	Sem conta: modelos gratuitos na hora
+No chats yet	Nenhum chat ainda
+No code sessions yet. Chats are in the menu; pick a project to start coding.	Nenhuma sessão de código ainda. Os chats estão no menu; escolha um projeto para começar a programar.
+No computer on this network	Nenhum computador nesta rede
+No connected providers yet.	Nenhum provedor conectado ainda.
+No connected providers yet. Connect one in Settings → Providers.	Nenhum provedor conectado ainda. Conecte um em Configurações → Provedores.
+No facts on this shelf yet.	Nenhum fato nesta prateleira ainda.
+No file changes in this session yet.	Nenhuma alteração de arquivo nesta sessão ainda.
+No internet. Replies go on when it's back.	Sem internet. As respostas continuam quando voltar.
+No limit	Sem limite
+No paid usage yet	Nenhum uso pago ainda
+No projects yet	Nenhum projeto ainda
+No sessions match this filter.	Nenhuma sessão corresponde a este filtro.
+No sessions yet	Nenhuma sessão ainda
+No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.	Nenhuma habilidade ainda. Crie uma acima ou importe as que você usa no Claude ou no ChatGPT.
+No usage yet	Nenhum uso ainda
+No voices for this language. Install them in Android settings → Text-to-speech.	Nenhuma voz para este idioma. Instale-as nas configurações do Android → Conversão de texto em fala.
+None yet. They live in ~/.config/opencode/integrations inside the environment.	Nenhuma ainda. Elas ficam em ~/.config/opencode/integrations dentro do ambiente.
+Not loaded into every chat — OpenCode opens a note when the project comes up.	Não é carregado em todos os chats: o OpenCode abre uma nota quando o projeto surge.
+Not signed in	Não conectado
+Not valid JSON object	Objeto JSON inválido
+Nothing here	Nada aqui
+Nothing is saved between chats. You can turn memory on later.	Nada é salvo entre os chats. Você pode ativar a memória depois.
+Nothing picked — OpenCode files facts on any topic.	Nada selecionado: o OpenCode arquiva fatos sobre qualquer assunto.
+Nothing remembered yet	Nada lembrado ainda
+Nothing saved yet.	Nada salvo ainda.
+Notices lasting facts and saves them	Identifica fatos duradouros e os salva
+Notify when it's done	Notificar quando terminar
+Once the agent answers, each model's cost shows up here.	Quando o agente responder, o custo de cada modelo aparece aqui.
+One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.	Uma conta, uma chave: ela desbloqueia os dois planos. Você paga diretamente ao OpenCode; a chave fica neste celular.
+One does not simply	Não dá simplesmente
+One file with everything: chats, sign-ins, memory, skills, projects, GitHub and your settings. Restore it on another phone or after reinstalling.	Um arquivo com tudo: chats, logins, memória, habilidades, projetos, GitHub e suas configurações. Restaure-o em outro celular ou após reinstalar.
+Only images and text files can be sent to a remote device	Somente imagens e arquivos de texto podem ser enviados para um dispositivo remoto
+Only when you ask OpenCode where you are	Somente quando você perguntar ao OpenCode onde você está
+Open API Keys and create a key	Abrir Chaves de API e criar uma chave
+Open GitHub	Abrir o GitHub
+Open a chat to see what fills its context.	Abra um chat para ver o que preenche o contexto dele.
+Open console	Abrir console
+Open in another app	Abrir em outro app
+Open in preview	Abrir na pré-visualização
+Open the browser again	Abrir o navegador novamente
+Open the console	Abrir o console
+OpenCode (in container)	OpenCode (em contêiner)
+OpenCode Go	OpenCode Go
+OpenCode Go console	Console do OpenCode Go
+OpenCode account	Conta OpenCode
+OpenCode can act on this phone	O OpenCode pode agir neste celular
+OpenCode documentation	Documentação do OpenCode
+OpenCode has a question	O OpenCode tem uma pergunta
+OpenCode is asking you	O OpenCode está te perguntando
+OpenCode is ready	O OpenCode está pronto
+OpenCode is working	O OpenCode está trabalhando
+OpenCode keeps only these shelves.	O OpenCode mantém apenas estas prateleiras.
+OpenCode mobile	OpenCode mobile
+OpenCode needs your OK	O OpenCode precisa do seu OK
+OpenCode on it will work from this phone: chats, code and files.	O OpenCode nele vai funcionar a partir deste celular: chats, código e arquivos.
+OpenCode on this phone	OpenCode neste celular
+OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.	O OpenCode roda neste celular, então também pode agir nele: te lembrar, definir um alarme, ler ou preencher a área de transferência, tirar uma foto, descobrir onde você está, colocar arquivos em Downloads e mostrar os sites que ele cria.
+OpenCode · Desktop	OpenCode · Desktop
+OpenCode · Terminal	OpenCode · Terminal
+Opening the installer…	Abrindo o instalador…
+Opens an issue on GitHub with the details filled in	Abre uma issue no GitHub com os detalhes preenchidos
+Opens your browser for a moment	Abre o seu navegador por um momento
+Or enter it by hand:	Ou digite manualmente:
+Other providers	Outros provedores
+Outside the project	Fora do projeto
+PROOT_NO_SECCOMP — try if crashes happen on your phone	PROOT_NO_SECCOMP: tente se houver travamentos no seu celular
+Packing chats, memory, skills and projects	Empacotando chats, memória, habilidades e projetos
+Pages can contain text written to trick the model.	Páginas podem conter texto escrito para enganar o modelo.
+Paper and ink, flat, the little cloud	Papel e tinta, flat, a nuvenzinha
+Partly cloudy,	Parcialmente nublado,
+Party hat	Chapéu de festa
+Paste instructions	Colar instruções
+Paste key	Colar chave
+Paste the code from the browser	Cole o código do navegador
+Paste the instructions	Cole as instruções
+Paste your key	Cole sua chave
+Pay as you go	Pague conforme usar
+Permission needed	Permissão necessária
+Permissions decide what OpenCode may change without asking.	As permissões decidem o que o OpenCode pode mudar sem perguntar.
+Pet me	Faça carinho em mim
+Pick it there before you send	Escolha-o lá antes de enviar
+Picked by you	Escolhido por você
+Pictures/OpenCode	Imagens/OpenCode
+Pinned on top	Fixado no topo
+Plan mode	Modo planejamento
+Plan my week from a messy list	Planeje minha semana a partir de uma lista bagunçada
+Play with cl0udly while you wait ›	Brinque com o cl0udly enquanto espera ›
+Pollinations no longer works without a key. Pick another model.	Pollinations não funciona mais sem uma chave. Escolha outro modelo.
+Português (Brasil)	Português (Brasil)
+Progress on lock screen	Progresso na tela de bloqueio
+Projects you create show up here.	Os projetos que você cria aparecem aqui.
+Providers counted (comma separated, empty = all)	Provedores contados (separados por vírgula, vazio = todos)
+Publish this site to GitHub Pages (create the repo if needed) and send me the link.	Publique este site no GitHub Pages (crie o repositório se necessário) e me envie o link.
+Ran 2 commands, edited	Executou 2 comandos, editou
+Read a file	Ler um arquivo
+Read and save files	Ler e salvar arquivos
+Read pages	Ler páginas
+Reading only is the safest: pages can contain text written to trick the model.	Apenas ler é o mais seguro: as páginas podem conter texto escrito para enganar o modelo.
+Reading voice	Voz de leitura
+Reads and plans, doesn't change files	Lê e planeja, não altera arquivos
+Recent chats	Chats recentes
+Remember me	Lembre-se de mim
+Remember you across chats	Lembrar de você entre os chats
+Reminders, alarms, clipboard, camera, Downloads	Lembretes, alarmes, área de transferência, câmera, Downloads
+Remove device	Remover dispositivo
+Replies (channel)	Respostas (canal)
+Reply in Russian. Prefer small diffs. Ask before big refactors.	Responda em russo. Prefira diffs pequenos. Pergunte antes de grandes refatorações.
+Report a bug	Reportar um bug
+Reset environment	Redefinir ambiente
+Reset environment?	Redefinir ambiente?
+Restore failed	Falha ao restaurar
+Restore this backup?	Restaurar este backup?
+Restored. Restarting…	Restaurado. Reiniciando…
+Retry setup	Tentar configurar novamente
+Run everything without asking	Executar tudo sem perguntar
+Run one command on it and scan the QR code in Remote devices — then I work there too, right from this phone.	Execute um comando nele e escaneie o código QR em Dispositivos remotos: então eu trabalho lá também, direto deste celular.
+Run: / Edit / Open / Work outside the project:	Executar: / Editar / Abrir / Trabalhar fora do projeto:
+Same as the chat	Igual ao chat
+Save as file	Salvar como arquivo
+Save preferences	Salvar preferências
+Save skill	Salvar habilidade
+Save the key facts to memory	Salvar os fatos-chave na memória
+Save to Downloads	Salvar em Downloads
+Saved to Download/OpenCode	Salvo em Download/OpenCode
+Saved to Downloads/OpenCode	Salvo em Downloads/OpenCode
+Saved to Pictures/OpenCode	Salvo em Imagens/OpenCode
+Saving to Downloads	Salvando em Downloads
+Say \"remember that…\" in a chat, or add a fact below. I'll ask before keeping anything.	Diga "lembre-se de que…" em um chat ou adicione um fato abaixo. Vou perguntar antes de guardar qualquer coisa.
+Say \"remember that…\" — OpenCode keeps it on a memory shelf.	Diga "lembre-se de que…": o OpenCode guarda isso em uma prateleira de memória.
+Scan QR code	Escanear código QR
+Search at the bottom	Buscar na parte inferior
+Search chats and memory	Buscar nos chats e na memória
+Search providers	Buscar provedores
+Search skills	Buscar habilidades
+Searches the web for a long time, up to your limits	Pesquisa na web por um longo tempo, até os seus limites
+Sections and chats it shows	Seções e chats que ele mostra
+See all →	Ver tudo →
+Send failed	Falha no envio
+Send it again whenever you like.	Envie de novo quando quiser.
+Sent, done, the mascot	Enviado, pronto, o mascote
+Server crashed — tap to restart	O servidor travou: toque para reiniciar
+Server keeps stopping?	O servidor continua parando?
+Server password	Senha do servidor
+Server stopped — tap to start	O servidor parou: toque para iniciar
+Set up a new project for me	Configure um novo projeto para mim
+Set up the environment first, then restore.	Configure o ambiente primeiro e depois restaure.
+Settings stay reachable from the cloud button on top even with the section hidden.	As configurações continuam acessíveis pelo botão da nuvem no topo, mesmo com a seção oculta.
+Setup stopped — you can retry on the last step	A configuração parou: você pode tentar novamente na última etapa
+Shell commands	Comandos de shell
+Show less	Mostrar menos
+Show the risk notice again	Mostrar o aviso de risco novamente
+Show the whole brief	Mostrar o briefing completo
+Sign in	Entrar
+Sign in again, or pick a model that needs no account.	Entre novamente ou escolha um modelo que não precise de conta.
+Sign in for more	Entre para ver mais
+Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Entre uma vez. Depois o OpenCode pode clonar seus repositórios, editá-los, fazer commit, fazer push e abrir pull requests: como você, sem coautores.
+Sign in to OpenCode. The app takes it from there.	Entre no OpenCode. O app cuida do resto.
+Sign in with	Entrar com
+Sign in with GitHub	Entrar com GitHub
+Sign in with Google	Entrar com Google
+Sign-ins and API keys	Logins e chaves de API
+Signed in with GitHub	Conectado com GitHub
+Signed in with Google	Conectado com Google
+Signed in with email	Conectado com e-mail
+Signed in. Opening your API keys…	Conectado. Abrindo suas chaves de API…
+Signing in gh and git	Conectando gh e git
+Sites per search	Sites por pesquisa
+Skills teach OpenCode how to do a job your way. It loads one when the task fits, or when you type /name in the chat.	As habilidades ensinam o OpenCode a fazer um trabalho do seu jeito. Ele carrega uma quando a tarefa se encaixa, ou quando você digita /name no chat.
+Skip site	Pular site
+Skip this version	Pular esta versão
+Snake? Snake?!	Snake? Snake?!
+So I can greet you and, if you want, remember what matters.	Assim eu posso te cumprimentar e, se você quiser, lembrar do que importa.
+So is the deadline.	O prazo também.
+So long tasks don't stop when the screen is off	Para que tarefas longas não parem quando a tela estiver desligada
+Some are just reading the docs.	Alguns estão apenas lendo a documentação.
+Something went wrong with this reply	Algo deu errado com esta resposta
+Somewhere over the rainbow,	Em algum lugar sobre o arco-íris,
+Source on GitHub	Código-fonte no GitHub
+Speech language	Idioma de fala
+Start a session and it will show up here.	Inicie uma sessão e ela aparecerá aqui.
+Start chatting	Começar a conversar
+Start chatting right away	Comece a conversar agora mesmo
+Start free	Começar grátis
+Start fresh every chat	Começar do zero a cada chat
+Start search	Iniciar busca
+Start the server on this phone first	Inicie o servidor neste celular primeiro
+Start with Model: the rest can wait.	Comece com o modelo: o resto pode esperar.
+Start with the app	Comece pelo app
+Starting OpenCode…	Iniciando OpenCode…
+Starting local server…	Iniciando servidor local…
+Starts with the server	Começa com o servidor
+Step by step: what to do, what to avoid, the format of the result…	Passo a passo: o que fazer, o que evitar, o formato do resultado…
+Stopping the server	Parando o servidor
+Sub-agent count	Número de subagentes
+Sub-agents right in the model picker and in +: name them, give each a role and a model	Subagentes direto no seletor de modelos e no +: dê um nome, uma função e um modelo para cada um
+Sum up a long text I paste	Resuma um texto longo que eu colar
+Switch agent	Trocar agente
+Switch permission	Trocar permissão
+Sync at home	Sincronizar em casa
+Sync now	Sincronizar agora
+System prompt	Prompt do sistema
+System tools	Ferramentas do sistema
+Talk is cheap.	Falar é fácil.
+Tap a voice to hear it.	Toque em uma voz para ouvi-la.
+Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly.	Toque em mim, me segure, faça carinho. Esperando uma tarefa? Visite minha sala: sou invicto no pingue-pongue. Na maioria das vezes.
+Tap the key's copy button and come back	Toque no botão de copiar da chave e volte
+Team · 2 working	Equipe · 2 trabalhando
+Tell it something	Diga algo a ele
+Temperature 0–2 (empty: the model's default)	Temperatura 0–2 (vazio: padrão do modelo)
+That didn't work	Isso não funcionou
+That doesn't look like an OpenCode key.	Isso não parece uma chave do OpenCode.
+That's not a cl0udly connection code	Isso não é um código de conexão do cl0udly
+The app can't show this kind of file.	O app não consegue mostrar esse tipo de arquivo.
+The app speaks Russian and English: pick it in Settings → Language	O app fala russo e inglês: escolha em Configurações → Idioma
+The archive is too big	O arquivo compactado é grande demais
+The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Os modelos gratuitos integrados são limitados pelo servidor do OpenCode. A reinicialização nem sempre é aplicada, então esperar talvez não ajude. Troque para outro modelo gratuito abaixo.
+The cake is not a lie.	O bolo não é mentira.
+The chat froze after…	O chat travou depois de…
+The cloud that greets you	A nuvem que te recebe
+The code expired. Try again.	O código expirou. Tente novamente.
+The docs might be.	A documentação talvez esteja.
+The download was cut short, try again	O download foi interrompido, tente novamente
+The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.	O arquivo volta a ser como era antes de o agente alterá-lo neste chat. O agente não saberá a menos que você conte.
+The file is empty	O arquivo está vazio
+The model opens websites on its own, without asking about each one.	O modelo abre sites por conta própria, sem perguntar sobre cada um.
+The model sent a broken step	O modelo enviou uma etapa inválida
+The model's server is busy right now	O servidor do modelo está ocupado agora
+The model's service didn't accept the sign-in	O serviço do modelo não aceitou o login
+The most natural one	O mais natural
+The notice will show before the next search	O aviso aparecerá antes da próxima busca
+The provider is not answering	O provedor não está respondendo
+The scanner isn't available. Point your camera app at the code instead.	O scanner não está disponível. Aponte o app de câmera para o código.
+The search runs on the server, so you can close the app	A busca roda no servidor, então você pode fechar o app
+The server didn't list its models. Type a model name below.	O servidor não listou os modelos dele. Digite o nome de um modelo abaixo.
+The server stopped while OpenCode was working, so it didn't finish. Continue from where it stopped?	O servidor parou enquanto o OpenCode estava trabalhando, então não terminou. Continuar de onde parou?
+The skill folder and its files will be removed.	A pasta de habilidades e seus arquivos serão removidos.
+The task is done	A tarefa está concluída
+There's no place	Não há lugar
+Thinks longer, answers slower	Pensa mais, responde mais devagar
+This GitHub account can't use Copilot. Turn on Copilot Free at github.com/settings/copilot, then try again.	Esta conta do GitHub não pode usar o Copilot. Ative o Copilot Free em github.com/settings/copilot e tente novamente.
+This chat	Este chat
+This chat got too long for the model	Este chat ficou longo demais para o modelo
+This chat won't read or save memory	Este chat não vai ler nem salvar a memória
+This helper is gone.	Este assistente não está mais disponível.
+This is a test build: the release app installs next to it.	Esta é uma versão de teste: o app de produção instala ao lado dela.
+This model doesn't report its window size.	Este modelo não informa o tamanho da janela dele.
+This phone	Este celular
+This phone can't run OpenCode — tap to connect a computer	Este celular não consegue rodar o OpenCode: toque para conectar um computador
+This video can't play here	Este vídeo não pode ser reproduzido aqui
+To deploy	Para fazer deploy
+Toggle plan mode	Alternar modo de plano
+Token budget	Orçamento de tokens
+Tokens in	Tokens de entrada
+Tokens out	Tokens de saída
+Too many requests to the free model. Wait a minute and try again.	Muitas solicitações ao modelo gratuito. Espere um minuto e tente novamente.
+Try again in a moment, or pick another model.	Tente novamente em instantes ou escolha outro modelo.
+Try again, or pick another model.	Tente novamente ou escolha outro modelo.
+Try in chat	Testar no chat
+Turn my notes into a clear plan	Transforme minhas anotações em um plano claro
+Turn on Developer options first: tap Build number 7 times in About phone	Primeiro ative as opções de desenvolvedor: toque em Número da versão 7 vezes em Sobre o celular
+Turn on notifications for answers and Allow / Deny	Ative as notificações para respostas e Permitir / Negar
+Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.	Ubuntu, OpenCode e todos os projetos em /root serão apagados. O histórico de sessões também será perdido.
+Undone — the file is back as it was	Desfeito: o arquivo voltou a ser como era
+Unless you want a waterfall chart.	A menos que você queira um gráfico de cascata.
+Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.	Cliente não oficial. Inclui proot e libtalloc dos pacotes do Termux (GPL-2.0 / LGPL-3.0) e baixa Ubuntu Base 24.04 e OpenCode (MIT) na primeira execução.
+Up, up and away,	Para cima, para cima e além,
+Update failed	Falha na atualização
+Update profile	Atualizar perfil
+Usage limits for Go show up in the circle at the top of a chat.	Os limites de uso do Go aparecem no círculo no topo de um chat.
+Usage so far	Uso até agora
+Use letters, digits, space, - _ .	Use letras, números, espaço, - _ .
+Using an API key	Usando uma chave de API
+Waiting for setup…	Aguardando a configuração…
+Waiting for the key in your clipboard…	Aguardando a chave na sua área de transferência…
+Waiting for your OK to start.	Aguardando seu OK para começar.
+Waiting for your answer…	Aguardando sua resposta…
+Waiting for your permission	Aguardando sua permissão
+Want more models?	Quer mais modelos?
+We're gonna need	Nós vamos precisar
+Web fetch	Buscar na web
+Web page	Página da web
+Weekly · all models	Semanal · todos os modelos
+What OpenCode can do	O que o OpenCode pode fazer
+What OpenCode sees	O que o OpenCode vê
+What are we working on?	No que estamos trabalhando?
+What can I help with?	Com o que posso ajudar?
+What did you do, and what went wrong?	O que você fez e o que deu errado?
+What it does	O que ele faz
+What it may do	O que ele pode fazer
+What it's for (shown in the agent list)	Para que serve (mostrado na lista de agentes)
+What personal preferences should OpenCode consider in responses?	Que preferências pessoais o OpenCode deve considerar nas respostas?
+What shall we do today?	O que vamos fazer hoje?
+What should OpenCode do?	O que o OpenCode deve fazer?
+What should it call you?	Como ele deve chamar você?
+What should we call you?	Como devemos chamar você?
+What the agent is doing, with Allow / Deny buttons	O que o agente está fazendo, com botões Permitir / Negar
+When to use it	Quando usar
+When to use it (optional)	Quando usar (opcional)
+While I work, tap the summary line to see every step: the commands I run, the files I edit, the live terminal.	Enquanto eu trabalho, toque na linha de resumo para ver cada etapa: os comandos que executo, os arquivos que edito, o terminal ao vivo.
+Wingardium Leviosa…	Wingardium Leviosa…
+With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console,	Com uma chave OpenCode Go, os três limites são lidos de opencode.ai: as mesmas porcentagens e horários de reinicialização de opencode.ai/console,
+With no limit it runs until you stop it. Keep an eye on it.	Sem limite, ele roda até você parar. Fique de olho.
+Without a key Pollinations now takes only short prompts, shorter than OpenCode's own. With a key from enter.pollinations.ai it works again; requests are paid from your Pollinations balance.	Sem uma chave, o Pollinations agora aceita apenas prompts curtos, mais curtos que os do próprio OpenCode. Com uma chave de enter.pollinations.ai, volta a funcionar; as solicitações são pagas com o saldo do seu Pollinations.
+Working and done marks	marcas de em andamento e concluído
+Works with the Go plan	Funciona com o plano Go
+Write a script that renames my photos	Escreva um script que renomeie minhas fotos
+Write a short message for me	Escreva uma mensagem curta para mim
+Write it	Escreva isso
+You allowed it to do more than read pages.	Você permitiu que ele fizesse mais do que ler páginas.
+You can pause or stop at any moment and keep what it found.	Você pode pausar ou parar a qualquer momento e manter o que ele encontrou.
+You declined the request on GitHub.	Você recusou a solicitação no GitHub.
+You stopped this reply	Você interrompeu esta resposta
+You'll see everything on GitHub before you send it. Needs a GitHub account.	Você verá tudo no GitHub antes de enviar. Requer uma conta no GitHub.
+You're connected	Você está conectado
+You're on the newest version	Você está na versão mais recente
+Your OpenCode key is saved on this phone.	Sua chave OpenCode está salva neste telefone.
+Your name on top	Seu nome no topo
+Your rules	Suas regras
+Your skills	Suas habilidades
+Zen and Go plans	planos Zen e Go
+a bigger repo.	um repositório maior.
+a build turned green.	um build ficou verde.
+a command	um comando
+a failing build	um build com falha
+a few ideas	algumas ideias
+a file	um arquivo
+a helper	um auxiliar
+a new feature	um novo recurso
+a page	uma página
+a small script	um pequeno script
+a task	uma tarefa
+a tool	uma ferramenta
+adb shell settings put global settings_enable_monitor_phantom_procs false	adb shell settings put global settings_enable_monitor_phantom_procs false
+and git commit.	e git commit.
+and on again?	e ligar de novo?
+and push often.	e faça push com frequência.
+and your backups closer.	e seus backups mais próximos.
+api key	chave de API
+bit.ly, t.co and the like wait for your yes	bit.ly, t.co e semelhantes esperam seu sim
+browsing the web	navegando na web
+by almost	por quase
+can make mistakes. Check important changes.	pode cometer erros. Verifique alterações importantes.
+chat model	modelo de chat
+cl0udly classic	cl0udly classic
+cl0udly on the home screen	cl0udly na tela inicial
+code omitted.	código omitido.
+d MMM	d MMM
+didn't accept the sign-in	não aceitou o login
+e.g. keep each shelf under 30 lines; never store addresses	ex.: mantenha cada prateleira abaixo de 30 linhas; nunca armazene endereços
+e.g. wikipedia.org	ex.: wikipedia.org
+edited a file	editou um arquivo
+editing code	editando código
+esc back	ESC para voltar
+every day	todos os dias
+every week	toda semana
+expected '	esperava '
+fetch failed	falha na busca
+file / files (counter)	arquivo / arquivos (contador)
+free models	modelos gratuitos
+fully ready.	totalmente pronto.
+git status:	git status:
+including usage from other devices. Without a key the app adds up the list price of every reply that passed through this server	incluindo uso de outros dispositivos. Sem uma chave, o app soma o preço de tabela de cada resposta que passou por este servidor
+invalid json	json inválido
+it opened the most pages allowed	ele abriu o máximo de páginas permitido
+make it blue	deixe azul
+my changes	minhas alterações
+no time limit	sem limite de tempo
+no token budget	sem orçamento de tokens
+not installed	não instalado
+npx -y @modelcontextprotocol/server-everything	npx -y @modelcontextprotocol/server-everything
+of 5h	de 5h
+of features.	de recursos.
+one per line	um por linha
+opened the app.	abriu o app.
+or edit a text	ou edite um texto
+or not to deploy?	ou não fazer deploy?
+or paste the key here	ou cole a chave aqui
+push to main.	push para a main.
+read a file	ler um arquivo
+read only	somente leitura
+reading files	lendo arquivos
+ready for your next idea.	pronto para sua próxima ideia.
+ready when you are.	pronto quando você estiver.
+running a command	executando um comando
+sees images	vê imagens
+shapes, no scripts or external images). The app draws both; don't add code or links to them.	formas, sem scripts ou imagens externas). O app desenha as duas; não adicione código nem links a elas.
+step / steps (counter)	passo / passos (contador)
+the build is floating.	o build está flutuando.
+the rubber duck would be proud of.	o pato de borracha ficaria orgulhoso.
+the time limit is up	o limite de tempo terminou
+the token budget is used	o orçamento de tokens foi usado
+the user stopped it	o usuário interrompeu
+the web	a web
+then tell me what to do.	então me diga o que fazer.
+thinks before answering	pensa antes de responder
+timed out	tempo esgotado
+to continue. Or just type.	para continuar. Ou apenas digite.
+too long	longo demais
+tool call	chamada de ferramenta
+unable to connect	não foi possível conectar
+usage elsewhere is not seen then. Per-model and per-day costs are always that estimate.	então o uso em outros lugares não é visto. Os custos por modelo e por dia são sempre essa estimativa.
+waiting for the provider	aguardando o provedor
+waits for your OK	espera seu OK
+we have no problems. Yet.	não temos problemas. Por enquanto.
+with a pull request.	com um pull request.
+worries not found.	preocupações não encontradas.
+you always talk about your task.	você sempre fala sobre sua tarefa.
+Only when you say "remember…"	Só quando você disser "lembre…"
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Bots e pontes: um bot do Telegram ou Discord que responde com seu agente, um webhook, qualquer coisa. As conversas aparecem na lista com o histórico. Peça ao cl0udly para "criar uma integração de bot do Telegram" e ela aparece aqui.
+friend	amigo
+Hi, {name}.	Oi, {name}.
+Hey, {name}.	Ei, {name}.
+Hello there, {name}.	Olá, {name}.
+Wake up, {name}.	Acorda, {name}.
+be with you, {name}.	esteja com você, {name}.
+Ready, player {name}?	Pronto, jogador {name}?
+Floating around, {name}.	Flutuando por aí, {name}.
+Hello, {name}.	Olá, {name}.
+Your move, {name}.	Sua jogada, {name}.
+Elementary, my dear {name}.	Elementar, meu caro {name}.
+are belong to you, {name}.	são pertence a você, {name}.
+Sky's clear, {name}.	Céu limpo, {name}.
+Hi, {name}!	Oi, {name}!
+Ground control to {name}:	Controle de solo para {name}:
+Big brain time, {name}.	Hora do big brain, {name}.
+Writing the answer	Escrevendo a resposta
+Reading	Lendo
+Editing	Editando
+files	arquivos
+Searching the code	Procurando no código
+Reading a web page	Lendo uma página
+Searching the web	Pesquisando na web
+Working with a subagent	Trabalhando com um subagente
+Planning the steps	Planejando os passos
+Using a skill	Usando uma habilidade
+Using the phone	Usando o telefone
+Using	Usando
+step	passo
+steps	passos
+file	arquivo
+Run:	Executar:
+Work outside the project:	Trabalhar fora do projeto:
+From OpenCode	Do OpenCode
+Run	Executar
+View code	Ver código
+Open full screen	Abrir em tela cheia
+Open in browser	Abrir no navegador
+Saved to Downloads	Salvo em Downloads
+Continue cut-off tasks	Continuar tarefas interrompidas
+When the server comes back, a task it stopped in the middle goes on by itself	Quando o servidor voltar, uma tarefa interrompida no meio continua sozinha
+Sign-ins, API keys, your own server (Ollama, vLLM)	Logins, chaves de API, seu próprio servidor (Ollama, vLLM)
+Pages and pictures in Artifacts run right away, the code and more are in ⋮	Páginas e imagens em Artefatos abrem rodando, o código e o resto ficam em ⋮
+Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others	Os provedores mostram seus ícones: Claude, OpenAI, Gemini, Ollama e outros
+Much more of the app in Portuguese and Russian, notifications too	Muito mais do app em português e russo, notificações também
+Updates are found sooner: the app checks when you come back to it	Atualizações aparecem antes: o app verifica quando você volta para ele
+A task cut off by a stopped server can continue by itself (Server settings)	Uma tarefa interrompida pelo servidor pode continuar sozinha (configurações do servidor)

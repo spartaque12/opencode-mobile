@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit
  */
 object Updater {
     const val REPO = "mistqkw/cl0udly-mobile"
-    private const val EVERY_MS = 6 * 60 * 60 * 1000L
+    private const val EVERY_MS = 60 * 60 * 1000L
 
     data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String)
 
@@ -55,10 +55,12 @@ object Updater {
 
     val current: String get() = BuildConfig.VERSION_NAME
 
-    /** Auto check on launch: at most once every 6 hours and only if it's on. */
+    /** Auto check on launch and on every return to the app: at most once an hour and only if it's on. */
     fun autoCheck() {
         val p = Graph.prefs
         if (!p.updateAuto || System.currentTimeMillis() - p.updateCheckedAt < EVERY_MS) return
+        // never in the middle of a download or install, and an update already found stays found
+        if (state.value is State.Downloading || state.value is State.Installing || state.value is State.Available) return
         check()
     }
 
