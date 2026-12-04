@@ -1,70 +1,107 @@
-# OpenCode mobile
-
-An Android app that runs its own OpenCode server on the phone. It unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on 127.0.0.1 and gives it a mobile UI. You don't need a computer, but you can also connect to OpenCode running on one.
-
-Current version: **v0.0.1 beta-4**. Android 8+, arm64. Unofficial client.
-
 <p align="center">
-  <img src="docs/screenshots/cloud-home.png" width="19%" alt="Home">
-  <img src="docs/screenshots/cloud-steps.png" width="19%" alt="The agent's steps with command output">
-  <img src="docs/screenshots/cloud-room.png" width="19%" alt="The mascot's room">
-  <img src="docs/screenshots/cloud-mascot.png" width="19%" alt="Mascot settings">
-  <img src="docs/screenshots/cloud-drawer.png" width="19%" alt="Side menu">
+  <img src="docs/readme/banner.webp" width="100%" alt="cl0udly, OpenCode right on your phone, by almost">
 </p>
 
-## Features
-
-**Team of agents.** Turn on a team in Settings → Capabilities → Team. Either define the helpers yourself (name, role, model) or let the main agent decide how many it needs and which models to use. Helpers run in parallel as OpenCode subagents, and the chat shows what each one is doing.
-
-**Live terminal and review.** The agent's work is one summary line that opens into a card of steps; each step opens to show the command and its output, the diff or the thought. Command output appears in the chat while it runs. After a task, Changes lets you keep or undo each edited file. Search looks inside messages and memory.
-
-**Skills.** Type `/` in the chat to pick a skill or command. Skills are regular `SKILL.md` folders, so you can import the ones you use in Claude or ChatGPT (.zip, .skill or SKILL.md), paste the instructions of a custom GPT or a Claude project, or ask the agent to write a new skill in the chat.
-
-**GitHub.** Sign in once with a device code. The app installs git and the GitHub CLI in Ubuntu and sets git to your name and noreply email. After that the agent can clone, commit, push and open pull requests as you. It is told never to add Co-Authored-By or other AI attribution.
-
-**Phone tools.** The app exposes an MCP server to the agent, so it can show notifications, set reminders and alarms, read and fill the clipboard, take a photo, get your location, save files to Downloads and share them. Each tool can be switched off. Sites the agent builds open in a live preview inside the app.
-
-**Usage.** A ring in the top bar shows the 5-hour, weekly and monthly limits you set, and what fills the context window (system prompt, tools, MCP, skills, memory, messages). The composer can show an estimated cost before you send.
-
-**Interrupted tasks.** If Android kills the server in the middle of a task, the chat offers Continue or Cancel when you come back. Progress can also be shown on the lock screen, with Allow and Deny buttons for permission requests.
-
-**Interfaces.** The default look is cl0udly: graphite with quiet pixel clouds and a small cloud that acts out what the agent is doing. It reacts to taps, petting, shaking and charging, dresses up for holidays and has its own room with ping-pong. In this look the assistant introduces itself as cl0udly and names its real model when asked. All of it can be tuned in Settings → cl0udly. Several other looks are in Settings, including OpenCode Desktop and OpenCode Terminal. The app icon can follow the look.
-
-**Your computer.** Remote devices → Add device → Scan QR code. On the computer run `curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh`: it starts OpenCode 1.x on your local network with a new password and prints a QR code. The phone and computer need to be on the same network.
-
-**Memory.** The agent keeps facts in markdown files under `/root/memory` and sorts them by topic. You can view and edit them in Settings → Memory.
-
-**Models.** OpenCode Zen and Go (sign in from the app), the free models, GitHub Copilot, Pollinations without an account, or your own key for any provider OpenCode supports.
-
-**Updates and backup.** The app checks GitHub releases and installs updates with one tap. Settings → Backup & move saves chats, sign-ins, memory, skills, projects and settings into one file you can restore on another phone.
-
 <p align="center">
-  <img src="docs/screenshots/usage.png" width="24%" alt="Usage">
-  <img src="docs/screenshots/providers.png" width="24%" alt="Providers">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mistqkw/cl0udly-mobile?include_prereleases&style=flat-square&label=release&labelColor=141413&color=4a7dfb" alt="Latest release"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=flat-square&label=downloads&labelColor=141413&color=3fb98b" alt="Downloads"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
+  <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mistqkw/cl0udly-mobile?style=flat-square&labelColor=141413&color=F0EEE6" alt="MIT license"></a>
 </p>
 
-## Install
+<p align="center">
+  <a href="../../releases/latest"><b>Download</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://almost-apps.vercel.app/en/download/cl0udly"><b>Website</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://almost-apps.vercel.app/en"><b>almost</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/mistqkw/cl0udly-desktop"><b>Computer version</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="../../issues/new"><b>Report a bug</b></a>
+</p>
 
-1. Download the APK from [Releases](../../releases) and install it. Android will ask you to allow installs from this source.
-2. On first launch the app downloads Ubuntu Base and OpenCode, so you need internet and free space.
-3. Pick a model. The free Zen models share a limit that the OpenCode service counts on its side. When it runs out, the app offers other free options.
+cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on the phone and gives it an app built for a touch screen. The agent writes and runs code, builds sites you can open right away, answers with charts and pictures, and can act on the phone itself. You don't need a computer, but you can connect to OpenCode on one too.
 
-Next updates arrive inside the app.
+<p align="center">
+  <a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">
+    <img src="docs/readme/film.webp" width="100%" alt="The cl0udly film: a sketch comes to life, then the app's features over a painted sky">
+  </a>
+  <br>
+  <sub><a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">Watch the film with sound</a></sub>
+</p>
 
-This is a beta and there are bugs. Please report them in [Issues](../../issues).
+<p align="center">
+  <img src="docs/readme/home.webp" width="24%" alt="Home with the cloud">
+  <img src="docs/readme/chat-plot.webp" width="24%" alt="A reply with a graph">
+  <img src="docs/readme/usage.webp" width="24%" alt="Usage and context">
+  <img src="docs/readme/providers.webp" width="24%" alt="Providers">
+</p>
+<p align="center">
+  <img src="docs/readme/settings.webp" width="24%" alt="Settings">
+  <img src="docs/readme/reflect.webp" width="24%" alt="Reflect">
+  <img src="docs/readme/devices.webp" width="24%" alt="Remote devices">
+</p>
+
+## Download
+
+The project's site: [almost-apps.vercel.app/en/download/cl0udly](https://almost-apps.vercel.app/en/download/cl0udly). cl0udly is made by [almost](https://almost-apps.vercel.app/en), a small family of apps.
+
+| Where | What you get | File |
+|---|---|---|
+| Android 8+, arm64 | The full app with its own OpenCode server on the phone | `cl0udly-mobile-<version>.apk` |
+| Android, 32-bit (armv7) | Connects to OpenCode on a computer, no server on the phone | `cl0udly-mobile-<version>-armv7.apk.zip` |
+| Windows, macOS, Linux | [cl0udly desktop](https://github.com/mistqkw/cl0udly-desktop/releases), the same app for the computer | `.msi`, `.dmg`, `.tar.gz` |
+
+1. Download the APK from [Releases](../../releases/latest) and install it. Android asks to allow installs from this source.
+2. On first launch the app downloads Ubuntu Base and OpenCode, so it needs internet and some free space.
+3. Pick a model and start a chat. Later updates arrive inside the app.
+
+## What it can do
+
+**Chat like in Claude.** Replies type out smoothly, long ones split into cards at each heading (switch it in the chat's menu), and the agent's steps fold into one line you can open. When the agent asks something, a card pops up with numbered answers, your own answer by text or voice, and Skip.
+
+**Charts and pictures.** Ask for a graph of your numbers or a drawing: line, bar and pie charts, math plots and SVG pictures are drawn right in the reply, with a small animation while they're being written.
+
+**Artifacts.** Files the agent writes collect in one place. Pages and pictures run as soon as you open them; the code, full screen, the browser, Share and Downloads are in the menu. Sites the agent builds open in a live preview that reloads on every edit.
+
+**A team of agents.** Helpers with their own name, role and model work in parallel as OpenCode subagents, and the chat shows what each one is doing. Or let the main agent decide how many it needs.
+
+**Review what changed.** Every command, diff and thought is one tap away, command output shows while it runs, and after a task you keep or undo each edited file.
+
+**Skills and commands.** Type `/` to pick a skill. Skills are ordinary `SKILL.md` folders, so the ones from Claude or ChatGPT import as they are, and the agent can write new ones.
+
+**GitHub.** Sign in once with a device code. The agent can clone, commit, push and open pull requests as you, with your name and noreply email and no AI attribution.
+
+**Phone tools.** Notifications, reminders, alarms, clipboard, camera, location, Downloads and Share, through an MCP server the app gives the agent. Each tool can be turned off.
+
+**Any model.** OpenCode Zen and Go, the free models, GitHub Copilot, a key for any provider OpenCode supports, or your own server: Ollama, vLLM, LM Studio or anything that speaks the OpenAI or Anthropic API.
+
+**Usage at a glance.** The 5-hour, weekly and monthly limits, and what fills the context window, from one ring in the top bar.
+
+**Long tasks.** If Android stops the server in the middle of a task, the chat offers to continue, or the task continues by itself when the server is back. Progress can show on the lock screen with Allow and Deny right there.
+
+**Your computer.** Scan a QR code to connect to OpenCode on your computer; chats and memory move between the phone and the computer on the same network.
+
+**Memory.** The agent keeps what it learns about you in markdown files, sorted by topic, and you see and edit all of it.
+
+**The cloud.** A small pixel cloud lives in the app: it acts out what the agent is doing, reacts to taps and petting, dresses up for holidays and has its own room with games. The new look is calm and paper-colored in light and dark; the old night sky with pixel clouds is still in Settings, along with other looks.
+
+**Languages.** English, Russian and Brazilian Portuguese.
 
 ## How it works
 
-- `runtime/` downloads and unpacks the rootfs and OpenCode and runs them through proot (taken from Termux, shipped as `libproot.so` in `jniLibs`). `ServerService` is a foreground service that keeps the server alive.
+- `runtime/` downloads and unpacks the rootfs and OpenCode and runs them through proot (from Termux, shipped as `libproot.so` in `jniLibs`). `ServerService` is a foreground service that keeps the server alive.
 - `api/` is a REST and SSE client for OpenCode 1.x.
-- `data/` holds chat state from SSE, the model catalog, usage tracking, memory, skills, GitHub sign-in, the phone MCP server (`PhoneBridge`), backup and updates.
-- `ui/` contains the Compose screens. Looks are defined in `ui/theme/Looks.kt`.
+- `data/` holds chat state, the model catalog, usage, memory, skills, GitHub sign-in, the phone MCP server (`PhoneBridge`), translations, backup and updates.
+- `ui/` is the Compose app. Looks live in `ui/theme/Looks.kt`, the chart and picture blocks in `ui/components/RichBlocks.kt`.
 - `tools/connect-qr.sh` starts OpenCode on a computer and prints the QR code for the app.
-- `tools/promo/` has the scripts that render the promo video and banners.
+- `tools/promo/` has the scripts for the promo videos and banners.
 
-OpenCode is pinned to 1.19.4 (`RuntimeController.OC_VERSION`), the version the client is tested against.
+OpenCode is pinned to 1.19.4 (`RuntimeController.OC_VERSION`), the version the app is tested against.
 
-`targetSdk` is 28 on purpose: from 29 on, Android does not allow running binaries from the app's data directory, and proot needs that (Termux does the same). For the same reason the app is distributed as an APK and not through Google Play.
+`targetSdk` is 28 on purpose: from 29 on, Android doesn't allow running binaries from the app's data folder, and proot needs that (Termux does the same). That is also why the app ships as an APK and not through Google Play.
 
 ## Build
 
@@ -74,12 +111,16 @@ OpenCode is pinned to 1.19.4 (`RuntimeController.OC_VERSION`), the version the c
 
 JDK 21 is required. Release builds are made by GitHub Actions when a `v*` tag is pushed (`.github/workflows/release.yml`).
 
-## Not tested yet
+## Contributing
 
-Phones other than a Pixel, Android 14–16 on other firmware, light themes of every look, Copilot on paid plans, and restoring a backup on a different phone.
+Bugs and ideas go to [Issues](../../issues). Translations live in `app/src/main/assets/i18n/` as plain tab-separated files, one per language, so fixing a line is a small pull request.
+
+This is a beta and there are bugs. It's mostly tested on a Pixel; reports from other phones help a lot.
 
 ## License
 
 The app's own code is MIT (see `LICENSE`).
 
-OpenCode mobile is an unofficial client and is not affiliated with the OpenCode developers. "OpenCode" is the name of their project (MIT). The app includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), whose sources are in the Termux project, and downloads Ubuntu Base 24.04 and OpenCode on first launch. Those components keep their own licenses. Fonts: Inter, Source Serif 4, Unbounded and JetBrains Mono, all SIL OFL 1.1.
+cl0udly is an unofficial client and is not affiliated with the OpenCode developers. "OpenCode" is the name of their project (MIT). The app includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), whose sources are in the Termux project, and downloads Ubuntu Base 24.04 and OpenCode on first launch; those keep their own licenses. Provider icons come from [@lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT); the logos belong to their owners. Fonts: Inter, Source Serif 4, Red Hat Display and JetBrains Mono, all SIL OFL 1.1.
+
+<p align="center"><sub>made by <a href="https://almost-apps.vercel.app/en">almost</a></sub></p>
