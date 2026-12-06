@@ -213,7 +213,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
         "color" -> ChoiceDialog("Color mode", listOf(Triple("system", "System", Ic.Phone), Triple("light", "Light", Ic.Sun), Triple("dark", "Dark", Ic.Moon)), prefs.colorMode, { prefs.colorMode = it }) { dialog = null }
         "font" -> ChoiceDialog("Font style", listOf(Triple("default", "Default (serif headings)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", listOf(Triple("small", "Small", null), Triple("medium", "Medium", null), Triple("large", "Large", null)), prefs.textSize, { prefs.textSize = it }) { dialog = null }
+        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
         "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
         "replyFont" -> ChoiceDialog("Reply font", listOf(Triple("", "The look's own", null), Triple("sans", "Sans", null), Triple("serif", "Serif", null), Triple("mono", "Monospace", null)), prefs.replyFont, { prefs.replyFont = it }) { dialog = null }
         "lines" -> ChoiceDialog("Line spacing", listOf(Triple("tight", "Tight", null), Triple("", "Normal", null), Triple("loose", "Loose", null)), prefs.lineSpacing, { prefs.lineSpacing = it }) { dialog = null }
@@ -291,7 +291,8 @@ fun AppearanceScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
                 SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
-                SettingsRow("Text size", subtitle = prefs.textSize.replaceFirstChar { it.uppercase() }, icon = Ic.File, onClick = { dialog = "size" })
+                SettingsRow("Text size", subtitle = TEXT_SIZES.firstOrNull { it.first == prefs.textSize }?.second ?: "Medium", icon = Ic.File, onClick = { dialog = "size" })
+                if (app.ocmobile.ui.components.Winter.season) SettingsRow("Winter", subtitle = if (prefs.winter) "On: icons, snow, frost, the New Year" else "Off", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Winter) })
                 SettingsRow("Display size", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
             }
             Spacer(Modifier.height(16.dp))
@@ -347,7 +348,7 @@ fun AppearanceScreen(nav: Nav) {
     }
     when (dialog) {
         "font" -> ChoiceDialog("Font", listOf(Triple("default", "Default (serif replies)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", listOf(Triple("small", "Small", null), Triple("medium", "Medium", null), Triple("large", "Large", null)), prefs.textSize, { prefs.textSize = it }) { dialog = null }
+        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
         "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
         "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
@@ -466,3 +467,9 @@ private fun ColorModeCards() {
         }
     }
 }
+
+/** The app's text size, the chat included: three steps were too few to read from arm's length or fit more in. */
+private val TEXT_SIZES = listOf(
+    Triple("smaller", "Smaller", null), Triple("small", "Small", null), Triple("medium", "Medium", null),
+    Triple("large", "Large", null), Triple("larger", "Larger", null), Triple("largest", "Largest", null),
+)

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -68,13 +69,25 @@ object Tabs {
     }
 }
 
+/** How much room the floating tabs take over the navigation bar: screens lift their input by it. */
+val FLOAT_TABS = 64.dp
+val LocalFloatBar = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
+/** The navigation bar's padding plus the floating tabs, for whatever sits at the bottom of a screen. */
 @Composable
-fun TabBar(nav: Nav) {
+fun Modifier.bottomBarPadding(): Modifier = navigationBarsPadding().padding(bottom = LocalFloatBar.current)
+
+@Composable
+fun TabBar(nav: Nav, floating: Boolean = false) {
     val c = Oc.c
     val haptic = rememberHaptic()
     val active = Tabs.of(nav.current)?.key
     Row(
-        Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 6.dp),
+        // floating: a pill like the input, a little see-through, the chat showing round it; standing: a band
+        if (floating) Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).fillMaxWidth().height(FLOAT_TABS - 8.dp)
+            .clip(Oc.round(28.dp)).background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).copy(alpha = 0.95f))
+            .border(1.dp, c.border, Oc.round(28.dp)).padding(horizontal = 8.dp)
+        else Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
     ) {
         Tabs.shown().forEach { t ->

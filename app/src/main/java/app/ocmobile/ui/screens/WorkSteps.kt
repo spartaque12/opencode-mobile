@@ -78,6 +78,13 @@ import kotlinx.serialization.json.JsonObject
 internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String) -> Unit) {
     val c = Oc.c
     var open by remember { mutableStateOf(false) }
+    // the steps are done and the answer starts (or the reply ends): whatever was opened while they ran folds
+    // back, so the text is what's on screen; a tap opens them again, and then they stay open
+    var wasRunning by remember { mutableStateOf(running) }
+    LaunchedEffect(running) {
+        if (wasRunning && !running) open = false
+        wasRunning = running
+    }
     // the chevron turns with a little spring; quick, like the rest of the app
     val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessMedium), label = "steps")
     Column {

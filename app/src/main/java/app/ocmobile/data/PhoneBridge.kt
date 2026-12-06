@@ -106,6 +106,7 @@ object PhoneBridge {
             cur.optJSONObject("headers")?.optString("Authorization") == "Bearer $token"
         FreeModels.routeThroughFix()
         runCatching { FreeModels.retirePollinations() }
+        runCatching { CustomProviders.markThinking() }
         // the agent learns the integration format before anyone asks it for a bot
         Integrations.installSkill()
         if (same || (cur == null && !on)) return

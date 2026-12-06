@@ -73,7 +73,7 @@ object Updater {
                     Graph.prefs.updateCheckedAt = System.currentTimeMillis()
                     if (r != null && compare(r.tag, current) > 0) State.Available(r) else State.UpToDate
                 },
-                onFailure = { State.Failed(it.message ?: "Could not reach GitHub") },
+                onFailure = { State.Failed(friendly(it)) },
             )
         }
     }
@@ -82,6 +82,8 @@ object Updater {
         val req = Request.Builder().url("https://api.github.com/repos/$REPO/releases?per_page=10")
             .header("Accept", "application/vnd.github+json").header("User-Agent", "opencode-mobile").build()
         val body = http.newCall(req).execute().use { r ->
+            // 403/429: the API's limit of 60 checks an hour per address, which a whole mobile network shares
+            if (r.code == 403 || r.code == 429) return fromFeed()
             if (!r.isSuccessful) error("GitHub answered HTTP ${r.code}")
             r.body.string()
         }
@@ -97,6 +99,44 @@ object Updater {
                 apkUrl = apk.str("browser_download_url"), size = apk["size"]?.jsonPrimitive?.long ?: 0, page = o.str("html_url"),
             )
         }.maxWithOrNull { a, b -> compare(a.tag, b.tag) }
+    }
+
+    /**
+     * The releases feed is a plain page with no such limit. It has no file list, so the APK is the one the
+     * release workflow names "cl0udly-mobile-<tag>.apk", and the notes are shown without formatting.
+     */
+    private fun fromFeed(): Release? {
+        if (android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return null
+        val req = Request.Builder().url("https://github.com/$REPO/releases.atom").header("User-Agent", "opencode-mobile").build()
+        val xml = http.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) error("GitHub answered HTTP ${r.code}")
+            r.body.string()
+        }
+        return Regex("<entry>(.*?)</entry>", RegexOption.DOT_MATCHES_ALL).findAll(xml).mapNotNull { m ->
+            val e = m.groupValues[1]
+            val tag = Regex("/releases/tag/([^\"]+)\"").find(e)?.groupValues?.get(1) ?: return@mapNotNull null
+            val title = Regex("<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).find(e)?.groupValues?.get(1).orEmpty()
+            val notes = Regex("<content[^>]*>(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(e)?.groupValues?.get(1).orEmpty()
+            Release(
+                tag = tag, name = unescape(title).ifBlank { tag },
+                notes = unescape(unescape(notes).replace("<li>", "- ").replace(Regex("<[^>]+>"), "")).replace(Regex("\n{3,}"), "\n\n").trim(),
+                apkUrl = "https://github.com/$REPO/releases/download/$tag/cl0udly-mobile-$tag.apk", size = 0,
+                page = "https://github.com/$REPO/releases/tag/$tag",
+            )
+        }.maxWithOrNull { a, b -> compare(a.tag, b.tag) }
+    }
+
+    private fun unescape(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+
+    /** What went wrong in words a person can act on, not "HTTP 403". */
+    private fun friendly(e: Throwable): String {
+        val m = e.message.orEmpty()
+        return when {
+            m.contains("403") || m.contains("429") -> "GitHub limits how often a network can check. Try again in an hour."
+            m.contains("HTTP 5") -> "GitHub is having trouble right now. Try again later."
+            e is java.net.UnknownHostException || e is java.net.SocketTimeoutException || e is java.io.IOException -> "No connection to GitHub. Check the internet and try again."
+            else -> m.ifBlank { "Could not reach GitHub" }
+        }
     }
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.content.orEmpty()

@@ -45,7 +45,14 @@ class Prefs(ctx: Context) {
     var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
-    var replyCards by bool("reply_cards", true)           // a reply split into cards at its headings, like in Claude
+    var replyCards by bool("reply_cards", true)
+    var winterIcons by bool("winter_icons", true)        // the winter set of icons
+    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
+    var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
+    var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
+    var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks
+    var winterFlake by bool("winter_flake", true)        // the turning snowflake by the chosen model
+    var winter by bool("winter", true)                  // snow, frost and the New Year countdown, 1 Dec to 15 Jan           // a reply split into cards at its headings, like in Claude
     var drawerPinned by bool("drawer_pinned", true)
     var drawerChatIcons by bool("drawer_chat_icons", true)
     var drawerHelpers by bool("drawer_helpers", true)
@@ -71,6 +78,13 @@ class Prefs(ctx: Context) {
     fun group() = listGroup.ifBlank { if (drawerByDay) "day" else "none" }
 
     // Appearance
+    /** Providers hidden from the model menus (comma-separated); they stay connected and in Settings. */
+    var hiddenProviders by str("hidden_providers", "")
+    fun providerHidden(id: String) = id.isNotBlank() && id in hiddenProviders.split(',')
+    fun hideProvider(id: String, hide: Boolean) {
+        val l = hiddenProviders.split(',').filter { it.isNotBlank() && it != id }
+        hiddenProviders = (if (hide) l + id else l).joinToString(",")
+    }
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     var edition by str("edition", "cloud")           // claude | terminal | desktop
     /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
@@ -133,6 +147,7 @@ class Prefs(ctx: Context) {
     var mascotPersona by bool("mascot_persona", true)       // the agent introduces itself as the cl0udly cloud
     var petCount by str("pet_count", "0")             // how many times the mascot was petted
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
+    var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto

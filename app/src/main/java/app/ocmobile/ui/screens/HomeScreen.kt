@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.components.bottomBarPadding
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -120,7 +121,10 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         }
         app.ocmobile.ui.components.InterruptedBanner { nav.openChat(it) }
         app.ocmobile.ui.components.AccessBanner()
-        Column(Modifier.weight(1f).fillMaxWidth().graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // winter: snow falls behind the greeting and settles into a drift right over the input
+        if (!ghost) app.ocmobile.ui.components.SnowField(Modifier.matchParentSize().graphicsLayer { alpha = 1f - prog.value * 1.6f })
+        Column(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             androidx.compose.animation.AnimatedContent(ghost, label = "home-mode", transitionSpec = { fadeIn() togetherWith fadeOut() }) { g ->
                 androidx.compose.animation.AnimatedVisibility(
                     shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(240)) +
@@ -162,10 +166,13 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                     }
                 }
             }
+            // in December the countdown to midnight, on 1 January the greeting
+            if (!ghost) app.ocmobile.ui.components.NewYearLine(Modifier.padding(top = 22.dp))
             Spacer(Modifier.height(80.dp))
         }
+        }
         Column(
-            Modifier.navigationBarsPadding().onGloballyPositioned { composerRect = it.boundsInRoot() }
+            Modifier.bottomBarPadding().onGloballyPositioned { composerRect = it.boundsInRoot() }
                 .graphicsLayer { alpha = 1f - prog.value * 1.4f; translationY = prog.value * 90f },
         ) {
             // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean

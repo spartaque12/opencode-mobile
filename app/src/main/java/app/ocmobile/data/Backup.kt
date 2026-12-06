@@ -68,7 +68,13 @@ object Backup {
         try { return block() } finally { rt.startServer() }
     }
 
+    private var exportJob: kotlinx.coroutines.Job? = null
+
+    /** "Cancel" while it packs: tar is killed, the half-made archive goes and the server starts again. */
+    fun cancelExport() { exportJob?.cancel() }
+
     suspend fun export(ctx: Context) = withContext(Dispatchers.IO) {
+        exportJob = coroutineContext[kotlinx.coroutines.Job]
         try {
             state.value = State.Working("Stopping the server")
             val out = withServerStopped {
@@ -99,9 +105,12 @@ object Backup {
             out.delete()
             Graph.paths.host(PREFS_FILE).delete()
             state.value = State.Saved("Downloads/OpenCode/$name", size)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            runCatching { Graph.paths.host(TMP).delete(); Graph.paths.host(PREFS_FILE).delete() }
+            state.value = State.Idle
         } catch (e: Exception) {
             state.value = State.Failed(e.message ?: "Backup failed")
-        }
+        } finally { exportJob = null }
     }
 
     /** Restore: needs Ubuntu installed. Afterwards the app restarts to pick up the settings. */

@@ -1663,3 +1663,170 @@ Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others	У п�
 Much more of the app in Portuguese and Russian, notifications too	Гораздо больше приложения на русском и португальском, уведомления тоже
 Updates are found sooner: the app checks when you come back to it	Обновления находятся быстрее: приложение проверяет их, когда ты в него возвращаешься
 A task cut off by a stopped server can continue by itself (Server settings)	Задача, прерванная остановкой сервера, может продолжиться сама (настройки сервера)
+Paused	Пауза
+Resume	Продолжить
+Allowed	Разрешено
+Sites	Сайты
+Report	Отчёт
+Format	Формат
+Short	Кратко
+Detailed	Подробно
+Table	Таблица
+A .md in the outbox, linked in the chat	Файл .md в исходящих, ссылка в чате
+Animation	Анимация
+Reduced	Меньше
+Standard	Стандарт
+Medium	Средний
+Basic	Базовый
+Natural	Естественный
+Recommended	Рекомендуем
+Agent	Агент
+Permission	Разрешения
+Active	Активен
+Connect	Подключить
+Connecting…	Подключаюсь…
+Disconnect	Отключить
+Disconnected	Отключено
+Devices	Устройства
+Offline	Не в сети
+Sessions	Сессии
+Crashed	Упал
+Stopped	Остановлен
+Running	Работает
+Restart	Перезапустить
+Restarting…	Перезапускаю…
+Retrying…	Повторяю…
+Reconnecting…	Переподключаюсь…
+Refreshing…	Обновляю…
+Syncing…	Синхронизирую…
+Sending…	Отправляю…
+Preparing…	Готовлю…
+Opening…	Открываю…
+Installing…	Устанавливаю…
+Install	Установить
+Saved	Сохранено
+Clear	Очистить
+Reset	Сбросить
+None	Нет
+On	Вкл.
+Theme	Тема
+Font	Шрифт
+Voice	Голос
+Tools	Инструменты
+Commands	Команды
+Messages	Сообщения
+Source	Источник
+Project	Проект
+Task	Задача
+Helper	Помощник
+Question	Вопрос
+Kept	Оставлено
+Skipped	Пропущено
+Spent	Потрачено
+Free	Бесплатно
+Monthly	В месяц
+Recents	Недавние
+Sections	Разделы
+Untitled	Без названия
+Publish	Опубликовать
+Image	Картинка
+Video	Видео
+Audio	Аудио
+Text	Текст
+Location	Местоположение
+Microphone	Микрофон
+Email	Почта
+Billing	Оплата
+Config	Конфиг
+Config (opencode.json)	Конфиг (opencode.json)
+Global rules (opencode.json)	Общие правила (opencode.json)
+Hold the mic	Удерживай микрофон
+At the bottom	Внизу
+no file	нет файла
+(no output)	(нет вывода)
+same as in chat	как в чате
+selected first	сначала выбранные
+are you sure?	точно?
+back to chat	назад в чат
+Call	Звонок
+Chapter	Глава
+Desktop	Компьютер
+Markdown	Markdown
+Saved as global AGENTS.md — applies to every project.	Сохранено как общий AGENTS.md, действует во всех проектах.
+Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode понимает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения сливаются с текущими и применяются сразу.
+Chat deleted	Чат удалён
+Progress	Прогресс
+Couldn't check for updates	Не удалось проверить обновления
+The free limit is used up	Бесплатный лимит закончился
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу.
+OpenCode keeps trying by itself. Stop it to send your next message with another model.	OpenCode пробует сам. Останови, чтобы отправить следующее сообщение другой моделью.
+GitHub limits how often a network can check. Try again in an hour.	GitHub ограничивает, как часто одна сеть может проверять. Попробуй через час.
+GitHub is having trouble right now. Try again later.	У GitHub сейчас проблемы. Попробуй позже.
+No connection to GitHub. Check the internet and try again.	Нет связи с GitHub. Проверь интернет и попробуй снова.
+cl0udly on the web	cl0udly в интернете
+Made by almost	Сделано almost
+Other apps from the same hands	Другие приложения тех же рук
+Telegram channel	Telegram-канал
+News, test builds and the chat	Новости, тестовые сборки и чат
+Support the project	Поддержать проект
+Help keep cl0udly going	Помоги cl0udly развиваться
+Sponsor	Спонсор
+AIWorldXD on Telegram	AIWorldXD в Telegram
+almost_offi: news and test builds	almost_offi: новости и тестовые сборки
+Hide	Скрыть
+Easy	Легко
+Hard	Сложно
+Send again	Отправить ещё раз
+The reply didn't start	Ответ не начался
+The message reached the server, but the agent never began on it. Send it again, or pick another model if it keeps happening.	Сообщение дошло до сервера, но агент так и не начал. Отправь ещё раз, а если повторяется, выбери другую модель.
+Smaller	Ещё мельче
+Larger	Крупнее
+Largest	Самый крупный
+Smaller	Ещё мельче
+Larger	Крупнее
+Largest	Самый крупный
+The server cut the reply off. Send the message again.	Сервер оборвал ответ. Отправь сообщение ещё раз.
+Happy New Year!	С Новым годом!
+Winter	Зима
+Snow, frost and the New Year countdown	Снег, иней и отсчёт до Нового года
+The model's provider blocked this reply	Провайдер модели заблокировал ответ
+Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.	Его фильтр что-то не пропустил в этом чате, чаще всего картинку. Другая модель может ответить, или спроси в новом чате.
+It reads this after the current step	Прочтёт после текущего шага
+Change something on the way	Поменять что-то на ходу
+Winter look	Зимний вид
+From 1 December to 15 January	С 1 декабря по 15 января
+What stays	Что оставить
+Winter icons	Зимние иконки
+Snowflakes, fir trees and a jingle bell in place of the usual icons	Снежинки, ёлки и бубенчик вместо обычных иконок
+Snow on the input	Снег на поле ввода
+A thin layer of snow along the top of the text field	Тонкий слой снега по верху поля ввода
+Frost while it works	Иней, пока работает
+A line of frost runs round the input while the agent works	Пока агент работает, по краю поля бежит иней
+Falling snow	Падающий снег
+Snow falls on the home screen	Снег идёт на главном экране
+New Year countdown	Отсчёт до Нового года
+Days, hours, minutes and seconds to 1 January, then a day of fireworks	Дни, часы, минуты и секунды до 1 января, потом день салюта
+Snowflake by the model	Снежинка у модели
+The chosen model is marked with a turning snowflake	Выбранная модель отмечена вращающейся снежинкой
+On: icons, snow, frost, the New Year	Включено: иконки, снег, иней, Новый год
+How long the model thinks before it answers	Сколько модель думает перед ответом
+Test levels	Проверить уровни
+Testing levels…	Проверяю уровни…
+Asks the model once at each level and keeps the ones it answers	Спрашивает модель по разу на каждом уровне и оставляет те, на которых она отвечает
+Works	Работает
+Refused	Отказ
+Answers at once, without thinking	Отвечает сразу, без размышлений
+Minimal	Минимальный
+Barely thinks, answers fast	Почти не думает, отвечает быстро
+Low	Низкий
+High	Высокий
+Extra High	Очень высокий
+Max	Максимум
+Quick and light on tokens	Быстро и экономно по токенам
+A balance of speed and depth	Баланс скорости и глубины
+Deep analysis and hard code	Глубокий анализ и сложный код
+The most depth for hard tasks	Максимум глубины для сложных задач
+The largest thinking budget	Предельный бюджет размышлений
+Drag the corners	Потяни за углы
+Saving…	Сохраняю…
+Show your latest photos here	Показывать здесь последние фото

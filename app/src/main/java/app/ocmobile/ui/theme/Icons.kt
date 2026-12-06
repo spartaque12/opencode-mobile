@@ -25,7 +25,7 @@ fun iconLabel(v: ImageVector): String? = when (v.name) {
 object Ic {
     private const val FILL = 0.16f
 
-    private fun icon(name: String, vararg paths: String): ImageVector =
+    internal fun icon(name: String, vararg paths: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             // the fills first, so the lines sit on top of them
             paths.filter { it.trimEnd().endsWith("z", ignoreCase = true) }.forEach { d ->
@@ -104,6 +104,7 @@ object Ic {
     val Diff by lazy { icon("diff", "M12 3v10", "M7 8h10", "M7 19h10") }
     val Git by lazy { icon("git", "M6 3v12", "M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M18 9a9 9 0 0 1-9 9") }
     val Undo by lazy { icon("undo", "M3 7v6h6", "M21 17a9 9 0 0 0-15-6.7L3 13") }
+    val Crop by lazy { icon("crop", "M6 2v14a2 2 0 0 0 2 2h14", "M18 22V8a2 2 0 0 0-2-2H2") }
     val Mic by lazy { icon("mic", "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v1a7 7 0 0 1-14 0v-1", "M12 18v4", "M8 22h8") }
     val Ghost by lazy { icon("ghost", "M12 3a7 7 0 0 0-7 7v11l2.3-2 2.3 2 2.4-2 2.4 2 2.3-2 2.3 2V10a7 7 0 0 0-7-7z", "M9.5 10.5h.01", "M14.5 10.5h.01") }
     val IBeam by lazy { icon("ibeam", "M9 4h6", "M12 4v16", "M9 20h6") }
@@ -134,4 +135,35 @@ object Ic {
     val MicOff by lazy { icon("micoff", "M3 3l18 18", "M9 9v3a3 3 0 0 0 5.1 2.1", "M15 9.3V5a3 3 0 0 0-5.9-.7", "M19 10v1a7 7 0 0 1-1 3.6", "M5 10v1a7 7 0 0 0 11.3 5.5", "M12 18v4", "M8 22h8") }
     val FontSize by lazy { icon("fontsize", "M4 7V5h10v2", "M9 5v14", "M7 19h4", "M14 12v-1h7v1", "M17.5 11v8", "M16 19h3") }
     val Bell by lazy { icon("bell", "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9", "M13.7 21a2 2 0 0 1-3.4 0") }
+}
+
+/**
+ * The winter set (Settings → Appearance → Winter, December to mid-January): the same line and soft fill, but
+ * winter things in place of the everyday ones, a snowflake in the bubble and the lens, a fir tree between the
+ * code brackets and on the send arrow, a bobble hat on the mic, a jingle bell, a snow globe. Icons without a
+ * winter twin stay as they are.
+ */
+object IcWinter {
+    private val makers: Map<String, () -> ImageVector> = mapOf(
+        "chat" to { Ic.icon("chat", "M7 18H6a4 4 0 0 1-.6-7.95A5 5 0 0 1 12 6.2a4.6 4.6 0 0 1 7.6 3.9A4 4 0 0 1 18 18h-6l-4 3z", "M12.4 9.7L12.4 15.5", "M14.91 11.15L9.89 14.05", "M14.91 14.05L9.89 11.15") },
+        "search" to { Ic.icon("search", "M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16z", "M21 21l-4.35-4.35", "M11 7.4L11 14.6", "M14.12 9.2L7.88 12.8", "M14.12 12.8L7.88 9.2") },
+        "code" to { Ic.icon("code", "M7 6l-5 6 5 6", "M17 6l5 6-5 6", "M12 6.5l2.6 4H9.4z", "M12 9.5l3.4 5H8.6z", "M12 14.5v3") },
+        "sparkle" to { Ic.icon("sparkle", "M12 3L12 21", "M19.79 7.5L4.21 16.5", "M19.79 16.5L4.21 7.5", "M12 6.42L14.09 4.18", "M12 6.42L9.91 4.18", "M7.17 9.21L6.27 6.28", "M7.17 9.21L4.19 9.9", "M7.17 14.79L4.19 14.1", "M7.17 14.79L6.27 17.72", "M12 17.58L9.91 19.82", "M12 17.58L14.09 19.82", "M16.83 14.79L17.73 17.72", "M16.83 14.79L19.81 14.1", "M16.83 9.21L19.81 9.9", "M16.83 9.21L17.73 6.28") },
+        "plus" to { Ic.icon("plus", "M12 4L12 20", "M12 6.72L10.42 5.19", "M12 6.72L13.58 5.19", "M12 17.28L13.58 18.81", "M12 17.28L10.42 18.81", "M4 12L20 12", "M6.72 12L5.19 13.58", "M6.72 12L5.19 10.42", "M17.28 12L18.81 10.42", "M17.28 12L18.81 13.58") },
+        "close" to { Ic.icon("close", "M6 6L18 18", "M8.04 8.04L5.84 8.07", "M8.04 8.04L8.07 5.84", "M15.96 15.96L18.16 15.93", "M15.96 15.96L15.93 18.16", "M18 6L6 18", "M15.96 8.04L15.93 5.84", "M15.96 8.04L18.16 8.07", "M8.04 15.96L8.07 18.16", "M8.04 15.96L5.84 15.93") },
+        "up" to { Ic.icon("up", "M12 21V5", "M6 10.5l6-6 6 6", "M7.5 15.5l4.5-4.5 4.5 4.5") },
+        "mic" to { Ic.icon("mic", "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v1a7 7 0 0 1-14 0v-1", "M12 18v4", "M8 22h8", "M19.6 1.9L19.6 6.1", "M21.42 2.95L17.78 5.05", "M21.42 5.05L17.78 2.95") },
+        "mic2" to { Ic.icon("mic2", "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z", "M5 11a7 7 0 0 0 14 0", "M12 18v3", "M19.6 2.4L19.6 6.6", "M21.42 3.45L17.78 5.55", "M21.42 5.55L17.78 3.45") },
+        "image" to { Ic.icon("image", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M3.5 19l6.5-8 4 5 2-2 4.5 5", "M8 13.5l2 1.2 1.8-1.4", "M16.5 5.3L16.5 9.7", "M18.41 6.4L14.59 8.6", "M18.41 8.6L14.59 6.4") },
+        "cloud" to { Ic.icon("cloud", "M7 15a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 6.5a4.25 4.25 0 0 1-.5 8.5z", "M9 18.1L9 21.9", "M10.65 19.05L7.35 20.95", "M10.65 20.95L7.35 19.05", "M15 18.1L15 21.9", "M16.65 19.05L13.35 20.95", "M16.65 20.95L13.35 19.05") },
+        "bell" to { Ic.icon("bell", "M12 5.5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M5.5 12.5h13", "M12 15.2v4.3", "M10.2 5.7V4.3a1.8 1.8 0 0 1 3.6 0v1.4") },
+        "settings" to { Ic.icon("settings", "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z", "M12 8.8L12 15.2", "M14.77 10.4L9.23 13.6", "M14.77 13.6L9.23 10.4") },
+        "user" to { Ic.icon("user", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M9.2 10a2.8 2.8 0 1 0 5.6 0", "M9 10a3 3 0 0 1 6 0z", "M8.7 10.2h6.6", "M12 5.2a1 1 0 1 0 0 2a1 1 0 1 0 0-2z", "M6.5 18.5c1-2.2 3-3.3 5.5-3.3s4.5 1.1 5.5 3.3") },
+        "globe" to { Ic.icon("globe", "M12 2.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15z", "M7.5 21.5h9l-1.6-4.3h-5.8z", "M12 6.5l2.6 4.2H9.4z", "M12 9.5l3.2 4.5H8.8z", "M12 14v1.8") },
+        "camera" to { Ic.icon("camera", "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z", "M12 9a4 4 0 1 0 0 8a4 4 0 0 0 0-8z", "M12 10.7L12 15.3", "M13.99 11.85L10.01 14.15", "M13.99 14.15L10.01 11.85") },
+        "bot" to { Ic.icon("bot", "M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M12 5v3", "M9 14h.01", "M15 14h.01", "M12 1.2L12 4.8", "M13.56 2.1L10.44 3.9", "M13.56 3.9L10.44 2.1") },
+    )
+    private val made = HashMap<String, ImageVector>()
+
+    fun of(v: ImageVector): ImageVector = makers[v.name]?.let { made.getOrPut(v.name, it) } ?: v
 }

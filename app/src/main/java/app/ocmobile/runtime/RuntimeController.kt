@@ -1,6 +1,7 @@
 package app.ocmobile.runtime
 
 import app.ocmobile.data.Vault
+import app.ocmobile.Graph
 import android.app.Application
 import android.content.Intent
 import androidx.core.content.ContextCompat
@@ -197,6 +198,7 @@ class RuntimeController(
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
             state.value = RuntimeState.Starting
+            runCatching { killStray() }
             val cmd = buildCmd(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),
                 cwd = "/root/work",
@@ -234,7 +236,7 @@ class RuntimeController(
                         delay(15_000)
                         val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
                         bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); p.destroy(); break }
+                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break }
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -256,6 +258,51 @@ class RuntimeController(
             delay((1500L * failures).coerceAtMost(30_000))
         }
         state.value = RuntimeState.Stopped
+    }
+
+    /**
+     * An `opencode serve` left from an earlier run: proot went away but the server inside it lived on, so the
+     * chats still answered while the app said the server was stopped (and a new one could not take the port).
+     * It runs under our own user, so it is found in /proc by its arguments and killed.
+     */
+    private fun killStray() {
+        val me = android.os.Process.myPid()
+        val port = prefs.serverPort
+        File("/proc").listFiles()?.forEach { d ->
+            val pid = d.name.toIntOrNull() ?: return@forEach
+            if (pid == me) return@forEach
+            val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@forEach
+            if ("serve" in args && "--hostname" in args && args.windowed(2).any { it[0] == "--port" && it[1] == port }) {
+                logLine("Stopping a server left from before (pid $pid)")
+                android.os.Process.sendSignal(pid, 9)
+            }
+        }
+    }
+
+    /** A hung proot may ignore the polite signal, and waiting for it would keep the server down for good. */
+    private fun kill(p: Process) {
+        p.destroy()
+        if (!runCatching { p.waitFor(4, TimeUnit.SECONDS) }.getOrDefault(false)) p.destroyForcibly()
+    }
+
+    /**
+     * Back in the app after hours away: the phone may have slept the server into a state where it is alive but
+     * deaf. Ask it right away and restart it if it doesn't answer, instead of leaving the screen dead until
+     * the watchdog's next minute.
+     */
+    fun checkNow() {
+        if (userStopped || state.value !is RuntimeState.Running) return
+        val p = process ?: return startServer()
+        Graph.scope.launch(Dispatchers.IO) {
+            // a server deep in a reply can be slow to answer: give it time, and never cut a reply that is
+            // still running (that ended it with "All fibers interrupted"); the minute watchdog still catches a real hang
+            repeat(3) { i ->
+                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow() } }.isSuccess) return@launch
+                if (Graph.chats.statuses.value.isNotEmpty()) return@launch
+                if (i < 2) delay(2_000)
+            }
+            if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) }
+        }
     }
 
     /** The user stopped the server: then we don't start it when they come back to the app. */
@@ -284,6 +331,7 @@ class RuntimeController(
         if (lastModeRoot) Thread { root.killServer() }.start()  // reparented root server needs an explicit kill
         app.stopService(Intent(app, ServerService::class.java))
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
+        Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped && process == null) runCatching { killStray() } }
     }
 
     /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */

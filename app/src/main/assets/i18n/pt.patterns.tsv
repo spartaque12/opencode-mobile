@@ -61,3 +61,10 @@ Limits from opencode\.ai, the same as opencode\.ai/console, updated (\d+) min ag
 (\d+) pages	$1 páginas
 (.+) connected	$1 conectado
 (.+) asks	$1 pergunta
+(\d+) chats deleted	$1 chats apagados
+Next attempt in (\d+) h (\d+) min	Próxima tentativa em $1 h $2 min
+Next attempt in (\d+) min	Próxima tentativa em $1 min
+Next attempt in (\d+) s	Próxima tentativa em $1 s
+You have v(\S+)\. GitHub didn't answer, so it's not known yet if there is a newer one\.	Você tem a v$1. O GitHub não respondeu, então ainda não dá para saber se há uma mais nova.
+Show hidden providers \((\d+)\)	Mostrar provedores ocultos ($1)
+Plan (\d+)/(\d+)	Plano $1/$2

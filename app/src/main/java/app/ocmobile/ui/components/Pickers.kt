@@ -161,3 +161,30 @@ fun PickRow(
 private fun SettingsGroupRow(label: String, subtitle: String?, icon: ImageVector?, chevron: Boolean, onClick: () -> Unit) {
     SettingsRow(label, subtitle = subtitle, icon = icon, chevron = chevron, onClick = onClick)
 }
+
+/**
+ * A provider's header in a model list with a quiet "Hide" at the end: people asked to drop the providers
+ * they never use from the top of the menu. The one in use can't be hidden.
+ */
+@Composable
+fun ProviderHeader(id: String, name: String, modifier: Modifier = Modifier) {
+    val c = Oc.c
+    val canHide = id != app.ocmobile.Graph.prefs.providerId
+    Row(modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { PickHeader(name) }
+        if (canHide) Txt("Hide", Modifier.clip(Oc.pill).tap(scale = 1f) { app.ocmobile.Graph.prefs.hideProvider(id, true) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 13.sp, color = c.textDim)
+    }
+}
+
+/** Under a model list: how many providers are hidden, a tap brings them all back. */
+@Composable
+fun HiddenProvidersRow() {
+    val c = Oc.c
+    val n = app.ocmobile.Graph.prefs.hiddenProviders.split(',').count { it.isNotBlank() }
+    if (n == 0) return
+    Txt(
+        "Show hidden providers ($n)",
+        Modifier.padding(horizontal = 16.dp, vertical = 10.dp).clip(Oc.pill).tap(scale = 1f) { app.ocmobile.Graph.prefs.hiddenProviders = "" }.padding(horizontal = 8.dp, vertical = 8.dp),
+        size = 14.sp, color = c.link,
+    )
+}

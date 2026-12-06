@@ -12,7 +12,10 @@ class AppIcon(val id: String, val label: String, val component: String, val bg: 
 object AppIcons {
     val all = listOf(
     // for the interface looks
-    AppIcon("look_cloud", "cl0udly", "app.ocmobile.IconLookCloud", Color(0xFF232428), R.drawable.ic_fg_look_cloud),
+    // cl0udly: winter and plain, on black and on white
+    AppIcon("look_cloud", "cl0udly · winter", "app.ocmobile.IconLookCloud", Color(0xFF000000), R.drawable.ic_fg_look_cloud_winter),
+    AppIcon("cloud_light_winter", "cl0udly · winter light", "app.ocmobile.IconCloudLightWinter", Color(0xFFF4F5F7), R.drawable.ic_fg_cloud_light_winter),
+    AppIcon("cloud_dark", "cl0udly", "app.ocmobile.IconCloudDark", Color(0xFF000000), R.drawable.ic_fg_look_cloud),
     AppIcon("cloud_light", "cl0udly · light", "app.ocmobile.IconCloudLight", Color(0xFFF4F5F7), R.drawable.ic_fg_cloud_light),
     AppIcon("look_claude", "Alternative Claude", "app.ocmobile.IconLookClaude", Color(0xFFD97757), R.drawable.ic_fg_look_claude),
     AppIcon("look_terminal", "OpenCode · Terminal", "app.ocmobile.IconLookTerminal", Color(0xFF0A0A0A), R.drawable.ic_fg_look_terminal),

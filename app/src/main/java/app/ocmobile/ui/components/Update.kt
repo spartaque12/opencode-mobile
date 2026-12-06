@@ -99,14 +99,16 @@ fun UpdateHost() {
                 when (st) {
                     is State.Checking, is State.Idle -> "Checking for updates…"
                     is State.UpToDate -> "You're up to date"
-                    is State.Failed -> "Update didn't go through"
+                    is State.Failed -> if (r == null) "Couldn't check for updates" else "Update didn't go through"
                     else -> "Update available"
                 },
                 size = 22.sp, weight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Txt(
-                if (r != null) "v${Updater.current}  →  ${r.name.removePrefix("v").let { "v$it" }}" else "v${Updater.current} is the newest version on GitHub.",
+                if (r != null) "v${Updater.current}  →  ${r.name.removePrefix("v").let { "v$it" }}"
+                else if (st is State.Failed) "You have v${Updater.current}. GitHub didn't answer, so it's not known yet if there is a newer one."
+                else "v${Updater.current} is the newest version on GitHub.",
                 size = 15.sp, color = c.textDim,
             )
             if (r != null && r.notes.isNotBlank() && st !is State.Failed) {
@@ -115,7 +117,15 @@ fun UpdateHost() {
                     Txt(r.notes.replace("**", "").replace(Regex("(?m)^- "), "•  ").trim(), size = 14.sp, lineHeight = 20.sp)
                 }
             }
-            (st as? State.Failed)?.let { Spacer(Modifier.height(12.dp)); Txt(it.message, size = 14.sp, color = c.danger, lineHeight = 20.sp) }
+            // the cause as a quiet line with a mark, not red text
+            (st as? State.Failed)?.let {
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(c.warn))
+                    Spacer(Modifier.width(12.dp))
+                    Txt(it.message, size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+                }
+            }
             if (BuildConfig.DEBUG && r != null) {
                 Spacer(Modifier.height(10.dp))
                 Txt("This is a test build: the release app installs next to it.", size = 13.sp, color = c.textDim)

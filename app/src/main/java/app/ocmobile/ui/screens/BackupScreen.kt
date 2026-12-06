@@ -51,6 +51,7 @@ fun BackupScreen(nav: Nav) {
     var pending by remember { mutableStateOf<android.net.Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pending = it }
     val busy = st is Backup.State.Working
+    var exporting by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().screenBackdrop("BackupScreen1")) {
         TopBar("Backup & move", left = { IconBtn(Ic.Back, { if (!busy) nav.pop() }) })
@@ -61,14 +62,16 @@ fun BackupScreen(nav: Nav) {
             )
             SettingsGroup {
                 SettingsRow("Back up everything", subtitle = "Saved to Downloads/OpenCode", icon = Ic.Download,
-                    onClick = { if (!busy && !Graph.devices.isRemote) scope.launch { Backup.export(ctx) } })
+                    onClick = { if (!busy && !Graph.devices.isRemote) { exporting = true; scope.launch { try { Backup.export(ctx) } finally { exporting = false } } } })
                 SettingsRow("Restore from a backup", subtitle = "Replaces what is here now", icon = Ic.Undo,
                     onClick = { if (!busy) picker.launch(arrayOf("*/*")) })
             }
             if (Graph.devices.isRemote) Txt("Backups cover the server on this phone. Switch to it first.", Modifier.padding(20.dp), size = 14.sp, color = c.textDim)
             when (val s = st) {
                 is Backup.State.Working -> Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Spinner(18.dp); Spacer(Modifier.width(12.dp)); Txt(s.step + "…", size = 15.sp)
+                    Spinner(18.dp); Spacer(Modifier.width(12.dp)); Txt(s.step + "…", Modifier.weight(1f), size = 15.sp)
+                    // only the packing can stop halfway; a restore must finish once it started
+                    if (exporting) app.ocmobile.ui.components.Pill("Cancel", { Backup.cancelExport() }, filled = false)
                 }
                 is Backup.State.Saved -> {
                     SectionLabel("Done")

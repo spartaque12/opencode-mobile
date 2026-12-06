@@ -126,6 +126,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
             name to path?.let { app.ocmobile.ui.components.OutFiles.host(it) }?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
         }
     val text = m.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
+    val userDir = remember(text) { if (app.ocmobile.ui.components.isRtl(text)) androidx.compose.ui.text.style.TextDirection.Rtl else androidx.compose.ui.text.style.TextDirection.Ltr }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.End) {
         if (images.isNotEmpty()) {
@@ -150,13 +151,13 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 // like in the TUI: a full-width dark block with a blue bar on the left
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).background(c.userBubble).longPressAnchored(onLong)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(c.link))
-                    Text(text, color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
+                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
                 }
             } else when (Oc.look.user) {
                 // Messenger: a bubble with a tail and the time inside
                 "tail" -> Box(Modifier.widthIn85().clip(TailShape(right = true)).background(c.userBubble).longPressAnchored(onLong).padding(start = 14.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(text, color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
+                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
                         Txt(hhmm(m.info.time.created), size = 11.sp, color = c.text.copy(alpha = 0.55f))
                     }
                 }
@@ -165,7 +166,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label)
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
-                        Text(text, color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                     }
                 }
                 // Cards: a card with a header
@@ -174,14 +175,14 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
                         Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
                     }
-                    Text(text, color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
+                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
                 }
                 // Hairline: a 1px frame, no fill
                 "line" -> Box(Modifier.widthIn85().clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
-                    Text(text, color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
                 else -> Box(Modifier.widthIn85().clip(Oc.round(22.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Text(text, color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
             }
             // the same floating card as the reply's ⋯, right at the bubble
@@ -207,6 +208,8 @@ private fun Modifier.widthIn85(): Modifier {
 
 @Composable
 fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onLong: () -> Unit, onRetry: (() -> Unit)?, first: Boolean = true, parts: List<Part> = m.parts) {
+    // the hidden notes that ride with a message of ours (the time, the attachment numbering) are never shown
+    @Suppress("NAME_SHADOWING") val parts = parts.filter { !(it.type == "text" && it.raw.str("synthetic") == "true") }
     val c = Oc.c
     val clip = LocalClipboardManager.current
     val info = m.info
@@ -263,7 +266,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
         }
         // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
-        val segments = remember(parts.size, parts.fold(0) { a, p -> a * 31 + System.identityHashCode(p.raw) }) { segment(parts) }
+        // the agent rewrites its plan at every step: only the last version stays in the reply, not "Plan 0/3, 1/3, 3/3"
+        val segments = remember(parts.size, parts.fold(0) { a, p -> a * 31 + System.identityHashCode(p.raw) }) { segment(lastPlanOnly(parts)) }
         // the session isn't running anymore (the server stopped mid-step): don't spin the icon forever
         val busyNow = Graph.chats.statuses.collectAsState().value.containsKey(info.sessionID)
         val running = last && info.time.completed == null && busyNow
@@ -359,6 +363,9 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("The model sent a broken step", "It happens with some free models. Try again, or pick another model.")
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
             Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
+        // the new model's provider runs its own filter over the whole chat, pictures included
+        m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") ->
+            Trouble("The model's provider blocked this reply", "Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.")
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
             Trouble("The model's server is busy right now", "Try again in a moment, or pick another model.")
         else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.")
@@ -371,30 +378,34 @@ private fun ErrorCard(name: String?, message: String, sessionId: String) {
     if (app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val t = remember(name, message) { troubleOf(name, message) }
-    var details by remember { mutableStateOf(false) }
     fun again() {
         val chat = Graph.chats.chat(sessionId)
         val last = chat.messages.lastOrNull { it.info.isUser } ?: return
         val text = userText(last)
         if (text.isNotBlank()) Graph.scope.launch { runCatching { Graph.chats.edit(ctx, sessionId, last, text, emptyList()) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't send again") } }
     }
-    // a calm card, not a red alarm: what happened, why, and the way on
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, if (t.quiet) c.border else c.danger.copy(alpha = .3f), Oc.round(18.dp)).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Ico(if (t.quiet) Ic.Stop else Ic.Warning, tint = if (t.quiet) c.textDim else c.danger, size = 20.dp); Spacer(Modifier.width(10.dp))
-            Txt(t.title, size = 15.sp, weight = FontWeight.Medium)
+    // stopped by hand: no card, a quiet line like in Claude, with the way back one tap away
+    if (t.quiet) {
+        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(Oc.round(2.dp)).background(c.textDim))
+            Spacer(Modifier.width(10.dp))
+            Txt("Stopped", size = 14.sp, color = c.textDim)
+            Spacer(Modifier.width(6.dp))
+            Txt("Try again", Modifier.clip(Oc.pill).tap(scale = 1f) { again() }.padding(horizontal = 8.dp, vertical = 6.dp), size = 14.sp, color = c.link, weight = FontWeight.Medium)
         }
-        Txt(t.hint, Modifier.padding(top = 6.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (t.retry) SmallButton("Try again", { again() }, filled = true)
-            if (t.compact) SmallButton("Compact chat", {
-                Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
-            }, filled = true)
-            if (t.signIn) SmallButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, filled = true)
-            if (t.model || t.signIn || t.compact) SmallButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
-        }
-        if (!t.quiet) Txt(if (details) message else "Details", Modifier.padding(top = 10.dp).clickable { details = !details }, size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+        return
     }
+    app.ocmobile.ui.components.Notice(
+        Ic.Warning, t.title, t.hint, app.ocmobile.ui.components.Tone.Bad, details = message,
+        actions = {
+            if (t.retry) app.ocmobile.ui.components.NoticeButton("Try again", { again() }, primary = true)
+            if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact chat", {
+                Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
+            }, primary = true)
+            if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
+            if (t.model || t.signIn || t.compact) app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
+        },
+    )
 }
 
 @Composable
@@ -434,6 +445,12 @@ private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
     "tool" -> p.raw.str("tool") !in setOf("question", "todowrite", "todoread", "remember")
     else -> false
+}
+
+/** Every todowrite but the last one goes: each is the whole list again, a step further on. */
+private fun lastPlanOnly(parts: List<Part>): List<Part> {
+    val keep = parts.lastOrNull { it.type == "tool" && it.raw.str("tool") == "todowrite" } ?: return parts
+    return parts.filter { it === keep || it.type != "tool" || it.raw.str("tool") != "todowrite" }
 }
 
 /** Reply parts → groups: consecutive steps are gathered together, the rest go one by one. */
@@ -520,8 +537,11 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
     val title = state?.str("title")?.takeIf { it.isNotBlank() }
     val output = state?.str("output") ?: state?.str("error") ?: ""
     val diff = state?.obj("metadata")?.str("diff")
-    var open by remember { mutableStateOf(name.startsWith("todo")) }
-    val head = title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
+    // the plan is live in the Progress card over the input; here it stays one line until opened
+    var open by remember { mutableStateOf(false) }
+    val plan = if (name == "todowrite") input?.arr("todos")?.mapNotNull { (it as? JsonObject)?.str("status") }?.filter { it != "cancelled" } else null
+    val head = if (plan != null) "Plan ${plan.count { it == "completed" }}/${plan.size}"
+        else title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
 
     Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -545,10 +565,11 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
                 if (name == "todowrite") {
                     input?.arr("todos")?.forEach { t ->
                         val o = t as? JsonObject ?: return@forEach
-                        val done = o.str("status") == "completed"
+                        val st = o.str("status") ?: "pending"
+                        if (st == "cancelled") return@forEach
                         Row(verticalAlignment = Alignment.Top) {
-                            Ico(if (done) Ic.Check else Ic.Clock, tint = if (done) c.ok else c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
-                            Txt(o.str("content") ?: "", size = 15.sp, color = if (done) c.textDim else c.text)
+                            Box(Modifier.padding(top = 2.dp)) { app.ocmobile.ui.components.StepMark(st) }; Spacer(Modifier.width(10.dp))
+                            Txt(o.str("content") ?: "", size = 15.sp, color = if (st == "completed") c.textDim else c.text, raw = true)
                         }
                     }
                 } else {
@@ -820,28 +841,21 @@ private fun LimitCard(message: String, sessionId: String) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val next = remember { app.ocmobile.data.Limits.nextFree() }
-    var details by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Ico(Ic.Clock, tint = c.accent, size = 20.dp); Spacer(Modifier.width(10.dp))
-            Txt("This model's limit is used up for now", size = 15.sp, weight = FontWeight.Medium)
-        }
-        Txt(
-            "Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.",
-            Modifier.padding(top = 6.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp,
-        )
-        if (next != null) {
-            Spacer(Modifier.height(12.dp))
-            app.ocmobile.ui.components.Pill("Go on with ${next.third}", {
+    app.ocmobile.ui.components.Notice(
+        Ic.Clock, "This model's limit is used up for now",
+        "Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.",
+        app.ocmobile.ui.components.Tone.Wait, details = message,
+        actions = {
+            if (next != null) app.ocmobile.ui.components.NoticeButton("Go on with ${next.third}", {
                 val p = Graph.prefs
                 p.providerId = next.first; p.modelId = next.second; p.variant = ""
                 val last = Graph.chats.chat(sessionId).messages.lastOrNull { it.info.isUser }
                 val text = last?.parts?.filter { it.type == "text" && it.raw["synthetic"]?.toString() != "true" }?.joinToString("\n") { it.text }.orEmpty()
                 if (text.isNotBlank()) Graph.scope.launch { runCatching { Graph.chats.send(ctx, sessionId, text, emptyList()) } }
-            }, Modifier.fillMaxWidth())
-        }
-        Txt(if (details) message else "Details", Modifier.padding(top = 10.dp).clickable { details = !details }, size = 13.sp, color = c.textDim)
-    }
+            }, primary = true)
+            app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
+        },
+    )
 }
 
 

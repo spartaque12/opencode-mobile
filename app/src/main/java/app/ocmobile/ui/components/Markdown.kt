@@ -108,12 +108,52 @@ private fun parseBlocks(src: String): List<Block> {
     return out
 }
 
+/**
+ * While a reply types out the text changes every frame. A blank line outside a code block always ends a block
+ * here, so everything before the last such line parses to the same blocks every time: it is parsed once, and
+ * only the tail is parsed per frame (a long reply used to keep the main thread busy and taps went missing).
+ */
+@Composable
+private fun rememberBlocks(text: String): List<Block> {
+    val cut = stableCut(text)
+    val head = text.substring(0, cut)
+    val headBlocks = remember(head) { parseBlocks(head) }
+    val tail = text.substring(cut)
+    return remember(headBlocks, tail) { if (tail.isBlank()) headBlocks else headBlocks + parseBlocks(tail) }
+}
+
+/** Where the last blank line outside a code fence ends; 0 when there is none. */
+private fun stableCut(text: String): Int {
+    var cut = 0
+    var fenced = false
+    var start = 0
+    while (start < text.length) {
+        val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+        val line = text.substring(start, end)
+        if ((line.contains('`') || line.contains('~')) && fenceRe.containsMatchIn(line)) fenced = !fenced
+        else if (!fenced && line.isBlank() && end < text.length) cut = end + 1
+        start = end + 1
+    }
+    return cut
+}
+
 private val linkRe = Regex("^\\[([^\\]]+)]\\(([^)\\s]+)\\)")
 
-private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFamily) {
+/**
+ * In a right-to-left paragraph every left-to-right run ("API v2.5", "GPT-6", "12 + 34 = 46") is isolated, so
+ * the Unicode rules can't read its spaces and signs as Arabic and turn "12 + 34 = 46" into "46 = 34 + 12".
+ * A run starts and ends on a Latin letter or a digit: the sentence's own full stop stays outside it.
+ */
+private val ltrRun = Regex("[A-Za-z0-9](?:[^\\u0590-\\u08FF\\uFB1D-\\uFDFF\\uFE70-\\uFEFF\\n\\u2066-\\u2069]*[A-Za-z0-9%)\\]])?")
+
+private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFamily, rtl: Boolean = isRtl(s)) {
     var i = 0
     val plain = StringBuilder()
-    fun flush() { if (plain.isNotEmpty()) { append(plain.toString()); plain.setLength(0) } }
+    fun flush() {
+        if (plain.isEmpty()) return
+        append(if (rtl) ltrRun.replace(plain) { "\u2066" + it.value + "\u2069" } else plain.toString())
+        plain.setLength(0)
+    }
     while (i < s.length) {
         val ch = s[i]
         when {
@@ -123,7 +163,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                     flush()
                     // drawn as a blue word in a rounded frame by MdText; thin spaces give the frame room
                     withStyle(SpanStyle(fontFamily = mono, color = codeBlue(c), fontSize = 0.9f.em())) {
-                        pushStringAnnotation(CODE, ""); append("\u2009" + s.substring(i + 1, end) + "\u2009"); pop()
+                        pushStringAnnotation(CODE, ""); append("\u2066\u2009" + s.substring(i + 1, end) + "\u2009\u2069"); pop()
                     }
                     i = end + 1; continue
                 }
@@ -132,7 +172,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 val end = s.indexOf(s.substring(i, i + 2), i + 2)
                 if (end > i + 2) {
                     flush()
-                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { inline(s.substring(i + 2, end), c, mono) }
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { inline(s.substring(i + 2, end), c, mono, rtl) }
                     i = end + 2; continue
                 }
             }
@@ -140,7 +180,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 val end = s.indexOf("~~", i + 2)
                 if (end > i + 2) {
                     flush()
-                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { inline(s.substring(i + 2, end), c, mono) }
+                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { inline(s.substring(i + 2, end), c, mono, rtl) }
                     i = end + 2; continue
                 }
             }
@@ -148,7 +188,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 val end = s.indexOf(ch, i + 1)
                 if (end > i + 1 && !s[end - 1].isWhitespace()) {
                     flush()
-                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { inline(s.substring(i + 1, end), c, mono) }
+                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { inline(s.substring(i + 1, end), c, mono, rtl) }
                     i = end + 1; continue
                 }
             }
@@ -165,7 +205,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 while (end < s.length && !s[end].isWhitespace() && s[end] != ')' && s[end] != '>') end++
                 val url = s.substring(i, end).trimEnd('.', ',', ';', ':')
                 flush()
-                withLink(LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(color = c.link, textDecoration = TextDecoration.Underline)))) { append(url) }
+                withLink(LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(color = c.link, textDecoration = TextDecoration.Underline)))) { append("\u2066" + url + "\u2069") }
                 i += url.length; continue
             }
         }
@@ -214,7 +254,37 @@ private fun MdText(
             }
         }
     }
-    Text(text, color = color, fontSize = fontSize, lineHeight = lineHeight, fontFamily = fontFamily, fontWeight = fontWeight, modifier = draw, onTextLayout = { layout = it })
+    val dir = remember(text) { if (isRtl(text.text)) androidx.compose.ui.text.style.TextDirection.Rtl else androidx.compose.ui.text.style.TextDirection.Ltr }
+    Text(
+        text, color = color, fontSize = fontSize, lineHeight = lineHeight, fontFamily = fontFamily, fontWeight = fontWeight, modifier = draw,
+        style = androidx.compose.ui.text.TextStyle(textDirection = dir), onTextLayout = { layout = it },
+    )
+}
+
+/**
+ * RTL (issue #23): a paragraph is right to left when most of its letters are Arabic, Hebrew, Persian and the
+ * like, not just when the first one is, so "GPT-6 هو ..." still reads from the right. Code and links are
+ * isolated as left-to-right runs when the text is built, and so is every Latin or number run (see [ltrRun]).
+ */
+internal fun isRtl(s: String): Boolean {
+    var rtl = 0; var ltr = 0
+    for (ch in s) {
+        when (Character.getDirectionality(ch)) {
+            Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> rtl++
+            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> ltr++
+        }
+    }
+    return rtl > 0 && rtl >= ltr
+}
+
+/** The row's direction for list items and quotes, so the bullet or the bar sits on the reading side. */
+@Composable
+private fun Dir(text: String, content: @Composable () -> Unit) {
+    val rtl = remember(text) { isRtl(text) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr,
+        content = content,
+    )
 }
 
 /** True inside the chat's message list: replies there get roomier lines (the chat text is sized like Kimi's). */
@@ -224,7 +294,7 @@ val LocalChatText = androidx.compose.runtime.staticCompositionLocalOf { false }
 fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph.prefs.fontStyle == "default", cards: Boolean = false) {
     val c = Oc.c
     val mono = Oc.mono
-    val blocks = remember(text) { parseBlocks(text) }
+    val blocks = rememberBlocks(text)
     val chat = LocalChatText.current
     // Claude: serif (unless turned off); Terminal and Desktop use their edition's font
     val family = Oc.reply
@@ -278,15 +348,15 @@ private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.fo
             "svg" -> SvgBlock(b.code, b.closed && b.code.contains("</svg>"))
             else -> CodeBlock(b.code, b.lang)
         }
-        is Block.Item -> Row(Modifier.padding(start = (b.indent * 18).dp)) {
+        is Block.Item -> Dir(b.text) { Row(Modifier.padding(start = (b.indent * 18).dp)) {
             Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp))
             MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 27.sp) * Oc.lineK, fontFamily = family, modifier = Modifier.weight(1f))
-        }
-        is Block.Quote -> Row(Modifier.fillMaxWidth()) {
+        } }
+        is Block.Quote -> Dir(b.text) { Row(Modifier.fillMaxWidth()) {
             Box(Modifier.width(3.dp).height(24.dp).background(c.border))
             Spacer(Modifier.width(12.dp))
             MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.textDim, fontSize = 18.sp, lineHeight = 27.sp * Oc.lineK, fontFamily = family)
-        }
+        } }
         is Block.Table -> TableBlock(b.rows)
         Block.Rule -> Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
     }
@@ -299,7 +369,14 @@ private fun TableBlock(rows: List<List<String>>) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             rows.forEachIndexed { r, cells ->
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    cells.forEach { cell -> Txt(cell, size = 15.sp, weight = if (r == 0) FontWeight.SemiBold else null, modifier = Modifier.width(120.dp)) }
+                    // cells hold inline marks too: **[Poe](https://poe.com)**, `code`, *italic*
+                    val mono = Oc.mono
+                    cells.forEach { cell ->
+                        MdText(
+                            remember(cell, c) { buildAnnotatedString { if (r == 0) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { inline(cell, c, mono) } else inline(cell, c, mono) } },
+                            color = c.text, fontSize = 15.sp, lineHeight = 21.sp, fontFamily = Oc.body, modifier = Modifier.width(150.dp),
+                        )
+                    }
                 }
             }
         }

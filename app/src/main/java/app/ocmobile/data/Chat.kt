@@ -73,11 +73,17 @@ class Chat(val id: String, private val api: OpenCodeApi) {
 
     suspend fun load() {
         try {
+            val asked = System.currentTimeMillis()
             val list = api.messages(id, directory, 400)
             val fresh = list.map { m -> ChatMessage(m.info.id, m.info).also { it.parts.addAll(m.parts) } }
             val locals = messages.filter { it.id.startsWith("zzzz-local-") }
+            // messages the events brought while the list was on its way: the list may be older than them, and
+            // dropping them lost a just-sent message's parts
+            val ids = fresh.mapTo(HashSet()) { it.id }
+            val newer = messages.filter { !it.id.startsWith("zzzz-local-") && it.id !in ids && (it.info.time.created == 0L || it.info.time.created >= asked - 60_000) }
             messages.clear()
             messages.addAll(fresh)
+            newer.forEach { insert(it) }
             // a message we showed right away and the server hasn't returned yet must not blink and vanish
             locals.forEach { l -> if (fresh.none { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
@@ -113,7 +119,10 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             "message.updated" -> {
                 val info = props.obj("info")?.let { runCatching { OcJson.decodeFromJsonElement(MessageInfo.serializer(), it) }.getOrNull() } ?: return
                 val m = find(info.id)
-                if (m != null) m.info = info else {
+                if (m != null) {
+                    m.info = info
+                    if (info.role == "user") messages.removeAll { it.id.startsWith("zzzz-local-") }
+                } else {
                     // the real user message replaces the "local" one (the one we showed right away): same list key,
                     // and the draft's parts until the server sends its own, so the bubble neither empties nor jumps
                     val local = if (info.role == "user") messages.firstOrNull { it.id.startsWith("zzzz-local-") } else null
@@ -124,7 +133,17 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             "message.removed" -> props.str("messageID")?.let { mid -> messages.removeAll { it.id == mid } }
             "message.part.updated" -> {
                 val part = props.obj("part")?.let(::Part) ?: return
-                val m = find(part.messageID) ?: insert(ChatMessage(part.messageID, MessageInfo(id = part.messageID, sessionID = id, role = "assistant")))
+                // a part can come before its message. A reply always opens with its step-start, so a message whose first
+                // part is text or a file is one of ours: it takes the draft's place instead of showing as a reply
+                // that repeats what you sent, pictures and all
+                val m = find(part.messageID) ?: run {
+                    if (part.type == "text" || part.type == "file") {
+                        val local = messages.firstOrNull { it.id.startsWith("zzzz-local-") }
+                        messages.removeAll { it.id.startsWith("zzzz-local-") }
+                        val info = MessageInfo(id = part.messageID, sessionID = id, role = "user", time = local?.info?.time ?: TimeInfo(created = System.currentTimeMillis()))
+                        insert(ChatMessage(part.messageID, info, local?.key ?: part.messageID).also { real -> local?.parts?.let { real.parts.addAll(it) } })
+                    } else insert(ChatMessage(part.messageID, MessageInfo(id = part.messageID, sessionID = id, role = "assistant")))
+                }
                 m.upsertPart(part)
             }
             "message.part.delta" -> {

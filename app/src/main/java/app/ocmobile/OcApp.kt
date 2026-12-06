@@ -1,6 +1,7 @@
 package app.ocmobile
 
 import app.ocmobile.data.Sync
+import app.ocmobile.data.BugReport
 import app.ocmobile.runtime.OcUpdater
 import app.ocmobile.data.I18n
 import android.app.Application
@@ -58,6 +59,7 @@ object Graph {
 
     fun init(a: Application) {
         app = a
+        BugReport.recordCrashes(a)
         prefs = Prefs(a)
         I18n.lang = prefs.language
         paths = RuntimePaths(a)

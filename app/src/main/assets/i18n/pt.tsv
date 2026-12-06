@@ -1660,3 +1660,170 @@ Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others	Os pro
 Much more of the app in Portuguese and Russian, notifications too	Muito mais do app em português e russo, notificações também
 Updates are found sooner: the app checks when you come back to it	Atualizações aparecem antes: o app verifica quando você volta para ele
 A task cut off by a stopped server can continue by itself (Server settings)	Uma tarefa interrompida pelo servidor pode continuar sozinha (configurações do servidor)
+Paused	Pausado
+Resume	Continuar
+Allowed	Permitido
+Sites	Sites
+Report	Relatório
+Format	Formato
+Short	Curto
+Detailed	Detalhado
+Table	Tabela
+A .md in the outbox, linked in the chat	Um .md na caixa de saída, com link no chat
+Animation	Animação
+Reduced	Reduzida
+Standard	Padrão
+Medium	Médio
+Basic	Básico
+Natural	Natural
+Recommended	Recomendado
+Agent	Agente
+Permission	Permissões
+Active	Ativo
+Connect	Conectar
+Connecting…	Conectando…
+Disconnect	Desconectar
+Disconnected	Desconectado
+Devices	Dispositivos
+Offline	Offline
+Sessions	Sessões
+Crashed	Travou
+Stopped	Parado
+Running	Rodando
+Restart	Reiniciar
+Restarting…	Reiniciando…
+Retrying…	Tentando de novo…
+Reconnecting…	Reconectando…
+Refreshing…	Atualizando…
+Syncing…	Sincronizando…
+Sending…	Enviando…
+Preparing…	Preparando…
+Opening…	Abrindo…
+Installing…	Instalando…
+Install	Instalar
+Saved	Salvo
+Clear	Limpar
+Reset	Redefinir
+None	Nenhum
+On	Ligado
+Theme	Tema
+Font	Fonte
+Voice	Voz
+Tools	Ferramentas
+Commands	Comandos
+Messages	Mensagens
+Source	Fonte
+Project	Projeto
+Task	Tarefa
+Helper	Ajudante
+Question	Pergunta
+Kept	Mantido
+Skipped	Ignorado
+Spent	Gasto
+Free	Grátis
+Monthly	Mensal
+Recents	Recentes
+Sections	Seções
+Untitled	Sem título
+Publish	Publicar
+Image	Imagem
+Video	Vídeo
+Audio	Áudio
+Text	Texto
+Location	Localização
+Microphone	Microfone
+Email	E-mail
+Billing	Cobrança
+Config	Configuração
+Config (opencode.json)	Configuração (opencode.json)
+Global rules (opencode.json)	Regras globais (opencode.json)
+Hold the mic	Segure o microfone
+At the bottom	Embaixo
+no file	sem arquivo
+(no output)	(sem saída)
+same as in chat	igual ao chat
+selected first	selecionados primeiro
+are you sure?	tem certeza?
+back to chat	voltar ao chat
+Call	Chamada
+Chapter	Capítulo
+Desktop	Computador
+Markdown	Markdown
+Saved as global AGENTS.md — applies to every project.	Salvo como AGENTS.md global, vale para todos os projetos.
+Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Tudo que o OpenCode aceita no opencode.json: modelos, agentes, MCP, permissões, formatadores, instruções, atalhos. As mudanças são mescladas e aplicadas na hora.
+Chat deleted	Chat apagado
+Progress	Progresso
+Couldn't check for updates	Não deu para verificar atualizações
+The free limit is used up	O limite grátis acabou
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away.	O servidor do OpenCode limita os modelos grátis embutidos, e esperar nem sempre ajuda. Outro modelo grátis ou seu próprio provedor continua na hora.
+OpenCode keeps trying by itself. Stop it to send your next message with another model.	O OpenCode continua tentando sozinho. Pare para enviar a próxima mensagem com outro modelo.
+GitHub limits how often a network can check. Try again in an hour.	O GitHub limita com que frequência uma rede pode verificar. Tente de novo em uma hora.
+GitHub is having trouble right now. Try again later.	O GitHub está com problemas agora. Tente mais tarde.
+No connection to GitHub. Check the internet and try again.	Sem conexão com o GitHub. Verifique a internet e tente de novo.
+cl0udly on the web	cl0udly na web
+Made by almost	Feito por almost
+Other apps from the same hands	Outros apps das mesmas mãos
+Telegram channel	Canal no Telegram
+News, test builds and the chat	Novidades, builds de teste e o chat
+Support the project	Apoiar o projeto
+Help keep cl0udly going	Ajude o cl0udly a continuar
+Sponsor	Patrocinador
+AIWorldXD on Telegram	AIWorldXD no Telegram
+almost_offi: news and test builds	almost_offi: novidades e builds de teste
+Hide	Ocultar
+Easy	Fácil
+Hard	Difícil
+Send again	Enviar de novo
+The reply didn't start	A resposta não começou
+The message reached the server, but the agent never began on it. Send it again, or pick another model if it keeps happening.	A mensagem chegou ao servidor, mas o agente não começou. Envie de novo ou escolha outro modelo se continuar acontecendo.
+Smaller	Menor
+Larger	Maior
+Largest	O maior
+Smaller	Menor
+Larger	Maior
+Largest	O maior
+The server cut the reply off. Send the message again.	O servidor cortou a resposta. Envie a mensagem de novo.
+Happy New Year!	Feliz Ano Novo!
+Winter	Inverno
+Snow, frost and the New Year countdown	Neve, geada e contagem para o Ano Novo
+The model's provider blocked this reply	O provedor do modelo bloqueou esta resposta
+Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.	O filtro dele barrou algo neste chat, muitas vezes uma imagem. Outro modelo pode responder, ou pergunte num chat novo.
+It reads this after the current step	Vai ler após o passo atual
+Change something on the way	Mudar algo no caminho
+Winter look	Visual de inverno
+From 1 December to 15 January	De 1 de dezembro a 15 de janeiro
+What stays	O que fica
+Winter icons	Ícones de inverno
+Snowflakes, fir trees and a jingle bell in place of the usual icons	Flocos de neve, pinheiros e um guizo no lugar dos ícones comuns
+Snow on the input	Neve no campo de texto
+A thin layer of snow along the top of the text field	Uma camada fina de neve no topo do campo de texto
+Frost while it works	Geada enquanto trabalha
+A line of frost runs round the input while the agent works	Uma linha de geada corre ao redor do campo enquanto o agente trabalha
+Falling snow	Neve caindo
+Snow falls on the home screen	Neve cai na tela inicial
+New Year countdown	Contagem para o Ano Novo
+Days, hours, minutes and seconds to 1 January, then a day of fireworks	Dias, horas, minutos e segundos até 1 de janeiro, depois um dia de fogos
+Snowflake by the model	Floco de neve no modelo
+The chosen model is marked with a turning snowflake	O modelo escolhido é marcado com um floco de neve girando
+On: icons, snow, frost, the New Year	Ligado: ícones, neve, geada, Ano Novo
+How long the model thinks before it answers	Quanto o modelo pensa antes de responder
+Test levels	Testar níveis
+Testing levels…	Testando níveis…
+Asks the model once at each level and keeps the ones it answers	Pergunta ao modelo uma vez em cada nível e mantém os que ele responde
+Works	Funciona
+Refused	Recusado
+Answers at once, without thinking	Responde na hora, sem pensar
+Minimal	Mínimo
+Barely thinks, answers fast	Quase não pensa, responde rápido
+Low	Baixo
+High	Alto
+Extra High	Muito alto
+Max	Máximo
+Quick and light on tokens	Rápido e econômico em tokens
+A balance of speed and depth	Equilíbrio entre velocidade e profundidade
+Deep analysis and hard code	Análise profunda e código difícil
+The most depth for hard tasks	Máxima profundidade para tarefas difíceis
+The largest thinking budget	O maior orçamento de raciocínio
+Drag the corners	Arraste os cantos
+Saving…	Salvando…
+Show your latest photos here	Mostrar aqui suas fotos mais recentes

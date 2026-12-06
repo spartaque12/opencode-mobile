@@ -79,6 +79,8 @@ object CustomProviders {
                         models.forEach { m ->
                             putJsonObject(m.id) {
                                 put("name", m.name); put("tool_call", true)
+                                // OpenCode offers effort levels only for models marked as thinking ones
+                                if (thinks(m.id)) put("reasoning", true)
                                 // a paid service shouldn't be counted as free when a free model is looked for
                                 if (priced) putJsonObject("cost") { put("input", 0.15); put("output", 0.6) }
                             }
@@ -87,6 +89,37 @@ object CustomProviders {
                 }
             }
         })
+        runCatching { Graph.api.disposeAll() }
+        runCatching { Graph.catalog.refresh() }
+    }
+
+    /**
+     * Models that think before answering, by their id: GPT-5 and later, o-series, DeepSeek, Qwen, Kimi, GLM,
+     * Grok, Claude, Gemini 2.5+. A server is only asked for a level when the model is marked, so a wrong
+     * guess for an unknown id costs nothing.
+     */
+    private val THINKING = Regex(
+        "gpt-?[5-9]|(^|[/:_-])o[1-9]($|[-.])|deepseek|qwq|qwen-?3|kimi|glm-?[45]|grok-?[3-9]|claude|gemini-?([3-9]|2\\.5)|magistral|minimax|thinking|reason",
+        RegexOption.IGNORE_CASE,
+    )
+
+    fun thinks(modelId: String) = THINKING.containsMatchIn(modelId)
+
+    /** Providers added before the thinking mark existed get it now, so their models show the effort levels too. */
+    suspend fun markThinking() {
+        val cfg = runCatching { Graph.api.config() }.getOrNull() ?: return
+        val prov = cfg["provider"] as? JsonObject ?: return
+        val patch = buildJsonObject {
+            prov.forEach { (id, v) ->
+                val o = v as? JsonObject ?: return@forEach
+                if ((o["options"] as? JsonObject)?.get(MARK) == null) return@forEach
+                val models = (o["models"] as? JsonObject)?.filter { (mid, mv) -> thinks(mid) && (mv as? JsonObject)?.get("reasoning") == null } ?: return@forEach
+                if (models.isEmpty()) return@forEach
+                putJsonObject(id) { putJsonObject("models") { models.keys.forEach { mid -> putJsonObject(mid) { put("reasoning", true) } } } }
+            }
+        }
+        if (patch.isEmpty()) return
+        Graph.api.patchGlobalConfig(buildJsonObject { put("provider", patch) })
         runCatching { Graph.api.disposeAll() }
         runCatching { Graph.catalog.refresh() }
     }

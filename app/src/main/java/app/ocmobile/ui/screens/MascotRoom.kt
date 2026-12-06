@@ -8,6 +8,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -192,7 +193,7 @@ private fun Pong() {
 
     fun serve(down: Boolean) {
         bx = w / 2; by = h * 0.45f
-        val speed = h * 0.55f
+        val speed = h * when (Graph.prefs.pongLevel) { "easy" -> 0.42f; "hard" -> 0.66f; else -> 0.55f }
         vx = speed * (if (Math.random() < 0.5) -0.45f else 0.45f); vy = if (down) speed else -speed
     }
 
@@ -208,7 +209,9 @@ private fun Pong() {
             if (vx == 0f && vy == 0f) { if (now >= serveAt) serve(true) else continue }
             // the mascot reaches for the ball, but at a limited speed, so it can be beaten
             val target = (bx / w).coerceIn(0.16f, 0.84f)
-            val maxStep = (0.7f + rally * 0.03f).coerceAtMost(1.15f) * dt
+            // the level (people asked: "I can't beat it"): easy is slow to reach, hard is almost always there
+            val lv = when (Graph.prefs.pongLevel) { "easy" -> 0.5f; "hard" -> 1.3f; else -> 1f }
+            val maxStep = ((0.7f + rally * 0.03f).coerceAtMost(1.15f) * lv) * dt
             cloud += (target - cloud).coerceIn(-maxStep, maxStep)
             bx += vx * dt; by += vy * dt
             if (bx < 0) { bx = 0f; vx = -vx }
@@ -280,6 +283,18 @@ private fun Pong() {
         }
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp), horizontalAlignment = Alignment.End) {
             Txt("rally $rally", size = 13.sp, color = c.textDim)
+        }
+        // the level, along the top: a tap switches it and starts the score again
+        Row(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("easy" to "Easy", "normal" to "Normal", "hard" to "Hard").forEach { (k, label) ->
+                val on = Graph.prefs.pongLevel == k
+                Txt(
+                    label,
+                    Modifier.clip(androidx.compose.foundation.shape.CircleShape).then(if (on) Modifier.background(c.text.copy(alpha = 0.1f)) else Modifier)
+                        .clickable { Graph.prefs.pongLevel = k; you = 0; him = 0; rally = 0 }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    size = 13.sp, color = if (on) c.text else c.textDim, weight = if (on) FontWeight.Medium else null,
+                )
+            }
         }
         AnimatedContent(line, label = "pong-say", modifier = Modifier.align(Alignment.Center).padding(top = 120.dp), transitionSpec = { fadeIn(tween(90)) togetherWith fadeOut(tween(60)) }) { t ->
             Txt(t, size = 15.sp, color = c.textDim)

@@ -38,15 +38,19 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /*
- * Memory as a graph, like Obsidian's: you in the middle, the shelves around you, each shelf's facts
- * around it, and facts that share a rare word (or a [[link]]) joined across shelves. The layout is a
- * small force simulation: nodes push apart, links pull together, so it settles by itself and moves
- * when you drag a node. A fact saved since the last look rings once, so you see what's new.
+ * Memory as a graph, like Obsidian's: you in the middle, and each shelf with its own district around you,
+ * a thin circle with the shelf in the middle and its facts inside. Districts are packed so they never overlap;
+ * facts that share a rare word (or a [[link]]) are joined across districts, shown when one of them is lit.
+ * A small force simulation keeps facts inside their district and apart from each other, and moves things
+ * when you drag a node (a dragged shelf takes its district along). A fact saved since the last look rings once.
  * The same file is used by cl0udly on the phone and on the computer.
  */
 
 class MemNode(val id: String, val label: String, val kind: Int, val file: File?) {
     var x = 0f; var y = 0f; var vx = 0f; var vy = 0f
+    /** A fact: its shelf's index. A shelf: where its district sits and how big it is. */
+    var shelf = -1
+    var ax = 0f; var ay = 0f; var room = 0f
     var held = false
     /** When it first showed up as new (ms), 0 for an old one. */
     var born = 0L
@@ -63,39 +67,56 @@ class MemGraph(val nodes: List<MemNode>, val links: List<Pair<Int, Int>>) {
 
     fun step(): Float {
         val n = nodes.size
+        // facts push apart only inside their own district; districts keep each other off
         for (i in 0 until n) {
             val a = nodes[i]
+            if (a.kind == 0) continue
             for (j in i + 1 until n) {
                 val b = nodes[j]
+                if (b.kind == 0) continue
+                if (a.kind == 2 && b.kind == 2 && a.shelf != b.shelf) continue
+                if (a.kind != b.kind && (if (a.kind == 1) b.shelf != i else a.shelf != j)) continue
                 var dx = a.x - b.x; var dy = a.y - b.y
                 var d2 = dx * dx + dy * dy
                 if (d2 < 0.01f) { dx = (i - j).toFloat(); dy = 1f; d2 = dx * dx + 1f }
-                if (d2 > 160_000f) continue
-                val f = (if (a.kind == 2 && b.kind == 2) 900f else 2600f) / d2
                 val d = sqrt(d2)
+                if (a.kind == 1 && b.kind == 1) {
+                    // two districts overlap: push the shelves (their facts follow) apart
+                    val over = a.room + b.room + 18f - d
+                    if (over > 0f) { val f = over * 0.08f; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f }
+                    continue
+                }
+                if (d2 > 3600f) continue
+                val f = 260f / d2
                 a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f
             }
         }
-        for ((i, j) in links) {
-            val a = nodes[i]; val b = nodes[j]
-            val rest = when { a.kind == 0 || b.kind == 0 -> 120f; a.kind == 1 || b.kind == 1 -> 46f; else -> 70f }
-            val dx = b.x - a.x; val dy = b.y - a.y
-            val d = sqrt(dx * dx + dy * dy).coerceAtLeast(0.1f)
-            val k = if (a.kind == 2 && b.kind == 2) 0.004f else 0.03f
-            val f = (d - rest) * k
-            a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f
-        }
         var moved = 0f
         for (a in nodes) {
-            // a soft pull to the middle keeps lone pieces from drifting off
-            a.vx -= a.x * 0.0015f; a.vy -= a.y * 0.0015f
-            if (a.held || a.kind == 0 && !a.held) { if (a.kind == 0 && !a.held) { a.x *= 0.9f; a.y *= 0.9f }; a.vx = 0f; a.vy = 0f; continue }
-            a.vx *= 0.82f; a.vy *= 0.82f
+            if (a.kind == 0) { a.x *= 0.9f; a.y *= 0.9f; a.vx = 0f; a.vy = 0f; continue }
+            if (a.kind == 1) {
+                // a shelf stays at its district's place; dragged, the place goes with it
+                if (a.held) { a.ax = a.x; a.ay = a.y } else { a.vx += (a.ax - a.x) * 0.05f; a.vy += (a.ay - a.y) * 0.05f }
+            } else {
+                // a fact is held inside its district: a light pull to the shelf, a firm one past the edge
+                val s = nodes[a.shelf]
+                val dx = s.x - a.x; val dy = s.y - a.y
+                val d = sqrt(dx * dx + dy * dy).coerceAtLeast(0.1f)
+                val edge = s.room - 6f
+                val f = 0.004f * d + (if (d > edge) (d - edge) * 0.12f else 0f)
+                a.vx += dx / d * f; a.vy += dy / d * f
+                // keep clear of the shelf's own dot and name
+                if (d < 24f) { a.vx -= dx / d * (24f - d) * 0.1f; a.vy -= dy / d * (24f - d) * 0.1f }
+            }
+            if (a.held) { a.vx = 0f; a.vy = 0f; continue }
+            a.vx *= 0.8f; a.vy *= 0.8f
             // the layout cools down: moves shrink every step until everything stands still, so it
             // settles instead of trembling forever (the trembling looked like flicker)
             a.x += a.vx * heat; a.y += a.vy * heat
             moved += (abs(a.vx) + abs(a.vy)) * heat
         }
+        // a shelf moved by a drag (or pushed by a neighbour) carries its facts along
+        for (a in nodes) if (a.kind == 2) { val s = nodes[a.shelf]; if (s.held) { a.x += s.vx; a.y += s.vy } }
         return moved
     }
 
@@ -125,7 +146,7 @@ class MemGraph(val nodes: List<MemNode>, val links: List<Pair<Int, Int>>) {
                     val text = line.drop(2).trim()
                     if (text.isEmpty()) return@forEach
                     val fi = nodes.size
-                    nodes += MemNode("fact:${f.name}:${text.hashCode()}", text, 2, f)
+                    nodes += MemNode("fact:${f.name}:${text.hashCode()}", text, 2, f).also { it.shelf = si }
                     links += si to fi
                     factWords += fi to words(text)
                 }
@@ -144,18 +165,38 @@ class MemGraph(val nodes: List<MemNode>, val links: List<Pair<Int, Int>>) {
                 if ((per[ia] ?: 0) >= 3 || (per[ib] ?: 0) >= 3) continue
                 if (wa.any { it in wb && (count[it] ?: 0) in 2..4 }) { links += ia to ib; per[ia] = (per[ia] ?: 0) + 1; per[ib] = (per[ib] ?: 0) + 1 }
             }
-            // places: kept from before, new ones start next to the node they hang on
+            // districts: each shelf gets a circle sized by how many facts it holds, the biggest closest to you,
+            // packed outward along a spiral so no two overlap
+            val shelfIdx = nodes.indices.filter { nodes[it].kind == 1 }
+            val facts = nodes.indices.filter { nodes[it].kind == 2 }.groupBy { nodes[it].shelf }
+            shelfIdx.forEach { si -> nodes[si].room = 34f + 13f * sqrt((facts[si]?.size ?: 0).toFloat()) }
+            val placed = ArrayList<MemNode>()
+            shelfIdx.sortedByDescending { nodes[it].room }.forEach { si ->
+                val s = nodes[si]
+                var t = 0f
+                while (true) {
+                    val r = 70f + s.room + 9f * t
+                    val x = cos(t * 0.55f) * r; val y = sin(t * 0.55f) * r
+                    if (placed.none { hypot(it.ax - x, it.ay - y) < it.room + s.room + 22f }) { s.ax = x; s.ay = y; break }
+                    t += 0.25f
+                }
+                placed += s
+            }
+            // places: kept from before; new ones in their district, a shelf in its middle, facts spread round it
             val was = old?.nodes?.associateBy { it.id }.orEmpty()
             val now = System.currentTimeMillis()
             nodes.forEachIndexed { i, n ->
                 val o = was[n.id]
-                if (o != null) { n.x = o.x; n.y = o.y; n.born = o.born }
-                else {
-                    val parent = links.firstOrNull { it.second == i }?.first?.let { nodes[it] }
-                    val a = (n.id.hashCode() % 628) / 100f
-                    n.x = (parent?.x ?: 0f) + cos(a) * (if (n.kind == 1) 110f else 30f)
-                    n.y = (parent?.y ?: 0f) + sin(a) * (if (n.kind == 1) 110f else 30f)
-                    if (!firstLook && n.kind == 2 && n.id !in seen) n.born = now
+                if (o != null) { n.x = o.x; n.y = o.y; n.born = o.born; if (n.kind == 1) { n.ax = o.ax; n.ay = o.ay } }
+                else if (n.kind == 1) { n.x = n.ax; n.y = n.ay }
+                else if (n.kind == 2) {
+                    val s = nodes[n.shelf]
+                    val list = facts[n.shelf].orEmpty()
+                    val k = list.indexOf(i)
+                    val a = k * 2.39996f
+                    val r = 26f + (s.room - 32f) * sqrt((k + 0.5f) / list.size)
+                    n.x = s.ax + cos(a) * r; n.y = s.ay + sin(a) * r
+                    if (!firstLook && n.id !in seen) n.born = now
                 }
                 seen += n.id
             }
@@ -301,12 +342,31 @@ fun MemoryGraphView(
             val lit = if (sel >= 0) (g.neighbours(sel) + sel).toSet() else emptySet()
             withTransform({ translate(size.width / 2f + pan.x, size.height / 2f + pan.y); scale(scale, scale, Offset.Zero) }) {
                 val w = 1f / scale
+                // each shelf's district: a thin circle round it
+                g.nodes.forEachIndexed { i, n ->
+                    if (n.kind != 1) return@forEachIndexed
+                    val on = sel >= 0 && (i == sel || g.nodes.getOrNull(sel)?.shelf == i)
+                    drawCircle(if (on) colors.accent.copy(alpha = 0.6f) else colors.line.copy(alpha = 0.7f), n.room, Offset(n.x, n.y), style = Stroke(w))
+                }
                 for ((i, j) in g.links) {
                     val a = g.nodes[i]; val b = g.nodes[j]
                     val on = sel >= 0 && (i == sel || j == sel)
-                    val cross = a.kind == 2 && b.kind == 2
+                    val cross = a.kind == 2 && b.kind == 2 || (a.kind == 2 && a.shelf != j) || (b.kind == 2 && b.shelf != i)
+                    // the web between districts only for the lit node, or it turns everything into a mesh
+                    if (cross && !on) continue
+                    // you to a shelf: only for the lit one (drawn for all, they cut through the other districts),
+                    // from the edge of its district, not through it
+                    if (a.kind == 0 || b.kind == 0) {
+                        if (!on) continue
+                        val s = if (a.kind == 1) a else b
+                        val d = hypot(s.x, s.y).coerceAtLeast(0.1f)
+                        drawLine(colors.accent, Offset.Zero, Offset(s.x - s.x / d * s.room, s.y - s.y / d * s.room), strokeWidth = (if (on) 1.6f else 1f) * w)
+                        continue
+                    }
+                    // a shelf to its own facts: the district says it already, the lines show for the lit one
+                    if (!on) continue
                     drawLine(
-                        if (on) colors.accent else colors.line.copy(alpha = if (sel >= 0) 0.25f else if (cross) 0.45f else 0.8f),
+                        colors.accent,
                         Offset(a.x, a.y), Offset(b.x, b.y), strokeWidth = (if (on) 1.6f else 1f) * w,
                     )
                 }
@@ -327,11 +387,16 @@ fun MemoryGraphView(
             // laid out once (per size step) and kept; ones off the screen aren't drawn at all
             val f = (scale / 0.6f).coerceAtMost(1f).let { (it * 10).roundToInt() / 10f }.coerceAtLeast(0.1f)
             val cx = size.width / 2f + pan.x; val cy = size.height / 2f + pan.y
-            g.nodes.forEachIndexed { i, n ->
-                val show = n.kind < 2 || i in lit || scale > 1.7f || (n.born > 0 && now - n.born < RING_MS)
-                if (!show) return@forEachIndexed
+            // names never pile up: the lit ones first, then you and the shelves, then facts; a name that would
+            // cover one already drawn is left out (zoom in and there is room for it)
+            val taken = ArrayList<androidx.compose.ui.geometry.Rect>()
+            val order = g.nodes.indices.sortedBy { i -> when { i == sel -> 0; i in lit -> 1; g.nodes[i].kind < 2 -> 2; else -> 3 } }
+            order.forEach { i ->
+                val n = g.nodes[i]
+                val show = n.kind < 2 || i in lit || scale > 1.4f || (n.born > 0 && now - n.born < RING_MS)
+                if (!show) return@forEach
                 val sx = cx + n.x * scale; val sy = cy + (n.y + n.r) * scale + 3f * scale.coerceAtMost(1f)
-                if (sx < -260 * density || sx > size.width + 260 * density || sy < -60 * density || sy > size.height) return@forEachIndexed
+                if (sx < -260 * density || sx > size.width + 260 * density || sy < -60 * density || sy > size.height) return@forEach
                 val big = i == sel
                 val key = (i.toLong() shl 8) or ((f * 10).toLong() shl 1) or (if (big) 1L else 0L)
                 val t = labels.getOrPut(key) {
@@ -341,6 +406,9 @@ fun MemoryGraphView(
                         constraints = Constraints(maxWidth = ((if (big) 260 else 170) * density * f).toInt().coerceAtLeast(10)),
                     )
                 }
+                val box = androidx.compose.ui.geometry.Rect(sx - t.size.width / 2f - 3f, sy - 1f, sx + t.size.width / 2f + 3f, sy + t.size.height + 1f)
+                if (taken.any { it.overlaps(box) }) return@forEach
+                taken += box
                 drawText(t, color = if (n.kind == 2) colors.dim else colors.text, topLeft = Offset(sx - t.size.width / 2f, sy), alpha = if (sel >= 0 && i !in lit) 0.3f else 1f)
             }
         }

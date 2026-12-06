@@ -49,6 +49,9 @@ import kotlin.math.sin
 
 private val DROP = Color(0xFF9F9DF2)
 
+/** Drops it takes to fill the cup in "Catch the rain". */
+private const val CUP_SIZE = 5
+
 /** The cloud in the right colors for the theme. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.cloud(x: Float, y: Float, w: Float, mood: CloudMood, look: Float, dark: Boolean, bg: Color) =
     drawIconCloud(x, y, w, mood, look.coerceIn(-0.035f, 0.035f), 0f, if (dark) bg else INK, eyeDy = 0.05f, outline = if (dark) null else INK)
@@ -80,6 +83,11 @@ fun RainGame() {
     var mood by remember { mutableStateOf(CloudMood.Idle) }
     var over by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) }
+    // the cup fills with every drop; full, it pours out and gives +3 or +5 (asked for in the chat)
+    var fill by remember { mutableIntStateOf(0) }
+    var bonus by remember { mutableIntStateOf(0) }
+    var pour by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(bonus) { if (bonus > 0) { delay(900); bonus = 0 } }
     LaunchedEffect(w, over) {
         if (w == 0f || over) return@LaunchedEffect
         var last = 0L; var t = 0f; var next = 0.8f
@@ -98,12 +106,17 @@ fun RainGame() {
             for (d in drops.toList()) {
                 val y = d.y + fall
                 when {
-                    y >= cupY && y < cupY + fall + 4f && abs(d.x - cup) < 0.09f -> { score++; mood = CloudMood.Happy; if (score > best) best = score }
+                    y >= cupY && y < cupY + fall + 4f && abs(d.x - cup) < 0.09f -> {
+                        score++; mood = CloudMood.Happy
+                        if (pour <= 0f && ++fill >= CUP_SIZE) { val b = if (Math.random() < 0.5) 3 else 5; score += b; bonus = b; fill = 0; pour = 1f }
+                        if (score > best) best = score
+                    }
                     y > h -> { missed++; mood = CloudMood.Surprised; if (missed >= 3) over = true }
                     else -> keep += Offset(d.x, y)
                 }
             }
             drops.clear(); drops.addAll(keep)
+            if (pour > 0f) pour = (pour - dt * 2.2f).coerceAtLeast(0f)
             tick++
         }
     }
@@ -122,9 +135,16 @@ fun RainGame() {
             drawLine(c.text, Offset(cx - cupW / 2, cy), Offset(cx - cupW / 2 + 8f, cy + cupH), s.width)
             drawLine(c.text, Offset(cx + cupW / 2, cy), Offset(cx + cupW / 2 - 8f, cy + cupH), s.width)
             drawLine(c.text, Offset(cx - cupW / 2 + 8f, cy + cupH), Offset(cx + cupW / 2 - 8f, cy + cupH), s.width)
+            // the water in it: rises drop by drop, and drains fast when it pours out
+            val level = if (pour > 0f) pour else fill / CUP_SIZE.toFloat()
+            if (level > 0f) {
+                val wh = (cupH - 4f) * level
+                drawRect(DROP.copy(alpha = 0.55f), Offset(cx - cupW / 2 + 10f, cy + cupH - 2f - wh), Size(cupW - 20f, wh))
+            }
         }
+        if (bonus > 0) Txt("+$bonus", Modifier.align(Alignment.BottomCenter).padding(bottom = 140.dp), size = 26.sp, color = DROP, raw = true)
         Txt("$score", Modifier.align(Alignment.TopStart).padding(20.dp), size = 28.sp)
-        Txt("best $best  ·  ${"●".repeat((3 - missed).coerceAtLeast(0))}${"○".repeat(missed.coerceAtMost(3))}", Modifier.align(Alignment.TopEnd).padding(24.dp), size = 13.sp, color = c.textDim)
+        Txt("best $best   ${"●".repeat((3 - missed).coerceAtLeast(0))}${"○".repeat(missed.coerceAtMost(3))}", Modifier.align(Alignment.TopEnd).padding(24.dp), size = 13.sp, color = c.textDim)
         if (over) Box(Modifier.align(Alignment.Center).padding(24.dp)) {
             app.ocmobile.ui.components.Pill("Again", { drops.clear(); score = 0; missed = 0; over = false }, filled = true)
         }

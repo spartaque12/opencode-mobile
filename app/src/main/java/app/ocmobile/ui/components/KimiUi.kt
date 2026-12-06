@@ -7,6 +7,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -247,7 +249,17 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
         out.values.take(3).toList()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
+        // a stray touch must not throw the panel away: taps outside count only after it has been open a moment,
+        // and with a choice open below they close that choice first
+        val openedAt = remember { System.currentTimeMillis() }
+        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {
+            when {
+                System.currentTimeMillis() - openedAt < 450 -> Unit
+                drop != null -> drop = null
+                page != "main" -> page = "main"
+                else -> onDismiss()
+            }
+        }) {
             Column(
                 Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
@@ -268,10 +280,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                         when (pg) {
                             "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { app.ocmobile.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
                             "effort" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
-                                KimiPanelRow("Default", "Let the model decide", prefs.variant.isBlank()) { prefs.variant = ""; page = "main" }
-                                current?.variantNames.orEmpty().forEach { n ->
-                                    KimiPanelRow(n.replaceFirstChar { it.uppercase() }, if (n == "high" || n == "max") "Thinks longer, answers slower" else null, prefs.variant == n) { prefs.variant = n; page = "main" }
-                                }
+                                EffortMenu(onPicked = { page = "main" }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
                             }
                             "agent" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
                                 // only primary agents; until the list comes from the server, Build and Plan
@@ -289,17 +298,18 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 var query by remember { mutableStateOf("") }
                                 PickSearch(query, { query = it }, "Search models")
                                 androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 480.dp)) {
-                                    providers.forEach { p ->
+                                    providers.filter { !prefs.providerHidden(it.id) || it.id == prefs.providerId }.forEach { p ->
                                         val ms = p.models.values.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
                                             .sortedWith(compareByDescending<ModelInfo> { it.release_date ?: "" }.thenBy { it.name })
                                         if (ms.isNotEmpty()) {
-                                            item(key = "h-${p.id}") { Txt(p.name.ifBlank { p.id }, Modifier.padding(start = 28.dp, top = 12.dp, bottom = 4.dp), size = 14.sp, color = c.textDim) }
+                                            item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }, Modifier.padding(start = 12.dp)) }
                                             items(ms.size, key = { p.id + "/" + ms[it].id }) { k ->
                                                 val m = ms[k]
                                                 KimiPanelRow(m.name.ifBlank { m.id }, describe(m), prefs.providerId == p.id && prefs.modelId == m.id) { pickModel(p.id, m); onDismiss() }
                                             }
                                         }
                                     }
+                                        item { HiddenProvidersRow() }
                                 }
                             }
                             else -> Box {
@@ -326,8 +336,9 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 KimiNavRow("More models", null) { page = "all" }
                                 KimiDivider()
                                 KimiNavRow("Sub-agents", teamLabel()) { page = "team" }; KimiDivider()
-                                if (current != null && current.variantNames.isNotEmpty())
-                                    KimiNavRow("Reasoning level", prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() }) { drop = "effort" }
+                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning))
+                                    KimiNavRow("Reasoning level", app.ocmobile.data.Levels.title(prefs.variant)) { drop = "effort" }
+                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) KimiDivider()
                                 KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
                             }
                             // a tap on the dimmed list closes the choice
@@ -351,17 +362,18 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Txt(if (effort) "Reasoning level" else "Mode", Modifier.weight(1f), size = 17.sp, weight = FontWeight.Medium, maxLines = 1)
-                                        Txt(if (effort) prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() } else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
+                                        Txt(if (effort) app.ocmobile.data.Levels.title(prefs.variant) else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
                                         Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 20.dp)
                                     }
                                     KimiDivider()
-                                    if (effort) {
-                                        KimiPanelRow("Standard", "Let the model decide", prefs.variant.isBlank()) { prefs.variant = ""; drop = null }
-                                        current?.variantNames.orEmpty().forEach { n ->
-                                            KimiPanelRow(n.replaceFirstChar { it.uppercase() }, if (n == "high" || n == "max") "Thinks longer, answers slower" else null, prefs.variant == n) { prefs.variant = n; drop = null }
+                                    // the choices scroll: with five levels and Auto they ran past the panel and the last
+                                    // ones (xhigh, max) were cut off
+                                    Column(Modifier.heightIn(max = if (effort) 460.dp else 300.dp).verticalScroll(rememberScrollState())) {
+                                        if (effort) {
+                                            EffortMenu(onPicked = { drop = null }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
+                                        } else agentList.forEach { (name, desc) ->
+                                            KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
                                         }
-                                    } else agentList.forEach { (name, desc) ->
-                                        KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
                                     }
                                 }
                             }
@@ -400,7 +412,7 @@ private fun KimiPanelRow(title: String, sub: String?, selected: Boolean, onClick
             Txt(title, size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
             if (!sub.isNullOrBlank()) Txt(sub, Modifier.padding(top = 4.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp, maxLines = 2)
         }
-        if (selected) { Spacer(Modifier.width(12.dp)); Moon(Modifier.size(26.dp)) }
+        if (selected) { Spacer(Modifier.width(12.dp)); if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
     }
 }
 
@@ -415,6 +427,50 @@ private fun Moon(modifier: Modifier) {
         drawCircle(Color(0xFF3A3A3A), r)
         drawArc(Color(0xFFD8D8D8), -90f, 180f, true)
         drawOval(Color(0xFFD8D8D8), Offset(size.width / 2 - r * 0.35f, 0f), androidx.compose.ui.geometry.Size(r * 0.7f, size.height))
+    }
+}
+
+/**
+ * The selected mark in winter: the moon's twin as a snowflake, turning a full 360° in 3D round its upright axis
+ * like a coin, not flat on the screen, one way and then back. It has thickness (a dark back face shows beside the front as it turns), and
+ * the front is lit like the moon: a light part and a dark part, the edge between them sweeping across as it turns.
+ */
+@Composable
+private fun Flake(modifier: Modifier) {
+    // a full turn one way, a breath, then a full turn back, easing in and out like a hand turning it
+    val turn by androidx.compose.animation.core.rememberInfiniteTransition(label = "flake").animateFloat(
+        0f, (Math.PI * 2).toFloat(),
+        androidx.compose.animation.core.infiniteRepeatable(tween(3600, delayMillis = 700, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "turn",
+    )
+    Canvas(modifier) {
+        val r = size.minDimension / 2
+        val o = center
+        val shape = androidx.compose.ui.graphics.Path()
+        for (i in 0 until 6) {
+            val a = -Math.PI / 2 + i * Math.PI / 3
+            fun at(d: Float) = Offset(o.x + kotlin.math.cos(a).toFloat() * d, o.y + kotlin.math.sin(a).toFloat() * d)
+            val tip = at(r * 0.84f); shape.moveTo(o.x, o.y); shape.lineTo(tip.x, tip.y)
+            val f = at(r * 0.52f)
+            for (side in listOf(-1, 1)) {
+                val t = Offset(f.x + kotlin.math.cos(a + side * Math.PI / 4).toFloat() * r * 0.3f, f.y + kotlin.math.sin(a + side * Math.PI / 4).toFloat() * r * 0.3f)
+                shape.moveTo(f.x, f.y); shape.lineTo(t.x, t.y)
+            }
+        }
+        val arm = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.24f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        val cosA = kotlin.math.cos(turn); val sinA = kotlin.math.sin(turn)
+        val squeeze = kotlin.math.abs(cosA).coerceAtLeast(0.07f)
+        val thick = r * 0.2f
+        val dark = Color(0xFF3A3A3A); val light = Color(0xFFD8D8D8)
+        fun flake(col: Color) { drawPath(shape, col, style = arm); drawCircle(col, r * 0.19f, o) }
+        // the back face, pushed aside by the turn: the flake's edge seen in depth
+        withTransform({ translate(left = sinA * thick); scale(squeeze, 1f, o) }) { flake(Color(0xFF242424)) }
+        withTransform({ scale(squeeze, 1f, o) }) {
+            flake(dark)
+            // the moon's light on the front face: lit from the terminator to the right, which sweeps as it turns
+            val edge = o.x - r + r * 2f * ((1f - cosA * (if (cosA >= 0) 1f else -1f) * 0.6f - sinA * 0.4f) / 2f).coerceIn(0f, 1f)
+            clipRect(left = edge) { flake(light) }
+        }
     }
 }
 

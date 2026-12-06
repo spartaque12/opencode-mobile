@@ -116,7 +116,7 @@ fun Heading(text: String, modifier: Modifier = Modifier, size: TextUnit = 26.sp,
 @Composable
 fun Ico(v: ImageVector, modifier: Modifier = Modifier, tint: Color = Oc.c.text, size: Dp = 24.dp, contentDescription: String? = null) {
     androidx.compose.foundation.Image(
-        imageVector = v, contentDescription = contentDescription, modifier = modifier.size(size),
+        imageVector = if (Winter.icons) app.ocmobile.ui.theme.IcWinter.of(v) else v, contentDescription = contentDescription, modifier = modifier.size(size),
         colorFilter = ColorFilter.tint(tint),
     )
 }
@@ -425,7 +425,11 @@ fun OcTextField(
             textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = if (mono) FontFamily.Monospace else Oc.body),
             cursorBrush = SolidColor(c.text),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboardType),
+            // text people write (a bug report, a note) starts with a capital, like any message; names and keys don't
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (password) KeyboardType.Password else keyboardType,
+                capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
     }

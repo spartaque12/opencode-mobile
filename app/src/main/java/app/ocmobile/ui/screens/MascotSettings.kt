@@ -54,8 +54,10 @@ fun MascotSettings(nav: Nav) {
 
     Column(Modifier.fillMaxSize().screenBackdrop("MascotSettings")) {
         TopBar("cl0udly", left = { IconBtn(Ic.Back, { nav.pop() }) })
+        // the scroll lives outside the redraw, or every switch threw the screen back to the top
+        val scroll = rememberScrollState()
         key(rev) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(scroll).navigationBarsPadding().padding(bottom = 32.dp)) {
                 Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
                     PixelCloud(Modifier.size(width = 150.dp, height = 102.dp))
                 }

@@ -95,13 +95,18 @@ internal fun DrawScope.drawIconCloud(
     fun r(x0: Float, y0: Float, x1: Float, y1: Float, col: Color) =
         drawRect(col, Offset(sx(x0), sy(y0)), Size(sx(x1) - sx(x0), sy(y1) - sy(y0)))
     // on a light background: a dark outline around the cloud
-    if (outline != null) {
-        val o = 22f
-        r(-o, 113f - o, CW + o, CH + o, outline)
-        r(152f - o, -o, 635f + o, 113f, outline)
-    }
-    r(0f, 113f, CW, CH, body)
-    r(152f, 0f, 565f, 114f, body)
+    // the body is one shape, not a top block on a bottom one: two rectangles got their edges smoothed apart
+    // while it shook or tilted, and a thin seam showed where they met (reported in the chat)
+    fun shape(o: Float, col: Color) = drawPath(
+        androidx.compose.ui.graphics.Path().apply {
+            moveTo(sx(-o), sy(113f - o)); lineTo(sx(152f - o), sy(113f - o)); lineTo(sx(152f - o), sy(-o))
+            lineTo(sx(635f + o), sy(-o)); lineTo(sx(635f + o), sy(113f - o)); lineTo(sx(CW + o), sy(113f - o))
+            lineTo(sx(CW + o), sy(CH + o)); lineTo(sx(-o), sy(CH + o)); close()
+        },
+        col,
+    )
+    if (outline != null) shape(22f, outline)
+    shape(0f, body)
     r(565f, 0f, 635f, 113f, shade)
     r(635f, 113f, 704f, 193f, shade)
     r(0f, 213f, 62f, CH, shade)

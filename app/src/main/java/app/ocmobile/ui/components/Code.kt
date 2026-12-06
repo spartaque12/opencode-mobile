@@ -65,26 +65,35 @@ fun CodeBlock(code: String, lang: String = "", modifier: Modifier = Modifier, fi
     var all by remember(text) { mutableStateOf(lines.size <= FOLD_AT) }
     val shown = if (all) text else lines.take(FOLD_KEEP).joinToString("\n")
     val shape = Oc.round(16.dp)
-    val styled = remember(shown, lang, c) { highlight(shown, lang, c) }
+    // prose (a prompt, a list, a letter) in a code block: no numbers, no colors on "1." and quotes, and it
+    // wraps, so it reads like text in a box instead of a strip you scroll sideways
+    val prose = file == null && lang.lowercase() in PROSE
+    // a Markdown document (a cheat sheet, a README): shown laid out, the way it will read; copy still gives the source
+    // an unlabelled fence holding a whole Markdown page (headings, tables, bold) is one too: the models often
+    // forget to write "md" on it, and then the reader got raw "##" and "**"
+    val doc = file?.let { it.endsWith(".md") || it.endsWith(".markdown") } ?: (lang.lowercase() in DOC || (lang.isBlank() && remember(text) { looksLikeMarkdown(text) }))
+    val styled = remember(shown, lang, c) { if (prose) AnnotatedString(shown) else highlight(shown, lang, c) }
+    val numbers = !prose && lines.size > 1
     Column(modifier.fillMaxWidth().clip(shape).background(c.codeBg).border(1.dp, c.border.copy(alpha = 0.6f), shape)) {
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(file?.substringAfterLast('/') ?: lang.ifBlank { "code" }, size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
-            if (lines.size > 1) Txt("${lines.size} lines", size = 12.sp, color = c.textDim.copy(alpha = 0.7f), modifier = Modifier.padding(end = 4.dp))
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (file != null || lang.isNotBlank()) Txt(file?.substringAfterLast('/') ?: lang, size = 14.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = true, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+            else Txt("Code", size = 14.sp, color = c.textDim, maxLines = 1, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
             CopyButton(text)
             CodeMore(text, lang, file)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.5f)))
-        Row(Modifier.padding(top = 10.dp, bottom = if (all) 12.dp else 4.dp)) {
+        if (doc) Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (all) 14.dp else 4.dp)) { Markdown(shown) }
+        else Row(Modifier.padding(top = 12.dp, bottom = if (all) 14.dp else 4.dp)) {
             // numbers stay put while the code scrolls sideways
-            if (lines.size > 1) Text(
-                (1..shown.lines().size).joinToString("\n"), color = c.textDim.copy(alpha = 0.45f), fontFamily = Oc.mono, fontSize = codeSp(12), lineHeight = codeLh(),
-                textAlign = TextAlign.End, softWrap = false, modifier = Modifier.padding(start = 10.dp, end = 10.dp),
+            if (numbers) Text(
+                (1..shown.lines().size).joinToString("\n"), color = c.textDim.copy(alpha = 0.4f), fontFamily = Oc.mono, fontSize = blockSp(-2), lineHeight = blockLh(),
+                textAlign = TextAlign.End, softWrap = false, modifier = Modifier.padding(start = 12.dp, end = 12.dp),
             )
             val body = @Composable {
-                Text(styled, color = c.text, fontFamily = Oc.mono, fontSize = codeSp(13), lineHeight = codeLh(), softWrap = wrap,
-                    modifier = Modifier.padding(start = if (lines.size > 1) 0.dp else 14.dp, end = 14.dp))
+                Text(styled, color = c.text, fontFamily = Oc.mono, fontSize = blockSp(0), lineHeight = blockLh(), softWrap = wrap || prose,
+                    modifier = Modifier.padding(start = if (numbers) 0.dp else 16.dp, end = 16.dp))
             }
-            if (wrap) Box(Modifier.weight(1f)) { body() } else Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { body() }
+            if (wrap || prose) Box(Modifier.weight(1f)) { body() } else Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { body() }
         }
         if (!all) Row(
             Modifier.fillMaxWidth().tap(scale = 1f) { all = true }.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -326,4 +335,28 @@ private fun parseDiff(diff: String): List<DiffRow> {
 
 /** Code and diff text follows Settings → Layout → Code text size: [base] is its size at "Normal". */
 private fun codeSp(base: Int) = (base + ((app.ocmobile.Graph.prefs.codeSize.toIntOrNull() ?: 12) - 12)).sp
+/** Code in a reply reads from arm's length: 15 sp at the default size, airy lines; the diff view stays denser. */
+private fun blockSp(delta: Int) = (15 + delta + ((app.ocmobile.Graph.prefs.codeSize.toIntOrNull() ?: 12) - 12)).sp
+private fun blockLh() = ((15 + ((app.ocmobile.Graph.prefs.codeSize.toIntOrNull() ?: 12) - 12)) * 3 / 2).sp
+
+/** Fences that hold words, not code. */
+private val PROSE = setOf("", "text", "txt", "plain", "plaintext", "prompt")
+
+/** Two or more kinds of Markdown marks (a heading, a table, bold, a quote, a list, inline code): a document, not code. */
+internal fun looksLikeMarkdown(t: String): Boolean {
+    val lines = t.lines()
+    val kinds = listOf(
+        lines.any { Regex("^#{1,6} \\S").containsMatchIn(it) },
+        lines.any { Regex("^\\|?\\s*:?-{3,}:?\\s*\\|").containsMatchIn(it.trim()) },
+        Regex("\\*\\*[^*\\n]+\\*\\*").containsMatchIn(t),
+        lines.any { it.startsWith("> ") },
+        lines.count { Regex("^\\s*([-*] |\\d+\\. )\\S").containsMatchIn(it) } >= 2,
+        Regex("`[^`\\n]+`").containsMatchIn(t),
+    )
+    return kinds.count { it } >= 2
+}
+
+/** Fences that hold a Markdown document. */
+private val DOC = setOf("md", "markdown", "mdx")
+
 private fun codeLh() = ((app.ocmobile.Graph.prefs.codeSize.toIntOrNull() ?: 12) * 19 / 12).sp
