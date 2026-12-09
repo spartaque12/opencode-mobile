@@ -326,7 +326,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 // saved setups: one tap switches model, agent and permission mode together
                                 app.ocmobile.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
                                     KimiDivider()
-                                    list.forEach { pr -> KimiPanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && app.ocmobile.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; app.ocmobile.data.Profiles.apply(pr); onDismiss() } }
+                                    list.forEach { pr -> KimiPanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && app.ocmobile.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; app.ocmobile.data.Profiles.apply(pr); onDismiss() } } // i18n-ignore
                                 }
                                 if (prefs.megaEnabled) {
                                     KimiDivider()
@@ -479,7 +479,8 @@ private fun KimiNavRow(title: String, value: String?, onClick: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 28.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(title, Modifier.weight(1f), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
-        if (value != null) { Txt(value, size = 18.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
+        // a gap the long Russian titles ("Уровень рассуждений") used to run into the value without
+        if (value != null) { Spacer(Modifier.width(14.dp)); Txt(value, size = 18.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
         Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
     }
 }
@@ -499,7 +500,7 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
         val cloud = Oc.look.id == "cloud"
         val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code) else null }
         Txt(
-            hello ?: ((if (name.isBlank()) "Hi." else "Hi, $name.") + "\n" + (if (code) "What are we building today?" else "What shall we do today?")),
+            hello ?: (app.ocmobile.data.I18n.t(if (name.isBlank()) "Hi." else "Hi, $name.") + "\n" + app.ocmobile.data.I18n.t(if (code) "What are we building today?" else "What shall we do today?")),
             size = 25.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 34.sp,
         )
         Spacer(Modifier.height(18.dp))

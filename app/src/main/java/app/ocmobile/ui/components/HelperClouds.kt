@@ -322,7 +322,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                 Txt(Team.display(r.agent), size = 19.sp, weight = FontWeight.SemiBold, maxLines = 1)
                 Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString("  ·  "), size = 13.sp, color = c.textDim, maxLines = 1)
             }
-            IconBtn(Ic.Close, close, contentDescription = "Close")
+            IconBtn(Ic.Close, close, contentDescription = app.ocmobile.data.I18n.t("Close"))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
         val child = r.childId
@@ -405,7 +405,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
 
 /** A cloud's caption: the model's name without "Free", cut with an ellipsis. */
 private fun short(label: String): String {
-    val t = label.removeSuffix(" Free").removeSuffix(" (free)").trim()
+    val t = label.removeSuffix(" Free").removeSuffix(" (free)").trim() // i18n-ignore
     return if (t.length <= 20) t else t.take(19).trimEnd() + "…"
 }
 

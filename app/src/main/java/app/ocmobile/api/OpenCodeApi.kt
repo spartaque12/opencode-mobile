@@ -108,7 +108,7 @@ class OpenCodeApi(private val prefs: Prefs) {
                 else -> null
             }
         }
-    } catch (e: Exception) { "Not reachable — is it on, on the same network, and is `opencode serve` running?" }
+    } catch (e: Exception) { "Not reachable. Is it on, on the same network, and is `opencode serve` running?" }
 
     suspend fun healthVersion(): String? = try {
         (call("GET", "/global/health") as? JsonObject)?.takeIf { it.bool("healthy") == true }?.str("version")
@@ -129,10 +129,11 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     // ---------- sessions ----------
 
-    suspend fun listSessions(directory: String? = null, limit: Int = 300, search: String? = null): List<Session> =
+    /** [roots]: chats only, without the helper sessions their agents started (those count toward [limit] otherwise). */
+    suspend fun listSessions(directory: String? = null, limit: Int = 300, search: String? = null, roots: Boolean = false): List<Session> =
         OcJson.decodeFromJsonElement(
             ListSerializer(Session.serializer()),
-            call("GET", "/session", dir(directory) + mapOf("limit" to limit.toString(), "search" to search)) ?: JsonArray(emptyList()),
+            call("GET", "/session", dir(directory) + mapOf("limit" to limit.toString(), "search" to search, "roots" to if (roots) "true" else null)) ?: JsonArray(emptyList()),
         )
 
     suspend fun createSession(directory: String, title: String? = null, permission: JsonArray? = null): Session {

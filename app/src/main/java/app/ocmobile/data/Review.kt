@@ -29,7 +29,7 @@ object Review {
         }
     }
 
-    private fun patchCreates(patch: String?) = patch != null && patch.lineSequence().any { it.startsWith("--- /dev/null") }
+    private fun patchCreates(patch: String?) = patch != null && patch.lineSequence().any { it.startsWith("--- /dev/null") } // i18n-ignore
 
     /** Reverts a unified diff: finds the blocks (+ and context) in the "after" text and puts "before" (- and context) in their place. */
     fun reverse(after: String, patch: String): String {

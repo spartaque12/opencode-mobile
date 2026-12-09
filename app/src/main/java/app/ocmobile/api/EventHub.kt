@@ -33,29 +33,43 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
             combine(runtime.state, Graph.devices.activeId) { s, d -> if (d.isNotEmpty()) "remote:$d" else if (s is RuntimeState.Running) "local" else "" }
                 .distinctUntilChanged()
                 .collectLatest { target ->
-                    if (target.isNotEmpty()) connectLoop() else connected.value = false
+                    if (target.isNotEmpty()) connectLoop(local = target == "local") else connected.value = false
                 }
         }
     }
 
-    private suspend fun connectLoop() {
+    private suspend fun connectLoop(local: Boolean) {
         var backoff = 500L
+        // since when the stream hasn't opened; the server on this phone answering its health check but never letting
+        // the stream open (seen right after a first install) is restarted once a minute at most, and each failure
+        // goes to the server log, so Settings → OpenCode → Log shows why
+        var failingSince = 0L
+        var restarted = 0L
         while (currentCoroutineContext().isActive) {
             try {
-                withContext(Dispatchers.IO) { stream { backoff = 500L } }
-            } catch (_: Exception) { }
+                withContext(Dispatchers.IO) { stream { backoff = 500L; failingSince = 0L } }
+            } catch (e: Exception) {
+                if (e !is kotlinx.coroutines.CancellationException) runtime.logLine("event stream: ${e.javaClass.simpleName} ${e.message ?: ""}") // i18n-ignore
+            }
             connected.value = false
+            val now = System.currentTimeMillis()
+            if (failingSince == 0L) failingSince = now
+            if (local && now - failingSince > 20_000 && now - restarted > 60_000 && runtime.state.value is RuntimeState.Running) {
+                restarted = now; failingSince = 0L
+                runtime.logLine("event stream never opened: restarting the server") // i18n-ignore
+                runtime.stopServer(); delay(1500); runtime.startServer()
+            }
             delay(backoff)
             backoff = (backoff * 2).coerceAtMost(8000)
         }
     }
 
     private suspend fun stream(onOpen: () -> Unit) {
-        val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build())
+        val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build()) // i18n-ignore
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->
-                if (!r.isSuccessful) return
+                if (!r.isSuccessful) { runtime.logLine("event stream: HTTP ${r.code}"); return } // i18n-ignore
                 onOpen()
                 connected.value = true
                 generation.value++

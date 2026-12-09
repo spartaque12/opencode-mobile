@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -86,61 +87,60 @@ fun InterruptedBanner(onOpen: (String) -> Unit) {
     }
 }
 
-/** Above the input: open in the preview a site the agent started or wrote. */
+/** What the user closed over the input, per chat, so it doesn't come back with the next frame. */
+object Dismissed {
+    val keys = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    fun has(k: String) = keys[k] == true
+    fun add(k: String) { keys[k] = true }
+}
+
+/**
+ * Above the input: open in the preview a site the agent started or wrote. A dev server is shown only while
+ * it answers (the agent often starts one to check the build and stops it), and a cross puts a chip away.
+ */
 @Composable
 fun PreviewChips(chat: Chat, id: String, nav: Nav) {
     val c = Oc.c
     val targets = remember(chat.messages.size, chat.messages.lastOrNull()?.parts?.size) { previewTargets(chat) }
-    if (targets.isEmpty()) return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        targets.forEach { (label, url) ->
-            Row(
-                Modifier.clip(CircleShape).background(c.surface).border(1.dp, c.border, CircleShape).tap(scale = 0.96f) { nav.push(Route.Preview(url, id)) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Ico(Ic.Play, tint = c.accent, size = 15.dp); Spacer(Modifier.width(7.dp))
-                Txt("Preview $label", size = 14.sp, maxLines = 1)
+        .filter { (_, url) -> !Dismissed.has("preview:$id:$url") }
+    // which addresses answer now; checked again every few seconds while the chat is open
+    val live by androidx.compose.runtime.produceState(emptySet<String>(), targets) {
+        while (true) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { targets.map { it.second }.filter(::answers).toSet() }
+            kotlinx.coroutines.delay(4000)
+        }
+    }
+    val shown = targets.filter { it.second in live }
+    androidx.compose.animation.AnimatedVisibility(
+        shown.isNotEmpty(),
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)),
+        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.TAP, easing = app.ocmobile.ui.theme.Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)),
+    ) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            shown.forEach { (label, url) ->
+                Row(
+                    Modifier.clip(CircleShape).background(c.bg).border(1.dp, c.border, CircleShape),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // a small green dot: it is running right now
+                        androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.ok))
+                        Txt("Preview $label", size = 13.sp, maxLines = 1)
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(30.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add("preview:$id:$url") },
+                        contentAlignment = Alignment.Center,
+                    ) { Ico(Ic.Close, tint = c.textDim, size = 14.dp) }
+                }
             }
         }
     }
 }
 
-/**
- * Roughly what a message will cost: the chat context (already cached), the new text and an average-length reply
- * at the model's prices. If the model counts toward limits, also the share of the 5-hour limit.
- */
-@Composable
-fun CostHint(chat: Chat?, text: String, attachments: Int) {
-    val hint = costHintText(chat, text, attachments) ?: return
-    val c = Oc.c
-    val look = Oc.look.id
-    val mod = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 2.dp)
-    when (look) {
-        "hairline" -> Txt(hint.uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
-        "terminal" -> Txt("~ " + hint.removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
-        "notebook" -> androidx.compose.material3.Text(hint, mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        else -> Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
-    }
+/** Whether something listens at the address: a file preview always does, a dev server only while it runs. */
+private fun answers(url: String): Boolean {
+    val u = android.net.Uri.parse(url)
+    if (u.port == app.ocmobile.data.PhoneBridge.PORT) return true
+    return runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(u.host ?: "127.0.0.1", u.port), 600); true } }.getOrDefault(false)
 }
 
-/** The price of the message being typed ("Free model", "≈ $0.02 · 1.3% of 5h"), or null when there's nothing to show. */
-fun costHintText(chat: Chat?, text: String, attachments: Int): String? {
-    val prefs = Graph.prefs
-    if (!prefs.costHint || text.isBlank()) return null
-    val m = Graph.catalog.model(prefs.providerId, prefs.modelId) ?: return null
-    fun price(k: String) = m.cost?.get(k)?.jsonPrimitive?.doubleOrNull ?: 0.0
-    val pin = price("input"); val pout = price("output"); val pcache = m.cost?.get("cache_read")?.jsonPrimitive?.doubleOrNull ?: pin
-    val hint = if (pin == 0.0 && pout == 0.0) "Free model" else {
-        val replies = chat?.messages?.mapNotNull { it.info.tokens?.takeIf { t -> t.output > 0 } }.orEmpty()
-        val ctxTokens = replies.lastOrNull()?.let { it.input + it.cache.read + it.cache.write + it.output } ?: 12_000L
-        val outAvg = if (replies.isEmpty()) 800L else replies.takeLast(5).map { it.output + it.reasoning }.average().toLong()
-        val newTokens = text.length / 4 + attachments * 1_200
-        val usd = (ctxTokens * pcache + newTokens * pin + outAvg * pout) / 1_000_000.0
-        val counted = prefs.limitProviders.split(',').map { it.trim() }.let { it.isEmpty() || prefs.providerId in it }
-        val share = if (counted && prefs.limit5h > 0) usd / prefs.limit5h * 100 else null
-        "≈ " + Fmt.price(usd) +
-            (share?.let { " · " + (if (it < 0.1) "<" + Fmt.percent(0.1, 1) else Fmt.percent(it, 1)) + " of 5h" } ?: "")
-    }
-    return hint
-}

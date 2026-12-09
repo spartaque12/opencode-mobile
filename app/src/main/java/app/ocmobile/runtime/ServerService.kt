@@ -29,7 +29,7 @@ class ServerService : Service() {
         private const val ID = 1
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("cl0udly", "server service job failed", e) })
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("cl0udly", "server service job failed", e) }) // i18n-ignore
     private var job: Job? = null
     private var wake: PowerManager.WakeLock? = null
 
@@ -76,7 +76,7 @@ class ServerService : Service() {
     private fun createChannel() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "OpenCode server", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, app.ocmobile.data.I18n.t("OpenCode server"), NotificationManager.IMPORTANCE_LOW))
         }
     }
 
@@ -88,10 +88,10 @@ class ServerService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("OpenCode")
-            .setContentText(text)
+            .setContentText(app.ocmobile.data.I18n.t(text))
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, app.ocmobile.data.I18n.t("Stop"), stop).build())
             .build()
     }
 }

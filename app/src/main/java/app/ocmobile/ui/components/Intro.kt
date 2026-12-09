@@ -232,8 +232,8 @@ private fun TerminalIntro(t: Float) {
             val info = seg(t, 0.72f, 0.86f)
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(color = Color(0xFFFAB283))) { append("Build ") }
-                    withStyle(SpanStyle(color = Color(0xFF808080))) { append("· starting the server on this phone…") }
+                    withStyle(SpanStyle(color = Color(0xFFFAB283))) { append(app.ocmobile.data.I18n.t("Build ")) }
+                    withStyle(SpanStyle(color = Color(0xFF808080))) { append(app.ocmobile.data.I18n.t("· starting the server on this phone…")) }
                 },
                 Modifier.graphicsLayer { alpha = info; translationX = (1 - info) * -12.dp.toPx() },
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 13.sp,
@@ -279,7 +279,7 @@ private fun DesktopIntro(t: Float) {
             Row(Modifier.graphicsLayer { alpha = k; translationY = (1 - k) * 10.dp.toPx() }, verticalAlignment = Alignment.Bottom) {
                 Text("OpenCode", fontFamily = Oc.heading, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = c.text)
                 Spacer(Modifier.width(8.dp))
-                Text("Desktop", fontFamily = Oc.heading, fontSize = 26.sp, color = c.textDim)
+                Text("Desktop", fontFamily = Oc.heading, fontSize = 26.sp, color = c.textDim) // i18n-ignore
             }
             Spacer(Modifier.height(22.dp))
             // a thin loading bar, a running segment

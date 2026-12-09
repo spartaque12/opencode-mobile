@@ -38,7 +38,6 @@ Artifacts	Артефакты
 Ask	Спросить
 Ask first	Спрашивать
 Ask from anywhere in the window.	Спросите из любого места окна.
-Ask me. Give me a task.	Спроси меня. Дай задачу.
 A soft note when a message goes, when a reply is done, when you pet the mascot.	Тихий звук, когда сообщение ушло, ответ готов или вы гладите маскота.
 A task	Задача
 At most	Не больше
@@ -80,12 +79,11 @@ Charging	Зарядка
 Charging and low battery	Зарядка и низкий заряд
 Chat	Чат
 Chats	Чаты
-Chat with cl0udly and play ping-pong	Поболтать с cl0udly и сыграть в пинг-понг
 Checking for updates…	Проверяю обновления…
 Classic	Классика
 Clear all memory	Стереть всю память
 Close	Закрыть
-Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	Закрытие окна прячет его, агент продолжает работать. Выйти — через облачко на панели.
+Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	Закрытие окна прячет его, агент продолжает работать. Выйти можно через облачко на панели.
 Cloud wins!	Облачко победило!
 Cloudy with a chance of code.	Облачно, возможен код.
 Code	Код
@@ -96,7 +94,6 @@ Colors, fonts and corners switch right away. Light and dark mode work in every i
 Commits as	Коммиты от имени
 Compact	Сжать
 Compiling thoughts…	Компилирую мысли…
-Computer	Компьютер
 Connected	Подключено
 Connectors	Коннекторы
 Connectors · MCP	Коннекторы · MCP
@@ -113,7 +110,6 @@ Could not open the page	Не получилось открыть страниц�
 Could not save the key	Не получилось сохранить ключ
 Could not start the chat	Не получилось начать чат
 Cream	Кремовый
-Cream & blue	Крем и синий
 Cumulus. Nimbus.	Кучевое. Дождевое.
 Cups	Напёрстки
 Daily	Каждый день
@@ -123,7 +119,6 @@ Default mode	Режим по умолчанию
 Delete	Удалить
 Delete message	Удалить сообщение
 Delete session?	Удалить сессию?
-Describe a task…	Опишите задачу…
 Desktop app	Приложение для ПК
 Desktop notifications while the window is in the background.	Уведомления на рабочем столе, пока окно в фоне.
 Dictate	Диктовать
@@ -139,11 +134,11 @@ Edit	Изменить
 Editing code	Правит код
 Edit task	Изменить задачу
 Effort	Усилие
-Empty uses \$SHELL.	Пусто — используется $SHELL.
+Empty uses \$SHELL.	Пусто: используется $SHELL.
 English	Английский
 English only.	Только английский.
 Errors	Ошибки
-Every message is a card — tidy for long tasks	Каждое сообщение — карточка, удобно для длинных задач
+Every message is a card, tidy for long tasks	Каждое сообщение в своей карточке, удобно для длинных задач
 Explain	Объяснить
 Export	Экспорт
 Export as Markdown	Экспорт в Markdown
@@ -164,15 +159,14 @@ Fork from here	Ответвить отсюда
 Forward	Вперёд
 Free model	Бесплатная модель
 Free models	Бесплатные модели
-Free models work without an account. Sign in to add more models — your keys and memory stay on this phone.	Бесплатные модели работают без аккаунта. Войдите, чтобы добавить больше моделей, — ключи и память останутся на этом телефоне.
+Free models work without an account. Sign in to add more models: your keys and memory stay on this phone.	Бесплатные модели работают без аккаунта. Войдите, чтобы добавить больше моделей: ключи и память останутся на этом телефоне.
 Full	Полностью
 General	Общие
 Go	Вперёд
 Good day for a deploy.	Отличный день для деплоя.
-Gotcha.	Понял.
+Gotcha.	Попался!
 Graphite	Графит
 Graphite, pixel clouds, a little cloud mascot	Графит, пиксельные облака, маленький маскот-облачко
-Graphite, round buttons, a little blue mascot	Графит, круглые кнопки, маленький синий маскот
 Green	Зелёный
 Green top hat	Зелёный цилиндр
 Grr.	Ррр.
@@ -194,9 +188,8 @@ Home	Главная
 How can I help you today?	Чем помочь сегодня?
 How many helpers it may start in one go.	Сколько помощников можно запустить за раз.
 How sessions in a project folder behave.	Как ведут себя сессии в папке проекта.
-Huh? What did I miss?	А? Что я пропустил?
+Huh? What did I miss?	А? Что я пропустило?
 I compiled.	Я скомпилировал.
-Icon matches this interface	Значок под этот интерфейс
 I counted the stars. There are many.	Я посчитало звёзды. Их много.
 I'd make it rain, but your phone is not waterproof.	Я бы пошло дождём, но твой телефон не водонепроницаемый.
 I feel like a tornado.	Чувствую себя торнадо.
@@ -243,7 +236,6 @@ Launch animation	Анимация запуска
 Let's-a go!	Поехали!
 Let's build something	Давай что-нибудь сделаем
 Let's make it work on yours.	Давай заставим работать и у тебя.
-Let's set up	Давай настроим
 Let's talk	Давай поговорим
 Let the phone connect	Разрешить подключение телефона
 Light	Светлая
@@ -262,7 +254,6 @@ Mains	От сети
 Manage models…	Управление моделями…
 Match system	Как в системе
 Memory	Память
-Memory as a graph, plus import and export (a memory zip from Claude works too)	Память в виде графа, плюс импорт и экспорт (подходит и архив памяти из Claude)
 Memory is off in this chat: nothing is read or saved	Память в этом чате выключена: ничего не читается и не сохраняется
 Memory is on in this chat	Память в этом чате включена
 Memory off	Память выкл.
@@ -302,10 +293,9 @@ No artifacts yet	Артефактов пока нет
 No commands	Нет команд
 No connectors yet	Коннекторов пока нет
 No Git	Без Git
-No MCP servers configured. Connectors give the agent extra tools — databases, browsers, docs.	MCP-серверы не настроены. Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
+No MCP servers configured. Connectors give the agent extra tools: databases, browsers, docs.	MCP-серверы не настроены. Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
 No merge conflicts.	Конфликтов слияния нет.
 no model	нет модели
-Nope, I was over here.	Не-а, я было здесь.
 No rain today.	Сегодня без дождя.
 Normal	Обычный
 Normal hides the work in a summary; Verbose shows every step open.	«Обычный» прячет работу в сводку, «Подробный» показывает каждый шаг.
@@ -347,7 +337,7 @@ Opens cl0udly when you log in.	Открывает cl0udly при входе в �
 Open the folder	Открыть папку
 Outfit	Наряд
 Outfits	Наряды
-Paper, serif text, no bubbles — reads like a journal	Бумага, шрифт с засечками, без пузырей — читается как дневник
+Paper, serif text, no bubbles: reads like a journal	Бумага, шрифт с засечками, без пузырей, читается как дневник
 Permissions	Разрешения
 Petted	Погладили
 Phone tools	Инструменты телефона
@@ -370,7 +360,6 @@ Profile	Профиль
 Projects	Проекты
 Providers	Провайдеры
 Providers counted	Учитываемые провайдеры
-Pure black, one-line input, blue voice button	Чистый чёрный, поле в одну строку, синяя кнопка голоса
 Purrr…	Мррр…
 Quick entry	Быстрый ввод
 Quit	Выйти
@@ -444,7 +433,6 @@ Shift+Enter	Shift+Enter
 Shortcuts	Сочетания клавиш
 Shorter replies and fewer tokens; re-reads its edits and runs the checks before handing work back.	Ответы короче, токенов меньше; перечитывает свои правки и запускает проверки, прежде чем отдать работу.
 Show files the agent edits	Показывать файлы, которые правит агент
-Show me around	Покажи, что тут есть
 Show me the prompt.	Покажи промпт.
 Show on the home screen	Показывать на главном экране
 Show steps	Показать шаги
@@ -480,10 +468,8 @@ Switch the model right from the composer.	Меняйте модель прямо
 System	Системный
 Take me with you.	Возьми меня с собой.
 Tap, hold, pet or shake the phone	Тыкни, подержи, погладь или потряси телефон
-Tap, hold, pet or shake — try it here.	Тыкни, подержи, погладь или потряси — попробуй здесь.
-Taps, pets and ping-pong	Тыки, поглаживания и пинг-понг
-Tap the ghost for a chat that leaves no trace.	Нажмите на привидение — чат, который не оставит следов.
-Tap to start, then repeat after me.	Нажми, чтобы начать, и повторяй за мной.
+Tap, hold, pet or shake: try it here.	Тыкни, подержи, погладь или потряси: попробуй здесь.
+Tap the ghost for a chat that leaves no trace.	Нажмите на привидение: чат, который не оставит следов.
 TASK INTERRUPTED	ЗАДАЧА ПРЕРВАНА
 Tasks run while the app and the server are alive. The app keeps its server running in the background.	Задачи идут, пока живы приложение и сервер. Приложение держит свой сервер в фоне.
 Teal	Бирюзовый
@@ -494,21 +480,20 @@ Tests: let's find out.	Тесты: сейчас узнаем.
 Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
-The agent runs in a Linux container (Ubuntu via proot) right on your device — no computer needed. 	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве — компьютер не нужен. 
-The assistant is cl0udly	Ассистент — cl0udly
+The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. 	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. 
+The assistant is cl0udly	Ассистент: cl0udly
 The cloud is fine.	С облачком всё в порядке.
-The cloud is just someone else's phone.	Облако — это просто чужой телефон.
-The floor is lava.	Пол — это лава.
+The cloud is just someone else's phone.	Облако это просто чужой телефон.
+The floor is lava.	Пол это лава.
 The launcher may take a few seconds to refresh the icon.	Лаунчеру может понадобиться несколько секунд, чтобы обновить значок.
-The main agent decides how many helpers a task needs and which model each one uses. Simple tasks get none.	Главный агент сам решает, сколько помощников нужно задаче и на какой модели каждый. Простым задачам — ни одного.
+The main agent decides how many helpers a task needs and which model each one uses. Simple tasks get none.	Главный агент сам решает, сколько помощников нужно задаче и на какой модели каждый. Простым задачам ни одного.
 The main agent splits each task between your sub-agents, runs them in parallel, then checks and combines their work.	Главный агент делит задачу между вашими субагентами, запускает их параллельно, потом проверяет и собирает их работу.
 The page didn't open	Страница не открылась
 There is no try-catch.	Нет никакого try-catch.
-The server listens on the local network with its password. The QR is in the Context panel.	Сервер слушает локальную сеть со своим паролем. QR-код — на панели «Контекст».
+The server listens on the local network with its password. The QR is in the Context panel.	Сервер слушает локальную сеть со своим паролем. QR-код на панели «Контекст».
 The task was interrupted	Задача прервана
 The terminal has you.	Терминал нашёл тебя.
 The window keeps Claude desktop's frame; a look repaints it and changes fonts and messages.	Окно сохраняет рамку Claude desktop; вид перекрашивает его и меняет шрифты и сообщения.
-Thinking	Думает
 this computer	этот компьютер
 This permanently removes the conversation and its history.	Разговор и его история будут удалены навсегда.
 this project	этот проект
@@ -551,9 +536,6 @@ Want me to clean it up?	Прибраться?
 Want one?	Хочешь?
 Warm	Тёплый
 Was I snoring?	Я храпело?
-Watch…	Смотри…
-Watch closely…	Смотри внимательно…
-Watch where I hide. Tap to start.	Смотри, куда я спрячусь. Нажми, чтобы начать.
 Weekly	Каждую неделю
 Welcome to my room.	Добро пожаловать в мою комнату.
 What are we building today?	Что строим сегодня?
@@ -568,7 +550,6 @@ What's the plan?	Какой план?
 What's up?	Как дела?
 What the agent can use besides its own tools: connectors (MCP servers), skills, commands and agents.	Что агент может использовать кроме своих инструментов: коннекторы (MCP-серверы), навыки, команды и агентов.
 What to remember	Что запоминать
-Where am I?	Где я?
 While the agent works (systemd-inhibit).	Пока агент работает (systemd-inhibit).
 Whisper guesses it each time: any language, a few seconds slower.	Whisper угадывает язык каждый раз: любой язык, на пару секунд медленнее.
 Whoa… the sky is spinning.	Ох… небо кружится.
@@ -588,7 +569,6 @@ Writing	Пишет
 Yes, delete all notes	Да, удалить все заметки
 You	Вы
 You came to visit!	Ты пришёл в гости!
-You found me! Faster now.	Нашёл! Теперь быстрее.
 Your cl0udly	Ваш cl0udly
 your computer	ваш компьютер
 You're up to date	У вас последняя версия
@@ -608,7 +588,6 @@ Nothing has happened in this chat yet.	В этом чате пока ничег�
 Attached files	Прикреплены файлы
 Thinking	Думает
 now	сейчас
-Talk with cl0udly	Поговорить с cl0udly
 Listening…	Слушаю…
 Thinking…	Думаю…
 Tap to interrupt	Нажми, чтобы перебить
@@ -641,7 +620,7 @@ Chats and memory move between the phone and the computer by themselves when you'
 Remember this? cards: the agent offers what it heard about you, you decide	Карточки «Запомнить это?»: агент предлагает услышанное о тебе, решаешь ты
 Sub-agents work as a team: add them in the model picker and in +, they know the whole conversation	Саб-агенты работают командой: добавляй их в выборе модели и в «+», они знают весь разговор
 Memory as a graph, plus import and export (a memory zip from Claude works too)	Память в виде графа, плюс импорт и экспорт (подходит и архив памяти из Claude)
-Photos, videos and audio from the agent show as small tiles; code and headings look like in Claude	Фото, видео и аудио от агента — маленькими плитками; код и заголовки как в Claude
+Photos, videos and audio from the agent show as small tiles; code and headings look like in Claude	Фото, видео и аудио от агента маленькими плитками; код и заголовки как в Claude
 OpenCode updates itself, and you can go back to the previous version in Server settings	OpenCode обновляется сам, а в настройках сервера можно вернуть прошлую версию
 A dot on the menu breathes while the agent works and turns blue when the task is done	Точка на меню мерцает, пока агент работает, и становится синей, когда задача готова
 Russian and English, voice talk with the cloud, a task timeline and limit warnings	Русский и английский, голосовой разговор с облачком, таймлайн задачи и предупреждения о лимитах
@@ -652,9 +631,8 @@ The input has a thin frame and one button, grows smoothly and keeps a draft in e
 Code in replies: line numbers, highlighting, copy, save and preview	Код в ответах: номера строк, подсветка, копирование, сохранение и просмотр
 Search finds words inside messages, whatever the letter case	Поиск находит слова внутри сообщений, в любом регистре
 A deleted chat can be brought back, and errors say what to do	Удалённый чат можно вернуть, а ошибки подсказывают, что делать
-Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Исправлено: ошибка «OK» и съеденный бесплатный лимит GitHub Copilot, сломанные ответы GPT-OSS
 The chat stays where you left it when you scroll up a little	Чат остаётся на месте, если чуть прокрутить вверх
-Memory is off — OpenCode neither reads nor saves it	Память выключена: OpenCode её не читает и не сохраняет
+Memory is off: OpenCode neither reads nor saves it	Память выключена: OpenCode её не читает и не сохраняет
 AMOLED black	Чёрный AMOLED
 Pure black in the dark theme	Чистый чёрный в тёмной теме
 Pure black in the dark theme, for OLED screens.	Чистый чёрный в тёмной теме, для OLED-экранов.
@@ -686,7 +664,6 @@ Run commands	Выполнять команды
 Open web pages	Открывать сайты
 Allow	Можно
 Never	Нельзя
-Saving…	Сохраняю…
 Profiles	Профили
 Save the current setup	Сохранить текущую настройку
 The model, agent and permission mode you use now	Модель, агент и режим разрешений, что сейчас выбраны
@@ -737,8 +714,6 @@ Changes, commit, pull and push in this chat's folder	Изменения, ком�
 Tasks	Задачи
 No tasks yet	Задач пока нет
 Time as HH:MM	Время в виде ЧЧ:ММ
-Look and feel	Внешний вид
-Fonts, spacing, chat background, quick replies	Шрифты, интервалы, фон чата, быстрые фразы
 Replies	Ответы
 Reply font	Шрифт ответов
 The look's own	Как в оформлении
@@ -752,39 +727,21 @@ Tight	Плотный
 Loose	Свободный
 Space between messages	Расстояние между сообщениями
 Roomy	Просторно
-Chat background	Фон чата
-Pick a picture	Выбрать картинку
-Change the picture	Сменить картинку
-Shown behind the chat, covered so text stays readable	Лежит под чатом, притушена, чтобы текст читался
 Shown behind the chat, covered so text stays readable.	Лежит под чатом, притушена, чтобы текст читался.
-How much it's covered	Насколько притушить
-Remove the picture	Убрать картинку
 Picture	Картинка
 Pick	Выбрать
 Change	Сменить
 Remove	Убрать
-Quick replies	Быстрые фразы
 Above the input	Над полем ввода
-One tap sends a phrase you use often	Одно нажатие отправляет частую фразу
 One click sends a phrase you use often.	Один клик отправляет частую фразу.
 One per line	По одной в строке
 Explain simpler	Объясни проще
 Fix it	Исправь
-Share the look	Поделиться оформлением
-Copy theme	Скопировать тему
-Paste theme	Вставить тему
 Theme as text	Тема текстом
-Interface, colors, fonts and spacing as text to send	Оформление, цвета, шрифты и интервалы текстом, чтобы отправить
-Interface, colors, fonts and spacing, to send or to keep.	Оформление, цвета, шрифты и интервалы — отправить или сохранить.
-Apply a theme someone sent you	Применить тему, которую прислали
-Theme applied	Тема применена
+Interface, colors, fonts and spacing, to send or to keep.	Оформление, цвета, шрифты и интервалы: отправить или сохранить.
 Theme copied	Тема скопирована
-The clipboard has no cl0udly theme	В буфере обмена нет темы cl0udly
 Paste	Вставить
 Reflect	Итоги
-Past week	Последняя неделя
-Past month	Последний месяц
-Past year	Последний год
 No chats in this time yet. Come back after a few.	За это время чатов ещё нет. Загляните, когда наберётся несколько.
 Your time with cl0udly	Ваше время с cl0udly
 Most active day	Самый активный день
@@ -808,7 +765,6 @@ Thursday	Четверг
 Friday	Пятница
 Saturday	Суббота
 Layout	Раскладка
-Tabs, chat groups, the + menu, files under replies	Вкладки, группы чатов, меню «+», файлы под ответами
 Tabs at the bottom	Вкладки внизу
 Show tabs	Показывать вкладки
 The side menu still opens every section	Боковое меню всё равно открывает любой раздел
@@ -821,7 +777,6 @@ By state	По состоянию
 By folder	По папкам
 No groups	Без групп
 Side menu	Боковое меню
-Sections, Reflect among them, and what the list shows	Разделы, в том числе «Итоги», и что показывает список
 Message field	Поле ввода
 The + button	Кнопка «+»
 A small menu, the rest under More	Маленькое меню, остальное в «Ещё»
@@ -831,7 +786,7 @@ Full sheet	Полная шторка
 Folder and branch above it	Папка и ветка над ним
 In code chats; a tap opens Git	В чатах с кодом; нажатие открывает Git
 Hold the mic to dictate	Удерживать микрофон для диктовки
-Let go and the words go into the field	Отпустите — и текст встанет в поле
+Let go and the words go into the field	Отпустите, и текст встанет в поле
 Replies and search	Ответы и поиск
 Changed files under a reply	Изменённые файлы под ответом
 A Files button that lists and opens them	Кнопка «Файлы» со списком, каждый открывается
@@ -853,7 +808,6 @@ Wrap long lines	Переносить длинные строки
 Yesterday	Вчера
 Earlier	Раньше
 Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft	Большая починка: ошибка 413 с Pollinations, вылеты, поле ввода прятало черновик
-Reflect: your time with cl0udly over a week, a month or a year	Reflect: твоё время с cl0udly за неделю, месяц или год
 Tabs at the bottom, chats grouped by day, state or folder, a small + menu	Вкладки снизу, чаты по дням, состоянию или папкам, маленькое меню +
 A Files button under a reply; folder and branch above the input in code chats	Кнопка «Файлы» под ответом; папка и ветка над полем в чатах с кодом
 Hold the mic to dictate; code wrap, + and − in changes, text size	Удерживай микрофон, чтобы диктовать; перенос строк в коде, + и − в правках, размер текста
@@ -861,7 +815,6 @@ Your own server, agent editing, profiles, integrations, plots, edit or undo a me
 All of it is in Settings → Layout, each one can be turned off	Всё это в Настройки → Раскладка, любое можно выключить
 Alternative Claude	Alternative Claude
 The new Claude app, one to one	Новое приложение Claude один в один
-Type or hold to talk	Пиши или удерживай, чтобы говорить
 Reply or hold to talk	Ответь или удерживай, чтобы говорить
 Let's noodle	Давай подумаем
 What needs fixing?	Что починить?
@@ -915,12 +868,8 @@ Files the agent wrote show up in Artifacts even without git	Файлы, кото
 100% chance of shipping.	100% вероятность релиза.
 5-hour limit	Лимит 5 часов
 99%. Your turn.	99%. Твой ход.
-A bit about you	Немного о тебе
 A button to jump down in a chat, and a bar when an update is out	Кнопка перехода вниз в чате и плашка, когда вышло обновление
 A code arrives in your inbox	Код приходит на твою почту.
-A hint under the message field	Подсказка под полем сообщения
-A light tap when you press things	Лёгкий тактильный отклик при нажатии
-A little cloud that lives on your phone. I write code, run it and chat with you — all right here, no computer needed.	Маленькое облачко, которое живёт в твоём телефоне. Я пишу код, запускаю его и общаюсь с тобой: всё прямо здесь, компьютер не нужен.
 A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Долгий веб-поиск: модель открывает сайт за сайтом, пока не найдёт ответ или не достигнет твоих лимитов. В чате видно планету и карточка для каждой страницы, и ты можешь управлять процессом. Бета.
 API key	API-ключ
 API key (leave empty if none)	API-ключ (оставь пустым, если нет)
@@ -932,14 +881,11 @@ Add to memory	Добавить в память
 Agent at work	Агент работает
 Agent needs your OK	Агенту нужно твоё согласие
 All of them	Все
-All of this lives in Settings too — change it whenever you like.	Всё это живёт и в Настройках: меняй, когда захочешь.
-All optional. Each one makes a feature work — you can change them later in Android settings.	Всё по желанию. Каждый пункт включает какую-то функцию: позже их можно изменить в настройках Android.
 All shelves are deleted. This cannot be undone.	Все полки удалены. Это необратимо.
 All your base	Вся твоя база
 Allow installs	Разрешить установки
-Allow location	Разрешить геолокацию
 Allow once	Разрешить один раз
-Almost there — it opens as soon as setup finishes.	Почти готово: приложение откроется, как только завершится настройка.
+Almost there. It opens as soon as setup finishes.	Почти готово: приложение откроется, как только завершится настройка.
 Also run commands	Также запускать команды
 Also save as a file	Также сохранить как файл
 And the odd autumn sneeze	И случайный осенний чих
@@ -947,7 +893,6 @@ Android asks once to let OpenCode install updates.	Android один раз сп�
 Android refused the update	Android отказал в обновлении
 Android refused to create the file	Android отказал в создании файла
 Answers, progress on the lock screen and Allow / Deny buttons	Ответы, прогресс на экране блокировки и кнопки «Разрешить» / «Запретить»
-Any icon can still be picked in Settings → App icon	Любую иконку всё равно можно выбрать в Настройках → Иконка приложения
 Applied to every session you start. Auto-edit lets the agent change files but asks before shell commands and web access.	Применяется к каждой сессии, которую ты начинаешь. Авто-правка позволяет агенту изменять файлы, но спрашивает перед shell-командами и веб-доступом.
 Artifacts collects the files OpenCode wrote for you.	Artifacts собирает файлы, которые OpenCode написал для тебя.
 Ask anything	Спроси что угодно
@@ -956,7 +901,7 @@ Ask me questions to find a gift idea	Задавай мне вопросы, чт�
 Attach file	Прикрепить файл
 Attach image	Прикрепить изображение
 Attach photo	Прикрепить фото
-Attach screenshots and photos — OpenCode can read them.	Прикрепляй скриншоты и фото: OpenCode может их читать.
+Attach screenshots and photos: OpenCode can read them.	Прикрепляй скриншоты и фото: OpenCode может их читать.
 Attach server log	Прикрепить лог сервера
 Auto-edit	Авто-правка
 Autocompact buffer	Автосжатие буфера
@@ -966,7 +911,6 @@ Best ping-pong rally	Лучший розыгрыш в пинг-понге
 Beta · in the model menu	Бета · в меню модели
 Beta · off	Бета · выкл
 Beta · searches the web for a long time	Бета · долго ищет в сети
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to \"make a Telegram bot integration\" and it appears here.	Боты и мосты: бот Telegram или Discord, который отвечает с помощью твоего агента, вебхук, что угодно. Их чаты отображаются в списке чатов с историей. Попроси cl0udly "сделай интеграцию с Telegram-ботом", и она появится здесь.
 Brackets balanced. Go.	Скобки сбалансированы. Поехали.
 Build · pickle	Сборка · pickle
 Built in	Встроенный
@@ -1015,7 +959,7 @@ Context compacted	Контекст сжат
 Context window	Окно контекста
 Continue with GitHub	Продолжить с GitHub
 Continue with Google	Продолжить с Google
-Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём выполни это: запустится OpenCode и покажет QR-код:
+Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём выполни это: запустится OpenCode и покажет QR-код:
 Copilot doesn't offer this model on your plan. Pick another one.	Copilot не предлагает эту модель на твоём тарифе. Выбери другую.
 Copilot · free plan	Copilot · бесплатный тариф
 Copilot's free limit for this month is used up.	Бесплатный лимит Copilot на этот месяц исчерпан.
@@ -1023,7 +967,6 @@ Copilot's free models	Бесплатные модели Copilot
 Copy all	Скопировать всё
 Copy and open GitHub	Скопировать и открыть GitHub
 Copying the backup	Копируем резервную копию
-Cost before sending	Стоимость перед отправкой
 Could not import	Не удалось импортировать
 Could not reach GitHub	Не удалось связаться с GitHub
 Could not read the file	Не удалось прочитать файл
@@ -1041,20 +984,18 @@ Couldn't start it	Не удалось запустить
 Couldn't undo	Не удалось отменить
 Create in chat	Создать в чате
 Creating a key for this phone… If nothing happens, tap “Create API Key”.	Создаю ключ для этого телефона… Если ничего не произойдёт, нажми “Create API Key”.
-Default (serif headings)	По умолчанию (засечки для заголовков)
 Default (serif replies)	По умолчанию (засечки для ответов)
 Delete shelf	Удалить полку
 Deletes Ubuntu and everything inside it	Удаляет Ubuntu и всё внутри
 Deny	Запретить
 Describe it, OpenCode writes it	Опиши, а OpenCode напишет
 Developer options → turn on “Disable child process restrictions”	Параметры разработчика → включи “Disable child process restrictions”
-Dictation and voice mode	Диктовка и голосовой режим
 Directions at once	Направления сразу
 Display size	Размер экрана
 Do a barrel roll,	Сделай бочку,
 Do or do not.	Делай или не делай.
 Don't kill the server in background	Не убивай сервер в фоне
-Done — the button is blue.	Готово: кнопка синяя.
+Done, the button is blue.	Готово: кнопка синяя.
 Download/OpenCode	Загрузки/OpenCode
 E.g. Use when I ask for a cover letter or a CV	Например: используй, когда я прошу сопроводительное письмо или резюме
 EEE h:mm a	EEE h:mm a
@@ -1063,7 +1004,6 @@ Edit files freely, ask before commands and web	Редактируй файлы �
 Edit limits	Изменить лимиты
 Edit your message	Редактировать сообщение
 Edited a file	Изменён файл
-Editing message — session rewinds to it	Редактирование сообщения: сессия отматывается к нему
 Enter the address	Введи адрес
 Enter this code on GitHub	Введи этот код на GitHub
 Estimated until the first reply comes in.	Оценка до первого ответа.
@@ -1072,7 +1012,7 @@ Exempt the app from battery optimization	Исключи приложение и�
 Explain something like I'm new to it	Объясни, как новичку
 Explain what this repo does	Объясни, что делает этот репозиторий
 Extra large	Очень крупный
-Fastest — done inside the app	Быстрее всего: выполняется внутри приложения
+Fastest, done inside the app	Быстрее всего: выполняется внутри приложения
 File edits	Изменения файлов
 Files that OpenCode creates in your sessions will show up here.	Файлы, которые OpenCode создаёт в твоих сессиях, появятся здесь.
 Find and fix a bug in my project	Найди и исправь баг в моём проекте
@@ -1080,14 +1020,12 @@ Find it in the OpenCode console under API Keys. It starts with “sk-”.	Най
 Finish in your browser	Заверши в браузере
 First rule of cl0udly:	Первое правило cl0udly:
 Fit more on the screen	Больше на экране
-Fixed: the \"OK\" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Исправлено: ошибка \"OK\" и исчерпанный бесплатный лимит с GitHub Copilot, сломанные ответы от GPT-OSS
+Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Исправлено: ошибка "OK" и исчерпанный бесплатный лимит с GitHub Copilot, сломанные ответы от GPT-OSS
 Folder name	Название папки
-Font style	Стиль шрифта
-For big tasks I can call helpers and run them in parallel. And I can remember what matters to you — only if you want.	Для больших задач я могу вызывать помощников и запускать их параллельно. И я могу помнить, что для тебя важно, только если захочешь.
 Free access depends on your Copilot plan; GitHub has a free one.	Бесплатный доступ зависит от твоего тарифа Copilot; у GitHub есть бесплатный.
 Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.	Бесплатные модели делят один лимит на интернет-соединение. Войди через GitHub или Google, чтобы получить собственный бесплатный лимит.
 Free models share one daily limit per network. Connect more providers in Settings → Providers.	Бесплатные модели делят один дневной лимит на сеть. Подключи больше провайдеров в Настройки → Провайдеры.
-Free models work without one. Sign in to unlock more — keys stay on this phone.	Бесплатные модели работают без ключа. Войди, чтобы открыть больше: ключи остаются на этом телефоне.
+Free models work without one. Sign in to unlock more: keys stay on this phone.	Бесплатные модели работают без ключа. Войди, чтобы открыть больше: ключи остаются на этом телефоне.
 Free space	Свободное место
 Free usage	Бесплатное использование
 Frees up in	Освободится через
@@ -1105,34 +1043,27 @@ GitHub didn't accept the sign-in. Sign in to GitHub again in the model list.	Git
 GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.	GitHub открылся в твоём браузере. Вставь или введи код там и подтверди. Этот экран продолжит сам.
 GitHub sign-in failed	Вход через GitHub не удался
 GitHub sign-in is for the server on this phone. On a computer, sign in there with gh auth login.	Вход через GitHub нужен для сервера на этом телефоне. На компьютере войди там командой gh auth login.
-Give it a hand	Помоги ему
 Go deeper	Глубже
 Goes to the inbox; OpenCode files it onto the right shelf in your next chat.	Попадает во входящие; OpenCode разложит его по нужным полкам в твоём следующем чате.
 Google AI Studio	Google AI Studio
 Google doesn't allow signing in inside apps, so this one takes a short detour.	Google не разрешает вход внутри приложений, поэтому здесь небольшой обход.
-Got a computer?	Есть компьютер?
 Groq Console	Groq Console
 HH:mm	HH:mm
 HH:mm:ss	HH:mm:ss
 Hakuna matata.	Акуна матата.
 Hand-picked top models, checked to work well with the agent.	Отобранные вручную лучшие модели, проверенные на совместимость с агентом.
 Haptic feedback	Тактильный отклик
-Hats, snow and confetti on the right days	Шляпы, снег и конфетти в нужные дни
 Have you tried turning it off	Пробовал выключить?
 Help me choose between two options	Помоги выбрать из двух вариантов
-Hi! I'm cl0udly.	Привет! Я cl0udly.
 Hi! This is how I'll read replies aloud.	Привет! Так я буду читать ответы вслух.
 Hi, I'm OpenCode	Привет, я OpenCode
 Higher effort means more thorough responses, but takes longer and uses your limits faster.	Больше усилий: ответы подробнее, но дольше и быстрее тратятся лимиты.
-Holiday outfits	Праздничные наряды
 How it should work, added to OpenCode's own prompt	Как это должно работать, добавлено в собственный промпт OpenCode
 I already have an API key	У меня уже есть API-ключ
 I came, I saw,	Пришёл, увидел,
-I don't work alone.	Я не работаю в одиночку.
 I live in Kraków and work nights	Я живу в Кракове и работаю по ночам
 I understand	Понятно
 Icon by chat kind	Иконка по типу чата
-Icon on your home screen	Иконка на главном экране
 Import file	Импортировать файл
 In memory	В памяти
 In messages	В сообщениях
@@ -1143,22 +1074,18 @@ Installs git and the GitHub CLI in Ubuntu, about 30 MB.	Устанавливае
 Is this just a prompt?	Это просто промпт?
 Is this the real life?	Это реальная жизнь?
 It happens with some free models. Try again, or pick another model.	Так бывает с некоторыми бесплатными моделями. Попробуй ещё раз или выбери другую модель.
-It knows its name and where it lives; names its real model when asked	Знает своё имя и где живёт; называет свою реальную модель, если спросить
 It only reads pages unless you allow more in settings.	Он только читает страницы, если не разрешишь больше в настройках.
 Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.	Его ключ или вход удаляется с телефона, а его модели уходят из списка моделей. Чаты остаются.
-Just ask in a chat: \"clone my repo …\", \"fix the bug and push\", \"open a PR\".	Просто попроси в чате: \"clone my repo …\", \"fix the bug and push\", \"open a PR\".
-Just ask.	Просто попроси.
+Just ask in a chat: "clone my repo …", "fix the bug and push", "open a PR".	Просто попроси в чате: "clone my repo …", "fix the bug and push", "open a PR".
 Keep CPU awake while running	Держи CPU активным во время работы
 Keep it private: it holds your sign-ins.	Это приватно: здесь хранятся твои входы.
 Keep working in the background	Продолжай работать в фоне
 Keep your friends close	Держи друзей близко
-Keeps short notes about you and your projects on this phone, so you don't repeat yourself. You can see and delete everything.	Хранит короткие заметки о тебе и твоих проектах на этом телефоне, чтобы ты не повторялся. Ты можешь всё просмотреть и удалить.
 Last lines, passwords and keys removed	Последние строки, пароли и ключи удалены
 Let OpenCode choose	Пусть OpenCode выберет
 Let OpenCode use this phone	Пусть OpenCode использует этот телефон
 Let OpenCode work with your repos	Пусть OpenCode работает с твоими репозиториями
 Let the model decide	Пусть модель решает
-Let's be friends.	Давай дружить.
 Limits (USD)	Лимиты (USD)
 Limits estimated on this device.	Лимиты оцениваются на этом устройстве.
 Live long	Живи долго
@@ -1172,10 +1099,8 @@ MCP tools	MCP-инструменты
 Make a packing list for a trip	Составь список вещей для поездки
 Make a small web page with a button	Сделай небольшую веб-страницу с кнопкой
 Make a tiny game I can play here	Сделай крошечную игру, в которую можно играть здесь
-Make it yours	Сделай своим
 Makes changes and runs commands	Вносит изменения и запускает команды
 Manage skills	Управление навыками
-Mascot, outfits and games	Маскот, наряды и игры
 May the source	Да пребудет с тобой исходник
 Mega search  beta	Мегапоиск  beta
 Mega search cancelled	Мегапоиск отменён
@@ -1191,7 +1116,6 @@ Name, e.g. Reviewer	Имя, напр. Ревьюер
 Name, e.g. code-reviewer	Имя, напр. code-reviewer
 Name, e.g. reviewer	Имя, напр. reviewer
 Name, when to use, steps	Имя, когда использовать, шаги
-Needed for the location tool	Нужно для инструмента геолокации
 Needs Remote Control on the computer	Нужен Remote Control на компьютере
 Needs input	Нужен ввод
 Never open	Никогда не открывать
@@ -1206,7 +1130,7 @@ Next up	Дальше
 Night sky, pixel clouds, a little cloud mascot	Ночное небо, пиксельные облака, маленький облачный маскот
 No AI co-authors	Без ИИ-соавторов
 No SKILL.md in the archive	В архиве нет SKILL.md
-No account — free models right away	Нет аккаунта: бесплатные модели сразу
+No account, free models right away	Нет аккаунта: бесплатные модели сразу
 No chats yet	Пока нет чатов
 No code sessions yet. Chats are in the menu; pick a project to start coding.	Пока нет сессий кода. Чаты в меню; выбери проект, чтобы начать кодить.
 No computer on this network	В этой сети нет компьютера
@@ -1224,22 +1148,20 @@ No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.	
 No usage yet	Пока нет использования
 No voices for this language. Install them in Android settings → Text-to-speech.	Для этого языка нет голосов. Установи их в настройках Android → Синтез речи.
 None yet. They live in ~/.config/opencode/integrations inside the environment.	Пока нет. Они живут в ~/.config/opencode/integrations внутри окружения.
-Not loaded into every chat — OpenCode opens a note when the project comes up.	Не загружается в каждый чат: OpenCode открывает заметку, когда появляется проект.
+Not loaded into every chat: OpenCode opens a note when the project comes up.	Не загружается в каждый чат: OpenCode открывает заметку, когда появляется проект.
 Not signed in	Не выполнен вход
 Not valid JSON object	Невалидный объект JSON
 Nothing here	Здесь ничего нет
-Nothing is saved between chats. You can turn memory on later.	Между чатами ничего не сохраняется. Ты можешь включить память позже.
-Nothing picked — OpenCode files facts on any topic.	Ничего не выбрано: OpenCode сохраняет факты по любой теме.
+Nothing picked: OpenCode files facts on any topic.	Ничего не выбрано: OpenCode сохраняет факты по любой теме.
 Nothing remembered yet	Пока ничего не запомнено
 Nothing saved yet.	Пока ничего не сохранено.
 Notices lasting facts and saves them	Замечает постоянные факты и сохраняет их
 Notify when it's done	Уведомить, когда будет готово
 Once the agent answers, each model's cost shows up here.	Как только агент ответит, здесь появится стоимость каждой модели.
-One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.	Один аккаунт, один ключ: он открывает оба плана. Ты платишь напрямую OpenCode; ключ остаётся на этом телефоне.
+One account, one key that unlocks both plans. You pay OpenCode directly; the key stays on this phone.	Один аккаунт, один ключ: он открывает оба плана. Ты платишь напрямую OpenCode; ключ остаётся на этом телефоне.
 One does not simply	Нельзя просто так
 One file with everything: chats, sign-ins, memory, skills, projects, GitHub and your settings. Restore it on another phone or after reinstalling.	Один файл со всем: чаты, входы, память, навыки, проекты, GitHub и твои настройки. Восстанови его на другом телефоне или после переустановки.
 Only images and text files can be sent to a remote device	На удалённое устройство можно отправлять только изображения и текстовые файлы
-Only when you ask OpenCode where you are	Только когда ты спрашиваешь OpenCode, где ты находишься
 Open API Keys and create a key	Открой API Keys и создай ключ
 Open GitHub	Открыть GitHub
 Open a chat to see what fills its context.	Открой чат, чтобы увидеть, что заполняет его контекст.
@@ -1263,7 +1185,6 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	OpenCode нужно твоё согласие
 OpenCode on it will work from this phone: chats, code and files.	OpenCode на нём будет работать с этого телефона: чаты, код и файлы.
 OpenCode on this phone	OpenCode на этом телефоне
-OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.	OpenCode работает на этом телефоне, поэтому может и действовать на нём: напоминать тебе, ставить будильник, читать или заполнять буфер обмена, фотографировать, определять, где ты находишься, класть файлы в «Загрузки» и показывать сайты, которые он собирает.
 OpenCode · Desktop	OpenCode · Desktop
 OpenCode · Terminal	OpenCode · Terminal
 Opening the installer…	Открываем установщик…
@@ -1272,7 +1193,7 @@ Opens your browser for a moment	На мгновение открывает тв�
 Or enter it by hand:	Или введи вручную:
 Other providers	Другие провайдеры
 Outside the project	Вне проекта
-PROOT_NO_SECCOMP — try if crashes happen on your phone	PROOT_NO_SECCOMP: попробуй, если на телефоне падает
+PROOT_NO_SECCOMP: try it if crashes happen on your phone	PROOT_NO_SECCOMP: попробуй, если на телефоне падает
 Packing chats, memory, skills and projects	Упаковка чатов, памяти, навыков и проектов
 Pages can contain text written to trick the model.	На страницах может быть текст, написанный, чтобы обмануть модель.
 Paper and ink, flat, the little cloud	Бумага и чернила, плоский, маленькое облако
@@ -1286,9 +1207,7 @@ Paste your key	Вставь свой ключ
 Pay as you go	Оплата по мере использования
 Permission needed	Нужно разрешение
 Permissions decide what OpenCode may change without asking.	Разрешения определяют, что OpenCode может менять без спроса.
-Pet me	Погладь меня
 Pick it there before you send	Выбери это там перед отправкой
-Picked by you	Выбрано тобой
 Pictures/OpenCode	Картинки/OpenCode
 Pinned on top	Закреплено сверху
 Plan mode	Режим плана
@@ -1310,7 +1229,6 @@ Reads and plans, doesn't change files	Читает и планирует, не �
 Recent chats	Недавние чаты
 Remember me	Запомни меня
 Remember you across chats	Помнить тебя между чатами
-Reminders, alarms, clipboard, camera, Downloads	Напоминания, будильники, буфер обмена, камера, Загрузки
 Remove device	Удалить устройство
 Replies (channel)	Ответы (канал)
 Reply in Russian. Prefer small diffs. Ask before big refactors.	Отвечай на русском. Предпочитай небольшие диффы. Спрашивай перед крупным рефакторингом.
@@ -1322,7 +1240,6 @@ Restore this backup?	Восстановить эту резервную копи
 Restored. Restarting…	Восстановлено. Перезапуск…
 Retry setup	Повторить настройку
 Run everything without asking	Запускать всё без спроса
-Run one command on it and scan the QR code in Remote devices — then I work there too, right from this phone.	Выполни одну команду на нём и отсканируй QR-код в «Удалённых устройствах»: тогда я буду работать и там, прямо с этого телефона.
 Run: / Edit / Open / Work outside the project:	Запуск: / Правка / Открытие / Работа вне проекта:
 Same as the chat	Как в чате
 Save as file	Сохранить как файл
@@ -1334,27 +1251,25 @@ Saved to Download/OpenCode	Сохранено в Загрузки/OpenCode
 Saved to Downloads/OpenCode	Сохранено в Загрузки/OpenCode
 Saved to Pictures/OpenCode	Сохранено в Картинки/OpenCode
 Saving to Downloads	Сохранение в Загрузки
-Say \"remember that…\" in a chat, or add a fact below. I'll ask before keeping anything.	Скажи «помни, что…» в чате или добавь факт ниже. Я спрошу, прежде чем что-либо сохранить.
-Say \"remember that…\" — OpenCode keeps it on a memory shelf.	Скажи «помни, что…»: OpenCode сохранит это на полку памяти.
+Say "remember that…" in a chat, or add a fact below. I'll ask before keeping anything.	Скажи «помни, что…» в чате или добавь факт ниже. Я спрошу, прежде чем что-либо сохранить.
+Say "remember that…" and OpenCode keeps it on a memory shelf.	Скажи «помни, что…»: OpenCode сохранит это на полку памяти.
 Scan QR code	Сканировать QR-код
 Search at the bottom	Поиск внизу
 Search chats and memory	Поиск по чатам и памяти
 Search providers	Поиск по провайдерам
 Search skills	Поиск по навыкам
 Searches the web for a long time, up to your limits	Ищет в интернете долго, в пределах твоих лимитов
-Sections and chats it shows	Разделы и чаты, которые он показывает
 See all →	Смотреть все →
 Send failed	Отправка не удалась
 Send it again whenever you like.	Отправь снова, когда захочешь.
-Sent, done, the mascot	Отправлено, готово, маскот
-Server crashed — tap to restart	Сервер упал: нажми, чтобы перезапустить
+Server crashed. Tap to restart	Сервер упал. Нажми, чтобы перезапустить
 Server keeps stopping?	Сервер постоянно останавливается?
 Server password	Пароль сервера
-Server stopped — tap to start	Сервер остановлен: нажми, чтобы запустить
+Server stopped. Tap to start	Сервер остановлен. Нажми, чтобы запустить
 Set up a new project for me	Настрой для меня новый проект
 Set up the environment first, then restore.	Сначала настрой окружение, потом восстанови.
 Settings stay reachable from the cloud button on top even with the section hidden.	Настройки остаются доступны через кнопку облака наверху, даже если раздел скрыт.
-Setup stopped — you can retry on the last step	Настройка остановилась: можешь повторить последний шаг
+Setup stopped. You can retry on the last step	Настройка остановилась: можешь повторить последний шаг
 Shell commands	Команды оболочки
 Show less	Показать меньше
 Show the risk notice again	Снова показать предупреждение о риске
@@ -1362,7 +1277,7 @@ Show the whole brief	Показать весь бриф
 Sign in	Войти
 Sign in again, or pick a model that needs no account.	Войди снова или выбери модель, которой не нужен аккаунт.
 Sign in for more	Войди, чтобы получить больше
-Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Войди один раз. Потом OpenCode сможет клонировать твои репозитории, редактировать их, коммитить, пушить и открывать pull requests: как ты, без соавторов.
+Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests as you, with no co-authors.	Войди один раз. Потом OpenCode сможет клонировать твои репозитории, редактировать их, коммитить, пушить и открывать pull requests: как ты, без соавторов.
 Sign in to OpenCode. The app takes it from there.	Войди в OpenCode. Дальше приложение всё сделает само.
 Sign in with	Войти через
 Sign in with GitHub	Войти через GitHub
@@ -1378,7 +1293,6 @@ Skills teach OpenCode how to do a job your way. It loads one when the task fits,
 Skip site	Пропустить сайт
 Skip this version	Пропустить эту версию
 Snake? Snake?!	Змейка? Змейка?!
-So I can greet you and, if you want, remember what matters.	Чтобы я мог приветствовать тебя и, если хочешь, запоминать то, что важно.
 So is the deadline.	Так же и дедлайн.
 So long tasks don't stop when the screen is off	Чтобы долгие задачи не останавливались, когда экран выключен
 Some are just reading the docs.	Некоторые просто читают документацию.
@@ -1390,7 +1304,6 @@ Start a session and it will show up here.	Начни сессию, и она п�
 Start chatting	Начать чат
 Start chatting right away	Начать чат прямо сейчас
 Start free	Начать бесплатно
-Start fresh every chat	Начинай заново в каждом чате
 Start search	Начать поиск
 Start the server on this phone first	Сначала запусти сервер на этом телефоне
 Start with Model: the rest can wait.	Начни с модели: остальное подождёт.
@@ -1411,7 +1324,6 @@ System prompt	Системный промпт
 System tools	Системные инструменты
 Talk is cheap.	Слова дешевы.
 Tap a voice to hear it.	Коснись голоса, чтобы услышать его.
-Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly.	Нажми на меня, удерживай, погладь. Ждёшь задачу? Загляни в мою комнату: я непобедим в пинг-понге. В основном.
 Tap the key's copy button and come back	Нажми кнопку копирования ключа и вернись
 Team · 2 working	Команда · 2 в работе
 Tell it something	Скажи ему что-нибудь
@@ -1425,7 +1337,6 @@ The archive is too big	Архив слишком большой
 The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Встроенные бесплатные модели ограничены сервером OpenCode. Сброс применяется не всегда, так что ожидание может не помочь. Переключись на другую бесплатную модель ниже.
 The cake is not a lie.	Торт не ложь.
 The chat froze after…	Чат завис после…
-The cloud that greets you	Облако, которое тебя встречает
 The code expired. Try again.	Срок действия кода истёк. Попробуй снова.
 The docs might be.	Возможно, документация.
 The download was cut short, try again	Загрузка оборвалась, попробуй снова
@@ -1454,7 +1365,7 @@ This helper is gone.	Этот помощник исчез.
 This is a test build: the release app installs next to it.	Это тестовая сборка: релизное приложение установится рядом.
 This model doesn't report its window size.	Эта модель не сообщает размер своего окна.
 This phone	Этот телефон
-This phone can't run OpenCode — tap to connect a computer	Этот телефон не может запустить OpenCode: нажми, чтобы подключить компьютер
+This phone can't run OpenCode. Tap to connect a computer	Этот телефон не может запустить OpenCode: нажми, чтобы подключить компьютер
 This video can't play here	Это видео здесь не воспроизводится
 To deploy	Для деплоя
 Toggle plan mode	Переключить режим плана
@@ -1469,7 +1380,7 @@ Turn my notes into a clear plan	Преврати мои заметки в чёт
 Turn on Developer options first: tap Build number 7 times in About phone	Сначала включи параметры разработчика: нажми 7 раз на номер сборки в разделе «О телефоне»
 Turn on notifications for answers and Allow / Deny	Включи уведомления об ответах и Allow / Deny
 Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.	Ubuntu, OpenCode и все проекты в /root будут удалены. История сессий тоже будет потеряна.
-Undone — the file is back as it was	Отменено: файл снова как был
+Undone, the file is back as it was	Отменено: файл снова как был
 Unless you want a waterfall chart.	Разве что тебе нужен каскадный график.
 Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.	Неофициальный клиент. Включает proot и libtalloc из пакетов Termux (GPL-2.0 / LGPL-3.0) и скачивает Ubuntu Base 24.04 и OpenCode (MIT) при первом запуске.
 Up, up and away,	Вверх, вверх и ввысь,
@@ -1500,12 +1411,9 @@ What it's for (shown in the agent list)	Для чего он нужен (пок�
 What personal preferences should OpenCode consider in responses?	Какие личные предпочтения OpenCode должен учитывать в ответах?
 What shall we do today?	Чем займёмся сегодня?
 What should OpenCode do?	Что должен сделать OpenCode?
-What should it call you?	Как ему тебя называть?
 What should we call you?	Как нам тебя называть?
-What the agent is doing, with Allow / Deny buttons	Что делает агент, с кнопками Allow / Deny
 When to use it	Когда использовать
 When to use it (optional)	Когда использовать (необязательно)
-While I work, tap the summary line to see every step: the commands I run, the files I edit, the live terminal.	Пока я работаю, нажимай на строку сводки, чтобы видеть каждый шаг: команды, которые я запускаю, файлы, которые я редактирую, живой терминал.
 Wingardium Leviosa…	Вингардиум Левиоса…
 With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console,	С ключом OpenCode Go три лимита считываются с opencode.ai: те же проценты и время сброса, что и на opencode.ai/console,
 With no limit it runs until you stop it. Keep an eye on it.	Без лимита он работает, пока ты его не остановишь. Следи за ним.
@@ -1551,7 +1459,6 @@ by almost	почти на
 can make mistakes. Check important changes.	может ошибаться. Проверяй важные изменения.
 chat model	чат-модель
 cl0udly classic	cl0udly classic
-cl0udly on the home screen	cl0udly на главном экране
 code omitted.	код опущен.
 d MMM	d MMM
 didn't accept the sign-in	не принял вход
@@ -1752,7 +1659,7 @@ Call	Звонок
 Chapter	Глава
 Desktop	Компьютер
 Markdown	Markdown
-Saved as global AGENTS.md — applies to every project.	Сохранено как общий AGENTS.md, действует во всех проектах.
+Saved as global AGENTS.md, applies to every project.	Сохранено как общий AGENTS.md, действует во всех проектах.
 Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode понимает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения сливаются с текущими и применяются сразу.
 Chat deleted	Чат удалён
 Progress	Прогресс
@@ -1774,14 +1681,9 @@ Sponsor	Спонсор
 AIWorldXD on Telegram	AIWorldXD в Telegram
 almost_offi: news and test builds	almost_offi: новости и тестовые сборки
 Hide	Скрыть
-Easy	Легко
-Hard	Сложно
 Send again	Отправить ещё раз
 The reply didn't start	Ответ не начался
 The message reached the server, but the agent never began on it. Send it again, or pick another model if it keeps happening.	Сообщение дошло до сервера, но агент так и не начал. Отправь ещё раз, а если повторяется, выбери другую модель.
-Smaller	Ещё мельче
-Larger	Крупнее
-Largest	Самый крупный
 Smaller	Ещё мельче
 Larger	Крупнее
 Largest	Самый крупный
@@ -1798,8 +1700,6 @@ From 1 December to 15 January	С 1 декабря по 15 января
 What stays	Что оставить
 Winter icons	Зимние иконки
 Snowflakes, fir trees and a jingle bell in place of the usual icons	Снежинки, ёлки и бубенчик вместо обычных иконок
-Snow on the input	Снег на поле ввода
-A thin layer of snow along the top of the text field	Тонкий слой снега по верху поля ввода
 Frost while it works	Иней, пока работает
 A line of frost runs round the input while the agent works	Пока агент работает, по краю поля бежит иней
 Falling snow	Падающий снег
@@ -1808,7 +1708,6 @@ New Year countdown	Отсчёт до Нового года
 Days, hours, minutes and seconds to 1 January, then a day of fireworks	Дни, часы, минуты и секунды до 1 января, потом день салюта
 Snowflake by the model	Снежинка у модели
 The chosen model is marked with a turning snowflake	Выбранная модель отмечена вращающейся снежинкой
-On: icons, snow, frost, the New Year	Включено: иконки, снег, иней, Новый год
 How long the model thinks before it answers	Сколько модель думает перед ответом
 Test levels	Проверить уровни
 Testing levels…	Проверяю уровни…
@@ -1830,3 +1729,321 @@ The largest thinking budget	Предельный бюджет размышлен
 Drag the corners	Потяни за углы
 Saving…	Сохраняю…
 Show your latest photos here	Показывать здесь последние фото
+Model per chat	Своя модель в каждом чате
+Each chat keeps the model you picked in it	Чат помнит модель, выбранную в нём
+The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	Телефон не смог узнать адрес провайдера. Проверь интернет или ненадолго выключи VPN или частный DNS.
+No connection to the provider	Нет связи с провайдером
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+VPN settings	Настройки VPN
+The provider cut the reply off midway	Провайдер оборвал ответ на середине
+This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.	Это на стороне провайдера. Он мог списать деньги за уже отправленную часть, так что перед повтором проверь баланс у него или выбери другую модель.
+Continue after a cut-off	Продолжать после обрыва
+When the provider drops a reply midway, the agent carries on by itself	Если провайдер оборвал ответ, агент сам продолжит с того же места
+Continue from where you stopped.	Продолжай с того места, где остановился.
+The provider cut the reply off, continuing	Провайдер оборвал ответ, продолжаю
+Show more	Показать ещё
+%d more	ещё %d
+Wrong password	Неверный пароль
+Not reachable. Is it on, on the same network, and is `opencode serve` running?	Не удаётся подключиться. Он включён, в той же сети и запущен ли `opencode serve`?
+Unpacking	Распаковываю
+Unpacking…	Распаковываю…
+Could not load the chat	Не получилось загрузить чат
+The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped.	Сервер остановился посреди твоей последней задачи. Проверь, что уже сделано, и продолжи с того места, где остановился.
+OpenAI-compatible	Совместимый с OpenAI
+vLLM, LM Studio, llama.cpp, OpenRouter-like proxies	vLLM, LM Studio, llama.cpp, прокси вроде OpenRouter
+Ollama on this or another computer	Ollama на этом или другом компьютере
+Anthropic-compatible	Совместимый с Anthropic
+Servers that speak the Messages API	Серверы, которые понимают Messages API
+No login in the GitHub answer	В ответе GitHub нет логина
+No answer in 2 minutes	Нет ответа за 2 минуты
+No answer	Нет ответа
+About me	Обо мне
+name, city, language, how to talk to me	имя, город, язык, как со мной общаться
+Work	Работа
+job, schedule, tools, colleagues	работа, расписание, инструменты, коллеги
+what I build and where it stands	что я делаю и на чём остановился
+People	Люди
+family, friends, who is who	семья, друзья, кто есть кто
+Routines	Распорядок
+habits, daily plans, reminders	привычки, планы на день, напоминания
+Health	Здоровье
+sleep, sport, food, wellbeing	сон, спорт, еда, самочувствие
+Ideas	Идеи
+plans, wishes, things to try	планы, желания, что попробовать
+Music	Музыка
+taste, tracks, gear	вкусы, треки, техника
+formula ends too early	формула обрывается раньше времени
+The file changed since, can't undo safely	Файл с тех пор изменился, безопасно отменить нельзя
+Auto (the language you type in)	Авто (язык, на котором ты пишешь)
+General helper	Помощник общего профиля
+Explorer	Разведчик
+needs a Pollinations key	нужен ключ Pollinations
+subscription: OpenCode Go	подписка: OpenCode Go
+subscription: GitHub Copilot	подписка: GitHub Copilot
+could not move files	не получилось переместить файлы
+Checking startup	Проверяю запуск
+Preparing	Подготовка
+Downloading Ubuntu	Скачиваю Ubuntu
+Unpacking Ubuntu	Распаковываю Ubuntu
+Installing OpenCode	Устанавливаю OpenCode
+No opencode binary in the archive	В архиве нет программы opencode
+Starting server…	Запускаю сервер…
+Server crashed	Сервер упал
+OpenCode server	Сервер OpenCode
+Connect to this computer?	Подключиться к этому компьютеру?
+Connected to your computer	Подключено к твоему компьютеру
+Reconnecting to the computer…	Переподключаюсь к компьютеру…
+Video ·	Видео ·
+Image ·	Картинка ·
+Build	Build
+· starting the server on this phone…	· запускаю сервер на этом телефоне…
+Hi.	Привет.
+Hehe.	Хе-хе.
+Yes?	Да?
+*bounces*	*подпрыгивает*
+Couldn't read:	Не получилось прочитать:
+Searching:	Ищу:
+Searched:	Искал:
+Read:	Прочитал:
+1 hour	1 час
+2 hours	2 часа
+"Mode" follows the chat's permission mode.	«Режим» следует режиму разрешений чата.
+Reply to cl0udly…	Ответить cl0udly…
+Reply to OpenCode…	Ответить OpenCode…
+A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+Remote control	Удалённое управление
+Address, e.g. 192.168.0.5:4096	Адрес, например 192.168.0.5:4096
+Runs:	Запускает:
+✓ Done	✓ Готово
+Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:	Android 12+ может убивать фоновые дочерние процессы. Если сервер умирает при выключенном экране, один раз выполни с компьютера:
+Remote devices → Add device\n→ Scan QR code	Удалённые устройства → Добавить устройство\n→ Сканировать QR-код
+Come on in,\nwelcome to my dev environment!	Заходи,\nдобро пожаловать в мою среду разработки!
+$10 / month	$10 в месяц
+Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «напомни через 20 минут размяться», «сфоткай доску и сделай из этого заметки», «сохрани отчёт в Загрузки».\n\nКамера, будильник, буфер обмена и ссылки работают, пока приложение открыто: Android не даёт приложениям делать это в фоне.
+online	онлайн
+Claude or ChatGPT .zip, .skill, SKILL.md	.zip из Claude или ChatGPT, .skill, SKILL.md
+· helps without asking	· помогает без спроса
+· asks first	· сначала спрашивает
+Edited	Изменил
+Rewrote	Переписал
+Created	Создал
+Read	Прочитал
+Searched	Искал
+Opened	Открыл
+Helper:	Помощник:
+cl0udly · winter	cl0udly · зима
+cl0udly · winter light	cl0udly · зима, светлая
+cl0udly · light	cl0udly · светлая
+Reminder	Напоминание
+Notification	Уведомление
+Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас
+Reminders	Напоминания
+Remind the user later with a notification	Напомнить позже уведомлением
+Set an alarm in the phone's Clock app	Поставить будильник в приложении «Часы»
+Read clipboard	Прочитать буфер обмена
+Read the text currently on the phone's clipboard	Прочитать текст из буфера обмена
+Copy to clipboard	Скопировать в буфер обмена
+Put text on the phone's clipboard so the user can paste it anywhere	Положить текст в буфер обмена, чтобы вставить его куда угодно
+Get the phone's current location (latitude, longitude, accuracy and, when available, the address)	Узнать, где сейчас телефон (широта, долгота, точность и, если получится, адрес)
+Open the camera so the user takes a photo; returns the path of the saved JPEG, which you can then read	Открыть камеру, чтобы ты сделал фото, которое агент потом посмотрит
+Downloads	Загрузки
+Copy a file from this environment into the phone's Downloads folder so the user can open or share it	Скопировать файл в папку «Загрузки» на телефоне, чтобы его открыть или отправить
+Links	Ссылки
+Open a link on the phone (browser or the app that handles it)	Открыть ссылку на телефоне (в браузере или в нужном приложении)
+Show a web page you built in the app's preview with live reload: give a local dev server URL (http://localhost:5173) or the absolute path of an	Показать в приложении сайт, который он сделал, с обновлением на лету
+Open Android's share sheet with text so the user can send it to any app (Telegram, mail…)	Открыть меню «Поделиться» с текстом, чтобы отправить его в любое приложение (Telegram, почту…)
+Battery, charging, network, local time and free storage of the phone	Батарея, зарядка, сеть, местное время и свободное место
+404:	404:
+Houston,	Хьюстон,
+You?	А ты?
+cl0udly.	cl0udly.
+like 127.0.0.1.	как 127.0.0.1.
+{name}. Where to?	{name}. Куда летим?
+The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. Setup downloads about 110 MB once.	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. Настройка один раз скачивает около 110 МБ.
+Black	Чёрные
+White	Белые
+Chess	Шахматы
+Let's play. I've been practising on clouds.	Сыграем. Я тренировался на облаках.
+Your move. No pressure. Some pressure.	Твой ход. Без давления. Ну, чуть-чуть.
+I'll go easy on you. Maybe.	Буду с тобой помягче. Наверное.
+Chess? My favourite weather.	Шахматы? Моя любимая погода.
+Hey, I needed that!	Эй, она мне была нужна!
+Okay, that one hurt.	Ладно, это было больно.
+I'll remember this.	Я это запомню.
+Fine. Take it. See if I care.	Ну и забирай. Мне всё равно.
+My queen! You monster.	Мой ферзь! Ты чудовище.
+That was my favourite piece.	Это была моя любимая фигура.
+Not the queen…	Только не ферзь…
+Mine now.	Теперь моё.
+Thanks for the snack.	Спасибо за угощение.
+You left that one for me, right?	Это ты мне оставил, да?
+Oops. For you.	Упс. Сочувствую.
+Check.	Шах.
+Check! Where to now?	Шах! И куда теперь?
+Knock knock. Check.	Тук-тук. Шах.
+I see you.	Я тебя вижу.
+Okay, okay, I'm moving.	Ладно, ладно, ухожу.
+Hmm. Interesting.	Хм. Интересно.
+I see what you're doing.	Вижу, что ты задумал.
+Brave move.	Смелый ход.
+Is that your final answer?	Это твой окончательный ответ?
+I've seen worse. Not often.	Видал и хуже. Но редко.
+Checkmate… You got me. Rematch?	Мат… Поймал. Реванш?
+Well played. I'm raining now.	Хорошо сыграно. Пойду пролюсь дождём.
+You win. I demand a rematch.	Ты победил. Требую реванш.
+Checkmate! Cloud wins.	Мат! Облако победило.
+Checkmate. Good game, though.	Мат. Но партия была хорошая.
+And that's mate. Again?	А вот и мат. Ещё раз?
+A draw. Nobody cries today.	Ничья. Сегодня никто не плачет.
+Draw. Fair enough.	Ничья. Справедливо.
+Giving up already? I'll take it.	Уже сдаёшься? Засчитываю.
+A win is a win. Again?	Победа есть победа. Ещё?
+You play black	Вы играете чёрными
+You play white	Вы играете белыми
+Resign	Сдаться
+Talk on	Разговор
+Quiet	Тихо
+New game	Новая игра
+You resigned	Вы сдались
+You won	Вы выиграли
+You lost	Вы проиграли
+Draw	Ничья
+Checkmate	Мат
+Stalemate	Пат
+50 moves without a capture	50 ходов без взятий
+The same position three times	Одна и та же позиция три раза
+Not enough pieces to mate	Не хватает фигур для мата
+The game is over	Партия окончена
+Look at the board	Посмотреть доску
+Beginner	Новичок
+Casual	Любитель
+Club player	Клубный игрок
+Strong	Сильный
+Random	Случайно
+Rival	Соперник
+No models yet: connect a provider in Settings.	Моделей пока нет: подключите провайдера в настройках.
+The model picks its moves itself. It is slower and plays worse than it talks.	Модель сама выбирает ходы. Она медленнее и играет хуже, чем болтает.
+Talk during the game	Разговоры во время партии
+Makes lots of mistakes	Часто ошибается
+Plays like a hobbyist	Играет как любитель
+Spots simple traps	Замечает простые ловушки
+Calculates a few moves ahead	Считает на несколько ходов вперёд
+No mercy	Без поблажек
+Built-in engine, answers at once	Встроенный движок, отвечает сразу
+AI model	Модель ИИ
+Thinks longer, talks better	Думает дольше, болтает лучше
+Difficulty	Сложность
+Your color	Ваш цвет
+cl0udly comments on your moves. You can turn it off during the game too.	cl0udly комментирует ваши ходы. Выключить можно и во время партии.
+Play against cl0udly or an AI model	Против cl0udly или модели ИИ
+Rally the ball against the cloud	Отбивай мяч против облачка
+times petted	раз погладили
+best ping-pong rally	рекорд в пинг-понге
+Games	Игры
+History	История
+Victory	Победа
+Defeat	Поражение
+The rival takes it	Победа за соперником
+Rematch	Реванш
+No games yet	Пока ни одной партии
+On the board	На доске
+Not finished	Не доиграна
+%d moves	Ходов: %d
+Petted %d times, best ping-pong rally %s	Погладили %d раз, рекорд в пинг-понге %s
+Petted %d times	Погладили %d раз
+Mini game	Мини-игры
+moves	ходов
+minutes	минут
+material	материал
+Dictation needs the internet right now	Диктовке сейчас нужен интернет
+Dictation in this language isn't available on this phone	Диктовка на этом языке недоступна на этом телефоне
+Dictation stopped. Try again	Диктовка остановилась. Попробуй ещё раз
+No integrations yet	Интеграций пока нет
+Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси cl0udly в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
+Ask cl0udly in a chat to make one.	Попроси cl0udly в чате сделать её.
+Where they live	Где они лежат
+Connectors give the agent extra tools: databases, browsers, docs.	Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
+No chat, project or memory has these words.	Ни в чатах, ни в проектах, ни в памяти нет этих слов.
+Sections and what the list shows	Разделы и что показывает список
+Compacted conversation	Разговор сжат
+Compacting the conversation…	Сжимаю разговор…
+What the model kept	Что модель сохранила
+OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links and show the sites it builds.	OpenCode работает на этом телефоне, поэтому может действовать и на нём: читать и заполнять буфер обмена, делать фото для чата, класть файлы в Загрузки, открывать ссылки и показывать сайты, которые собирает.
+Try: “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Попробуйте: «сфотографируй доску и сделай из неё заметки», «сохрани отчёт в Загрузки».\n\nКамера, буфер обмена и ссылки работают, пока приложение открыто: Android не даёт приложениям делать это в фоне.
+Your year	Ваш год
+Limits and billing	Лимиты и оплата
+App	Приложение
+With progress on the lock screen	С ходом работы на экране блокировки
+Interface, fonts, side menu, winter, the cloud	Интерфейс, шрифты, боковое меню, зима, облачко
+What the agent is doing, with Allow and Deny buttons	Что делает агент, с кнопками «Разрешить» и «Запретить»
+System settings	Настройки системы
+Side menu and layout	Боковое меню и раскладка
+Sections, tabs, chat groups, the + menu	Разделы, вкладки, группы чатов, меню +
+Snow, frost and the New Year, 1 December to 15 January	Снег, иней и Новый год, с 1 декабря по 15 января
+How the cloud reacts, outfits	Как реагирует облачко, наряды
+Your year with cl0udly	Ваш год с cl0udly
+Days, hours and what you talked about	Дни, часы и о чём вы говорили
+Winter icons in the app	Зимние значки в приложении
+Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app	Снежинки, ёлки и колокольчик вместо обычных значков внутри приложения
+Fonts, sizes, the sidebar and winter are under Appearance.	Шрифты, размеры, боковая панель и зима в разделе «Вид».
+Snow, frost and the New Year countdown, 1 December to 15 January	Снег, иней и отсчёт до Нового года, с 1 декабря по 15 января
+Tabs, the chat list, the message field, code	Вкладки, список чатов, поле ввода, код
+How the cloud reacts, outfits, the mini game	Как реагирует облачко, наряды, мини-игра
+Bots in messengers	Боты в мессенджерах
+Hard	Сложно
+Get started	Начать
+Hi, I'm cl0udly	Привет, я cl0udly
+An agent that writes and runs code, right on this phone.	Агент, который пишет и запускает код прямо на этом телефоне.
+An agent that writes and runs code, right on this computer.	Агент, который пишет и запускает код прямо на этом компьютере.
+Code, files and a terminal	Код, файлы и терминал
+No computer needed: OpenCode runs inside the app.	Компьютер не нужен: OpenCode работает внутри приложения.
+OpenCode runs inside the app.	OpenCode работает внутри приложения.
+Your computer too	И ваш компьютер
+Connect it once, then work on it from here.	Подключите его один раз и работайте на нём отсюда.
+Your phone too	И ваш телефон
+Pair it once, then follow and steer the work from anywhere.	Свяжите его один раз и следите за работой откуда угодно.
+Remembers what matters	Помнит важное
+Only if you want, and you can read every note.	Только если хотите, и каждую заметку можно прочитать.
+What should I call you?	Как к вам обращаться?
+Just a name for greetings. Change it any time in Profile.	Просто имя для приветствия. Поменять можно в профиле.
+Just a name for greetings. Change it any time in Settings.	Просто имя для приветствия. Поменять можно в настройках.
+Short notes about you and your projects, kept on this phone. You can see and delete them all.	Короткие заметки о вас и ваших проектах, хранятся на этом телефоне. Все можно посмотреть и удалить.
+Short notes about you and your projects, kept on this computer. You can see and delete them all.	Короткие заметки о вас и ваших проектах, хранятся на этом компьютере. Все можно посмотреть и удалить.
+What it may use	Что ему можно
+All optional. Each one makes something work, and you can change them later in Android settings.	Всё по желанию. Каждое что-то включает, поменять можно потом в настройках Android.
+Clipboard, camera, Downloads and links	Буфер обмена, камера, Загрузки и ссылки
+Welcome	Добро пожаловать
+Free models work without one. Sign in to unlock more: keys stay on this computer.	Бесплатные модели работают и без него. Войдите, чтобы открыть больше: ключи остаются на этом компьютере.
+Describe a task	Опишите задачу
+Connect your computer	Подключи компьютер
+This phone can't run OpenCode itself. Pair it with a computer that does, and chat from here.	Этот телефон не может запустить OpenCode сам. Соедини его с компьютером, где он работает, и пиши отсюда.
+Connect a computer	Подключить компьютер
+Remote devices: a QR code or an address	Удалённые устройства: QR-код или адрес
+Full reset	Полный сброс
+Erases everything and starts over, as after installing	Стирает всё и начинает заново, как после установки
+Erase everything?	Стереть всё?
+Erase	Стереть
+Couldn't erase	Не получилось стереть
+Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.	Удалятся настройки, чаты на этом телефоне, память, ключи и окружение OpenCode. Приложение закроется и откроется как в первый раз. Отменить нельзя.
+Download Ubuntu	Скачать Ubuntu
+Unpack it	Распаковать
+Install OpenCode	Установить OpenCode
+Check that it starts	Проверить запуск
+Setup stopped	Установка остановилась
+Setting up your cloud	Готовлю твоё облачко
+Ubuntu and OpenCode go inside the app, once. About 110 MB, so Wi-Fi is better.	Ubuntu и OpenCode ставятся внутрь приложения один раз. Около 110 МБ, лучше по Wi-Fi.
+Hide details	Скрыть подробности
+OpenCode is still starting, try again in a moment	OpenCode ещё запускается, попробуй через минуту
+OpenCode didn't answer, try again in a moment	OpenCode не ответил, попробуй через минуту
+Taps, sending, the mascot	Нажатия, отправка, облачко
+Ask to start it	Попросить запустить
+Start the dev server for this project again and keep it running, then send me the address.	Запусти снова сервер разработки для этого проекта, не выключай его и пришли мне адрес.
+Custom instructions	Свои инструкции
+Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Уходят модели с каждым сообщением, во всех чатах. Напиши, как отвечать и что держать в голове.
+For example: answer briefly, in Russian, explain code step by step	Например: отвечай коротко, по-русски, код объясняй по шагам
+Reinstall OpenCode	Переустановить OpenCode
+Downloads the program again. Chats, projects and sign-ins stay	Скачивает программу заново. Чаты, проекты и входы остаются
+Undo history (snapshots)	История для отмены (снимки)
+Reinstall OpenCode?	Переустановить OpenCode?
+Reinstall	Переустановить
+OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode скачается заново и заменит повреждённый. Ubuntu, твои чаты, проекты и входы не трогаются.

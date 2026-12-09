@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -56,4 +58,46 @@ fun WhileStarted(vararg keys: Any?, block: suspend CoroutineScope.() -> Unit) {
 fun rememberResumed(): Boolean {
     val st by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     return st.isAtLeast(Lifecycle.State.RESUMED)
+}
+
+/**
+ * One set of durations and one curve for every move in the app (the PC app has the same numbers):
+ * movement starts at once and slows down to a stop, with no overshoot. With animations turned off in
+ * the system, Compose scales these to zero by itself.
+ */
+object Mo {
+    /** A press, a hover, a switch knob, something leaving. */
+    const val TAP = 100
+    /** Something small appears, changes or goes: a check, a chip, a menu, a line of text. */
+    const val SMALL = 140
+    /** A block opens or closes: a sheet, a dialog, the details of a row. */
+    const val MEDIUM = 200
+    /** A screen or a tab takes the place of another. */
+    const val SCREEN = 240
+    val Out = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
+}
+
+/**
+ * Whether the keyboard is up. Read through derivedStateOf, so the caller recomposes only when it opens or closes,
+ * not on each of the frames the keyboard slides in (that redid the whole screen every frame and made it stutter).
+ */
+@Composable
+fun rememberImeUp(): Boolean {
+    val ime = androidx.compose.foundation.layout.WindowInsets.ime
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val up = remember(ime, density) { androidx.compose.runtime.derivedStateOf { ime.getBottom(density) > 0 } }
+    return up.value
+}
+
+/**
+ * Where the keyboard is heading: true from the first frame it starts to open, false from the first frame it
+ * starts to close. Lets a change ride along with the keyboard instead of coming before or after it.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun rememberImeOpening(): Boolean {
+    val target = androidx.compose.foundation.layout.WindowInsets.Companion.imeAnimationTarget
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val up = remember(target, density) { androidx.compose.runtime.derivedStateOf { target.getBottom(density) > 0 } }
+    return up.value
 }

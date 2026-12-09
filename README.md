@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.webp" width="100%" alt="cl0udly, OpenCode right on your phone, by almost">
+  <img src="docs/readme/banner.webp" width="100%" alt="cl0udly, OpenCode on your phone and computer">
 </p>
 
 <p align="center">

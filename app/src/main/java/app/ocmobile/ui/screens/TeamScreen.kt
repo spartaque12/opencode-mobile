@@ -118,7 +118,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
                 members.forEachIndexed { i, m ->
                     androidx.compose.runtime.key(m.name) {
                         val pop = remember { androidx.compose.animation.core.Animatable(if (Team.justAdded == m.name) 0f else 1f) }
-                        LaunchedEffect(Unit) { pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 400f)) }
+                        LaunchedEffect(Unit) { pop.animateTo(1f, androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.MEDIUM, easing = app.ocmobile.ui.theme.Mo.Out)) }
                         Box(Modifier.graphicsLayer { scaleX = 0.6f + 0.4f * pop.value; scaleY = 0.6f + 0.4f * pop.value; alpha = pop.value.coerceIn(0f, 1f) }) {
                             MemberCard(m, { editing = i }) { on -> members = members.map { if (it == m) it.copy(on = on) else it }; Team.members = members; save() }
                         }
@@ -143,7 +143,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
                         Avatar(modelName(p, m))
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Txt(modelName(p, m), size = 16.sp, maxLines = 1)
-                            Txt(Team.cost(ref) + if (always) " · helps without asking" else " · asks first", size = 13.sp, color = c.textDim, maxLines = 2)
+                            Txt(app.ocmobile.data.I18n.t(Team.cost(ref)) + app.ocmobile.data.I18n.t(if (always) " · helps without asking" else " · asks first"), size = 13.sp, color = c.textDim, maxLines = 2)
                         }
                         OcSwitch(always) { always = it; Team.setAlways(ref, it); Graph.chats.forgetRules() }
                         IconBtn(Ic.Close, { pool = pool - ref; Team.pool = pool; save() }, tint = c.textDim, size = 36.dp, iconSize = 17.dp)
