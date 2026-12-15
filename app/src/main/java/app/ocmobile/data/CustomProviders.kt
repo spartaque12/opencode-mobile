@@ -124,6 +124,32 @@ object CustomProviders {
     }
 
     /**
+     * Model ids typed by hand for any connected provider, also a built-in one (OpenAI, OpenRouter…): a model the
+     * catalogue doesn't list yet, or one your plan has under another name. Added to that provider in the config.
+     */
+    suspend fun addModels(providerId: String, ids: List<String>) {
+        if (ids.isEmpty()) return
+        Graph.api.patchGlobalConfig(buildJsonObject {
+            putJsonObject("provider") {
+                putJsonObject(providerId) {
+                    putJsonObject("models") {
+                        ids.forEach { mid ->
+                            putJsonObject(mid) {
+                                put("name", mid); put("tool_call", true)
+                                if (thinks(mid)) put("reasoning", true)
+                                if (sees(mid)) seeing()
+                                limit()
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        runCatching { Graph.api.disposeAll() }
+        runCatching { Graph.catalog.refresh() }
+    }
+
+    /**
      * Models that think before answering, by their id: GPT-5 and later, o-series, DeepSeek, Qwen, Kimi, GLM,
      * Grok, Claude, Gemini 2.5+. A server is only asked for a level when the model is marked, so a wrong
      * guess for an unknown id costs nothing.
@@ -187,6 +213,25 @@ object CustomProviders {
             runCatching { Graph.api.disposeAll() }
             runCatching { Graph.catalog.refresh() }
         }
+    }
+
+    /** The address a provider was given in the config, null when it uses its own default one. */
+    suspend fun baseUrl(id: String): String? =
+        ((((Graph.api.config()["provider"] as? JsonObject)?.get(id) as? JsonObject)?.get("options") as? JsonObject)?.get("baseURL") as? JsonPrimitive)?.content
+
+    /**
+     * A connected provider's address and key changed in place, models kept: empty means leave it as it is. Your
+     * own servers keep the key in the config, built-in providers in OpenCode's sign-ins.
+     */
+    suspend fun edit(id: String, base: String, key: String) {
+        val custom = isCustom(id, runCatching { Graph.api.config() }.getOrNull())
+        if (base.isNotBlank() || custom && key.isNotBlank()) Graph.api.patchGlobalConfig(buildJsonObject {
+            putJsonObject("provider") { putJsonObject(id) { putJsonObject("options") {
+                if (base.isNotBlank()) put("baseURL", base.trim().trimEnd('/').let { if (it.startsWith("http")) it else "http://$it" })
+                if (custom && key.isNotBlank()) put("apiKey", key.trim())
+            } } }
+        })
+        if (!custom && key.isNotBlank()) Graph.api.setApiKey(id, key.trim())
     }
 
     /** OpenCode merges config patches, so a provider can't be deleted from it: it is switched off instead. */

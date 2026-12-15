@@ -75,7 +75,7 @@ fun BackupScreen(nav: Nav) {
                 }
                 is Backup.State.Saved -> {
                     SectionLabel("Done")
-                    Txt("${s.where} · ${"%.1f".format(java.util.Locale.US, s.bytes / 1048576.0)} MB", Modifier.padding(horizontal = 20.dp), size = 15.sp, family = Oc.mono)
+                    Txt("${s.where}, ${"%.1f".format(java.util.Locale.US, s.bytes / 1048576.0)} MB", Modifier.padding(horizontal = 20.dp), size = 15.sp, family = Oc.mono)
                     Spacer(Modifier.height(6.dp))
                     Txt("Keep it private: it holds your sign-ins.", Modifier.padding(horizontal = 20.dp), size = 14.sp, color = c.textDim)
                 }

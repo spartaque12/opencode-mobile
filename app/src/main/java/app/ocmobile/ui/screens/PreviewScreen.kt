@@ -174,7 +174,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
         if (sessionId != null && !browsing) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(if (reloads > 0) c.ok else c.textDim))
             Spacer(Modifier.size(8.dp))
-            Txt(if (reloads > 0) "Live · reloaded $reloads×" else "Live · reloads when OpenCode edits files", Modifier.weight(1f), size = 13.sp, color = c.textDim, maxLines = 1)
+            Txt(if (reloads > 0) "Live, reloaded $reloads×" else "Live, reloads when OpenCode edits files", Modifier.weight(1f), size = 13.sp, color = c.textDim, maxLines = 1)
             // one button: ask the agent to publish the site and send the link
             Pill("Publish", {
                 scope.launch { runCatching { Graph.chats.send(ctx, sessionId, "Publish this site to GitHub Pages (create the repo if needed) and send me the link.", emptyList()) } }

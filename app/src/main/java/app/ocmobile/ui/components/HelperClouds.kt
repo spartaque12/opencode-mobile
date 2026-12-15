@@ -320,10 +320,11 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Txt(Team.display(r.agent), size = 19.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString("  ·  "), size = 13.sp, color = c.textDim, maxLines = 1)
+                Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString(", "), size = 13.sp, color = c.textDim, maxLines = 1)
             }
             IconBtn(Ic.Close, close, contentDescription = app.ocmobile.data.I18n.t("Close"))
         }
+        Txt(Team.role(r.agent), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
         val child = r.childId
         val chat = remember(child) { child?.let { Graph.chats.chat(it) } }

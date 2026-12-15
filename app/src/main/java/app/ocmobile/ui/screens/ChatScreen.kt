@@ -452,10 +452,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         Box(
             Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { topPad = with(dens) { it.height.toDp() } }
                 .drawBehind {
-                    val h = size.height + 36.dp.toPx()
+                    // solid under the bar, so no message runs into the model's name; soft only below it
+                    val h = size.height + 40.dp.toPx()
+                    val bar = size.height / h
                     drawRect(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to shade.copy(alpha = 0.92f), 0.55f to shade.copy(alpha = 0.75f), 1f to shade.copy(alpha = 0f), endY = h,
+                            0f to shade, bar * 0.8f to shade.copy(alpha = 0.97f), bar to shade.copy(alpha = 0.85f), 1f to shade.copy(alpha = 0f), endY = h,
                         ),
                         size = androidx.compose.ui.geometry.Size(size.width, h),
                     )

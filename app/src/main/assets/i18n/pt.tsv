@@ -96,7 +96,7 @@ Compact	Compacto
 Compiling thoughts…	Compilando pensamentos…
 Connected	Conectado
 Connectors	Conectores
-Connectors · MCP	Conectores · MCP
+Connectors, MCP	Conectores, MCP
 Context	Contexto
 Continue	Continuar
 Copied	Copiado
@@ -143,7 +143,7 @@ Explain	Explicar
 Export	Exportar
 Export as Markdown	Exportar como Markdown
 Failed	Falhou
-Fast open models · free tier	Modelos abertos rápidos · nível gratuito
+Fast open models, free tier	Modelos abertos rápidos, nível gratuito
 Feeling fluffy today.	Hoje estou bem fofinho.
 File	Arquivo
 Files	Arquivos
@@ -908,11 +908,11 @@ Autocompact buffer	Buffer de compactação automática
 Backup failed	Falha no backup
 Before the first Mega search	Antes da primeira busca Mega
 Best ping-pong rally	Melhor rally de pingue-pongue
-Beta · in the model menu	Beta · no menu de modelos
-Beta · off	Beta · desativado
-Beta · searches the web for a long time	Beta · pesquisa a web por um longo tempo
+Beta, in the model menu	Beta, no menu de modelos
+Beta, off	Beta, desativado
+Beta, searches the web for a long time	Beta, pesquisa a web por um longo tempo
 Brackets balanced. Go.	Chaves balanceadas. Vai.
-Build · pickle	Build · pickle
+Build, pickle	Build, pickle
 Built in	Integrado
 By date	Por data
 Can't reach the computer	Não foi possível acessar o computador
@@ -961,7 +961,7 @@ Continue with GitHub	Continuar com GitHub
 Continue with Google	Continuar com Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Controle o OpenCode que roda no seu computador. Nele, execute isto: ele inicia o OpenCode e mostra um código QR:
 Copilot doesn't offer this model on your plan. Pick another one.	O Copilot não oferece este modelo no seu plano. Escolha outro.
-Copilot · free plan	Copilot · plano gratuito
+Copilot, free plan	Copilot, plano gratuito
 Copilot's free limit for this month is used up.	O limite gratuito do Copilot deste mês acabou.
 Copilot's free models	Modelos gratuitos do Copilot
 Copy all	Copiar tudo
@@ -1016,7 +1016,7 @@ Fastest, done inside the app	Mais rápido: feito dentro do app
 File edits	Edições de arquivo
 Files that OpenCode creates in your sessions will show up here.	Os arquivos que o OpenCode cria nas suas sessões aparecerão aqui.
 Find and fix a bug in my project	Encontre e corrija um bug no meu projeto
-Find it in the OpenCode console under API Keys. It starts with “sk-”.	Encontre-o no console do OpenCode em API Keys. Começa com “sk-”.
+Find it in the OpenCode console under API Keys. It starts with “oc_sk_”.	Encontre-o no console do OpenCode em API Keys. Começa com “oc_sk_”.
 Finish in your browser	Conclua no seu navegador
 First rule of cl0udly:	Primeira regra do cl0udly:
 Fit more on the screen	Caiba mais na tela
@@ -1032,7 +1032,7 @@ Frees up in	Libera em
 From OpenCode (channel)	Do OpenCode (canal)
 From a custom GPT or a Claude project	De um GPT personalizado ou de um projeto do Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Completo reproduz o sistema solar uma vez a cada início do app, depois apenas o voo para a Terra. Desligado mostra apenas a lista.
-Gemini · free tier	Gemini · plano gratuito
+Gemini, free tier	Gemini, plano gratuito
 Gemini's free tier	Plano gratuito do Gemini
 Generous limits on strong open models for everyday coding.	Limites generosos em modelos abertos fortes para programação do dia a dia.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Obtenha uma chave em opencode.ai/console (Go e Zen usam o mesmo console).
@@ -1089,7 +1089,7 @@ Let the model decide	Deixe o modelo decidir
 Limits (USD)	Limites (USD)
 Limits estimated on this device.	Limites estimados neste dispositivo.
 Live long	Vida longa
-Live · reloads when OpenCode edits files	Ao vivo · recarrega quando o OpenCode edita arquivos
+Live, reloads when OpenCode edits files	Ao vivo, recarrega quando o OpenCode edita arquivos
 Log out	Sair
 Looking for the first pages…	Procurando as primeiras páginas…
 Looks for a new version when the app starts	Procura uma nova versão quando o app inicia
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	O OpenCode precisa do seu OK
 OpenCode on it will work from this phone: chats, code and files.	O OpenCode nele vai funcionar a partir deste celular: chats, código e arquivos.
 OpenCode on this phone	OpenCode neste celular
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Abrindo o instalador…
 Opens an issue on GitHub with the details filled in	Abre uma issue no GitHub com os detalhes preenchidos
 Opens your browser for a moment	Abre o seu navegador por um momento
@@ -1325,7 +1325,7 @@ System tools	Ferramentas do sistema
 Talk is cheap.	Falar é fácil.
 Tap a voice to hear it.	Toque em uma voz para ouvi-la.
 Tap the key's copy button and come back	Toque no botão de copiar da chave e volte
-Team · 2 working	Equipe · 2 trabalhando
+Team, 2 working	Equipe, 2 trabalhando
 Tell it something	Diga algo a ele
 Temperature 0–2 (empty: the model's default)	Temperatura 0–2 (vazio: padrão do modelo)
 That didn't work	Isso não funcionou
@@ -1399,7 +1399,7 @@ Want more models?	Quer mais modelos?
 We're gonna need	Vamos precisar
 Web fetch	Buscar na web
 Web page	Página da web
-Weekly · all models	Semanal · todos os modelos
+Weekly, all models	Semanal, todos os modelos
 What OpenCode can do	O que o OpenCode pode fazer
 What OpenCode sees	O que o OpenCode vê
 What are we working on?	No que estamos trabalhando?
@@ -1793,8 +1793,8 @@ OpenCode server	Servidor do OpenCode
 Connect to this computer?	Conectar a este computador?
 Connected to your computer	Conectado ao seu computador
 Reconnecting to the computer…	Reconectando ao computador…
-Video ·	Vídeo ·
-Image ·	Imagem ·
+Video,	Vídeo,
+Image,	Imagem,
 Build	Build
 · starting the server on this phone…	· iniciando o servidor neste celular…
 Hi.	Oi.
@@ -1822,8 +1822,8 @@ $10 / month	US$ 10 / mês
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Experimente: “me lembra daqui a 20 minutos de alongar”, “tira uma foto do quadro e transforma em anotações”, “salva o relatório em Downloads”.\n\nCâmera, alarme, área de transferência e links funcionam com o app aberto: o Android não deixa apps fazerem isso em segundo plano.
 online	online
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip do Claude ou do ChatGPT, .skill, SKILL.md
-· helps without asking	· ajuda sem perguntar
-· asks first	· pergunta antes
+, helps without asking	, ajuda sem perguntar
+, asks first	, pergunta antes
 Edited	Editou
 Rewrote	Reescreveu
 Created	Criou
@@ -1831,9 +1831,9 @@ Read	Leu
 Searched	Pesquisou
 Opened	Abriu
 Helper:	Auxiliar:
-cl0udly · winter	cl0udly · inverno
-cl0udly · winter light	cl0udly · inverno claro
-cl0udly · light	cl0udly · claro
+cl0udly, winter	cl0udly, inverno
+cl0udly, winter light	cl0udly, inverno claro
+cl0udly, light	cl0udly, claro
 Reminder	Lembrete
 Notification	Notificação
 Show a notification on the phone right now	Mostra uma notificação no celular agora mesmo
@@ -2047,3 +2047,87 @@ Undo history (snapshots)	Histórico para desfazer (snapshots)
 Reinstall OpenCode?	Reinstalar o OpenCode?
 Reinstall	Reinstalar
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	O OpenCode é baixado de novo e substitui o danificado. O Ubuntu, seus chats, projetos e logins não são tocados.
+Indonesian	Indonésio
+Bahasa Indonesia	Bahasa Indonesia
+My instructions	Minhas instruções
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Ajudante do próprio OpenCode: o agente principal o manda buscar no código e ler arquivos, depois ele relata
+OpenCode's own helper: the main agent hands it a part of the task	Ajudante do próprio OpenCode: o agente principal passa a ele uma parte da tarefa
+A helper from your team	Um ajudante da sua equipe
+A helper the main agent started for part of the task	Um ajudante que o agente principal iniciou para parte da tarefa
+The local server isn't answering. Tap for its log	O servidor local não responde. Toque para ver o log
+Server works, updates reconnecting…	O servidor funciona, as atualizações estão reconectando…
+Hidden. Show hidden models at the bottom of the menu brings it back	Oculto. Mostrar modelos ocultos, no fim do menu, traz de volta
+Your own model IDs, separated by commas	Seus próprios IDs de modelo, separados por vírgulas
+e.g. llama3.1:8b, gpt-4.1-mini	ex.: llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Não foi possível salvar o provedor
+Your key can't use this model	Sua chave não pode usar este modelo
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	O provedor o lista, mas seu plano ou chave não o inclui. Oculte-o do menu e escolha outro.
+Hide this model	Ocultar este modelo
+Holding now	Ativo agora
+Not holding now	Inativo agora
+battery optimization off	otimização de bateria desligada
+battery optimization on	otimização de bateria ligada
+Keep undo history	Manter histórico para desfazer
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	O OpenCode salva uma cópia do projeto antes de cada edição, para poder desfazer. Desligado economiza muito espaço
+Already updated today	Já atualizado hoje
+Update dev tools	Atualizar ferramentas
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Instaladas: git, ripgrep, curl, python3. Atualizam no máximo uma vez por dia
+Update compilers	Atualizar compiladores
+Installed: gcc, g++, make. Updates once a day at most	Instalados: gcc, g++, make. Atualizam no máximo uma vez por dia
+Clearing…	Limpando…
+Adding…	Adicionando…
+Couldn't add	Não foi possível adicionar
+Add models by their ID, as the provider names them. Separate several with commas.	Adicione modelos pelo ID, como o provedor os chama. Separe vários com vírgulas.
+e.g. gpt-4.1-mini	ex.: gpt-4.1-mini
+Use custom instructions	Usar instruções personalizadas
+Sent to the model with every message, in every chat	Enviadas ao modelo com cada mensagem, em todos os chats
+Instead of cl0udly's character	No lugar do jeito do cl0udly
+Only your set goes to the model, without the cloud's own personality	Só o seu conjunto vai para o modelo, sem a personalidade da nuvem
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Você decide o que vai aqui e é responsável por isso. O modelo e o provedor ainda decidem o que respondem.
+Sets	Conjuntos
+Empty	Vazio
++ New set	+ Novo conjunto
+Set	Conjunto
+Use no set	Nenhum conjunto
+Delete this set?	Excluir este conjunto?
+Its text is gone for good.	O texto dele some para sempre.
+Added to the model menu	Adicionado ao menu de modelos
+cl0udly takes	O cl0udly ocupa
+Freed	Liberado
+Not now	Agora não
+Most of it can go without touching your chats, projects or settings:	A maior parte pode sair sem mexer nos seus chats, projetos ou configurações:
+Download caches	Caches de download
+past edits can't be undone after	edições antigas não poderão ser desfeitas
+Settings, OpenCode, Local server, Space used shows it any time.	Configurações, OpenCode, Servidor local, Espaço usado mostra isso a qualquer momento.
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.	Liberar apaga o OpenCode anterior (ele também sai sozinho três dias após uma atualização), pacotes baixados e caches de download. Chats, projetos e configurações ficam.
+Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step	Cole um prompt ou escreva o seu. Por exemplo: responda curto, em português, explique o código passo a passo
+characters	caracteres
+tokens with every message	tokens em cada mensagem
+Add from file	Adicionar de arquivo
+Copy set	Copiar conjunto
+Share as .md	Compartilhar como .md
+Import .md or .txt	Importar .md ou .txt
+Support cl0udly	Apoiar o cl0udly
+GitHub Sponsors, monthly or once	GitHub Sponsors, mensal ou uma vez
+Buy me a coffee	Me pague um café
+Ko-fi, card or PayPal	Ko-fi, cartão ou PayPal
+Pinned to the top	Fixado no topo
+Unpinned	Desafixado
+Recent	Recentes
+Hold a model to pin it here	Segure um modelo para fixá-lo aqui
+Here's your list:	Aqui está a sua lista:
+1. Passport and tickets	1. Passaporte e passagens
+2. Phone charger	2. Carregador do celular
+3. A warm jacket	3. Um casaco quente
+A simpler model picker: just the names. Hold one to pin it to the top	Escolha de modelo mais simples: só os nomes. Segure um para fixá-lo no topo
+On tablets and in landscape the chat list stays beside the chat	Em tablets e na horizontal, a lista de chats fica ao lado do chat
+Your own instructions in sets you can switch, import and share	Suas instruções em conjuntos que você ativa, importa e compartilha
+Signing in with the new OpenCode keys works again	Entrar com as novas chaves do OpenCode voltou a funcionar
+Couldn't save	Não foi possível salvar
+Address (base URL). Empty uses the provider's own.	Endereço (base URL). Vazio usa o do próprio provedor.
+New API key. Empty keeps the current one.	Nova chave de API. Vazio mantém a atual.
+Change a provider's address or key in place: tap it in Providers	Mude o endereço ou a chave de um provedor ali mesmo: toque nele em Provedores
+Old chats with big files open again instead of closing the app	Conversas antigas com arquivos grandes abrem de novo em vez de fechar o app
+Disconnecting a provider is instant	Desconectar um provedor é instantâneo
+The model menu fills in by itself once the server is up	O menu de modelos se preenche sozinho quando o servidor sobe
+A slow phone's server is no longer restarted over and over	O servidor de um celular lento não reinicia mais sem parar

@@ -84,7 +84,7 @@ class Prefs(ctx: Context) {
     var tabsInChat by bool("tabs_in_chat", false)         // false: a chat takes the whole screen
     var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
     var plusStyle by str("plus_style", "popover")         // popover | sheet
-    var replyFiles by bool("reply_files", true)           // "Files · 3" under a reply that changed files
+    var replyFiles by bool("reply_files", true)           // "Files, 3" under a reply that changed files
     var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat
     var micHold by bool("mic_hold", true)                 // hold the mic to dictate, let go to insert
     var searchProjects by bool("search_projects", true)   // search finds projects too
@@ -95,12 +95,30 @@ class Prefs(ctx: Context) {
     // Appearance
     /** Providers hidden from the model menus (comma-separated); they stay connected and in Settings. */
     var hiddenProviders by str("hidden_providers", "")
+    /** Single models hidden from the model menus ("provider/model", comma-separated): a key that can't use one, a list too long. */
+    var hiddenModels by str("hidden_models", "")
+    fun modelHidden(provider: String, model: String) = "$provider/$model" in hiddenModels.split(',')
+    fun setModelHidden(provider: String, model: String, hide: Boolean) {
+        val l = hiddenModels.split(',').filter { it.isNotBlank() && it != "$provider/$model" }
+        hiddenModels = (if (hide) l + "$provider/$model" else l).joinToString(",")
+    }
     fun providerHidden(id: String) = id.isNotBlank() && id in hiddenProviders.split(',')
     fun hideProvider(id: String, hide: Boolean) {
         val l = hiddenProviders.split(',').filter { it.isNotBlank() && it != id }
         hiddenProviders = (if (hide) l + id else l).joinToString(",")
     }
-    var customInstructions by str("custom_instructions", "")  // the user's own words to the model, sent with every message
+    var customInstructions by str("custom_instructions", "")  // the first version's single text; moved into a set (Instructions)
+    var instructionSets by str("instruction_sets", "")        // JSON list of named sets
+    var activeInstructions by str("active_instructions", "")  // id of the set in use
+    var instructionsOn by bool("instructions_on", true)
+    var instructionsReplacePersona by bool("instructions_replace_persona", false)
+    /** Models pinned to the top of the model panel by a long press, provider/model, in the order pinned. */
+    var pinnedModels by str("pinned_models", "")
+    fun modelPinned(provider: String, model: String) = "$provider/$model" in pinnedModels.split(',')
+    fun setModelPinned(provider: String, model: String, pin: Boolean) {
+        val l = pinnedModels.split(',').filter { it.isNotBlank() && it != "$provider/$model" }
+        pinnedModels = (if (pin) l + "$provider/$model" else l).joinToString(",")
+    }
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     /** The interface: only cl0udly's own looks stay; one borrowed from another app reads as cl0udly. */
     var edition: String
@@ -231,6 +249,14 @@ class Prefs(ctx: Context) {
     // Server
     var serverPort by str("server_port", if (app.ocmobile.BuildConfig.DEBUG) "4196" else "4096")
     var keepAwake by bool("keep_awake", true)
+    /** OpenCode's undo history (snapshots of the project before each edit); off saves gigabytes, edits can't be undone then. */
+    var undoHistory by bool("undo_history", true)
+    /** When dev tools and compilers were last installed or updated: "Update" runs at most once a day. */
+    var devToolsUpdated by lng("dev_tools_updated", 0L)
+    var compilersUpdated by lng("compilers_updated", 0L)
+    /** The app version and time the space was last counted (StorageCheck). */
+    var storageCheckedVersion by lng("storage_checked_version", 0L)
+    var storageCheckedAt by lng("storage_checked_at", 0L)
     var autoStartServer by bool("auto_start", true)
     var noSeccomp by bool("no_seccomp", false)
     /** Run the Ubuntu env as real root (KernelSU chroot) instead of proot, when root is granted. */

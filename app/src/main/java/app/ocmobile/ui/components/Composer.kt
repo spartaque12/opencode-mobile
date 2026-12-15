@@ -643,7 +643,7 @@ private fun AddSheet(
                     PickRow(if (t) "Attach file" else "Files", onFiles, icon = Ic.FileUp, trailing = if (t) "@" else null)
                     if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     PickRow(if (t) "Switch permission" else "Permission", { page = "perm" }, icon = Ic.Shield, trailing = permLabel[prefs.permissionMode], chevron = !t)
-                    PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab · " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
+                    PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab, " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
                     PickRow(if (t) "Toggle plan mode" else "Plan mode", { prefs.agent = if (prefs.agent == "plan") "build" else "plan" }, icon = Ic.ListCheck, selected = !t && prefs.agent == "plan", trailing = if (t) (if (prefs.agent == "plan") "on" else "off") else null)
                     if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     PickRow(if (t) "Connectors (MCP)" else "Connectors", { onDismiss(); nav.push(Route.Connectors) }, icon = Ic.Puzzle, chevron = !t)
@@ -674,6 +674,9 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { Graph.catalog.askWhileEmpty() }
+    // opened with nothing in it: ask the server once more instead of saying there are no providers
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (Graph.catalog.providers.value.none { it.models.isNotEmpty() }) runCatching { Graph.catalog.refresh() } }
     var page by remember { mutableStateOf(start) }
     var query by remember { mutableStateOf("") }
     val current = Graph.catalog.model(prefs.providerId, prefs.modelId)
@@ -708,6 +711,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
             }
             providers.filter { !prefs.providerHidden(it.id) || it.id == prefs.providerId }.forEach { p ->
                 val ms = p.models.values.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
+                    .filter { !prefs.modelHidden(p.id, it.id) || (prefs.providerId == p.id && prefs.modelId == it.id) }
                     .sortedWith(compareByDescending<app.ocmobile.api.ModelInfo> { it.release_date ?: "" }.thenBy { it.name })
                 if (ms.isNotEmpty()) {
                     item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }) }
@@ -717,11 +721,14 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
                             m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k ctx") }
                             if (m.supportsImages) add("images")
                             if (m.reasoning) add("reasoning")
-                        }.joinToString(" · ")
+                        }.joinToString(", ")
                         PickRow(m.name.ifBlank { m.id }, {
                             pickModel(p.id, m)
                             if (m.variantNames.isEmpty()) onDismiss()
-                        }, selected = sel, subtitle = meta.ifBlank { null })
+                        }, selected = sel, subtitle = meta.ifBlank { null }, onLongClick = {
+                            prefs.setModelHidden(p.id, m.id, true)
+                            app.ocmobile.Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Hidden. Show hidden models at the bottom of the menu brings it back"))
+                        })
                     }
                 }
             }
@@ -905,7 +912,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
                     m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k context") }
                     if (m.supportsImages) add("images")
                     if (m.reasoning) add("reasoning")
-                }.joinToString(" · ")
+                }.joinToString(", ")
                 Row(
                     Modifier.fillMaxWidth().background(c.surface).tap(scale = 1f) {
                         pickModel(pid, m)
@@ -951,7 +958,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
         }
         if (prefs.megaEnabled) Box(Modifier.padding(bottom = 14.dp)) {
             SettingsGroup {
-                SettingsRow("Mega search", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
+                SettingsRow("Mega search", subtitle = "Beta, searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
             }
         }
         SettingsGroup {

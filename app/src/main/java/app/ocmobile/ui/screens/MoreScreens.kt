@@ -45,6 +45,7 @@ import app.ocmobile.api.OcJson
 import app.ocmobile.api.str
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcDialog
@@ -157,6 +158,7 @@ fun ServerScreen(nav: Nav) {
     var updating by remember { mutableStateOf<String?>(null) }
     var rootGrant by remember { mutableStateOf<Boolean?>(null) }
     var reinstall by remember { mutableStateOf(false) }
+    var clearingUndo by remember { mutableStateOf(false) }
     var space by remember { mutableStateOf<app.ocmobile.runtime.StorageUse?>(null) }
     var cleaning by remember { mutableStateOf(false) }
     var spaceInfo by remember { mutableStateOf(false) }
@@ -168,13 +170,13 @@ fun ServerScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).padding(20.dp)) {
                 val (label, color) = when (val s = rt) {
-                    is RuntimeState.Running -> "Running · OpenCode ${s.version}" to c.ok
+                    is RuntimeState.Running -> "Running, OpenCode ${s.version}" to c.ok
                     is RuntimeState.Starting -> "Starting…" to c.warn
                     is RuntimeState.Crashed -> s.message to c.danger
                     else -> "Stopped" to c.textDim
                 }
                 Txt(label, size = 19.sp, color = color)
-                Txt("Ubuntu 24.04 (${if (prefs.rootRuntime) "root" else "proot"}) · 127.0.0.1:${prefs.serverPort}", size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
+                Txt("Ubuntu 24.04 (${if (prefs.rootRuntime) "root" else "proot"}) · 127.0.0.1:${prefs.serverPort}", size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp)) // i18n-ignore
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (rt is RuntimeState.Running || rt is RuntimeState.Starting) SmallButton("Stop", { Graph.runtime.stopServer() }, danger = true)
                     else SmallButton("Start", { Graph.runtime.startServer() }, filled = true)
@@ -185,7 +187,23 @@ fun ServerScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
-                SettingsRow("Keep CPU awake while running", icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { prefs.keepAwake = it } })
+                // applies at once while the server runs; under it, what actually holds now (issue #25)
+                val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+                val exempt = remember(rt) { pm.isIgnoringBatteryOptimizations(ctx.packageName) }
+                SettingsRow(
+                    "Keep CPU awake while running",
+                    subtitle = listOf(
+                        if (app.ocmobile.runtime.ServerService.wakeHeld) "Holding now" else "Not holding now",
+                        if (exempt) "battery optimization off" else "battery optimization on",
+                    ).joinToString(", ") { app.ocmobile.data.I18n.t(it) },
+                    icon = Ic.Server,
+                    trailing = {
+                        OcSwitch(prefs.keepAwake) {
+                            prefs.keepAwake = it
+                            if (Graph.runtime.serverAlive) runCatching { ctx.startService(Intent(ctx, app.ocmobile.runtime.ServerService::class.java).setAction(app.ocmobile.runtime.ServerService.ACTION_WAKE)) }
+                        }
+                    },
+                )
                 SettingsRow("Continue cut-off tasks", subtitle = "When the server comes back, a task it stopped in the middle goes on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoResume) { prefs.autoResume = it } })
                 SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP: try it if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 SettingsRow(
@@ -237,6 +255,13 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
+                SettingsRow("Keep undo history", subtitle = "OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space", icon = Ic.Undo, trailing = {
+                    var on by remember { mutableStateOf(prefs.undoHistory) }
+                    OcSwitch(on) { v ->
+                        on = v; prefs.undoHistory = v
+                        scope.launch { runCatching { Graph.api.patchGlobalConfig(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
+                    }
+                })
                 SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
                 SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
                 fun install(compilers: Boolean) {
@@ -247,8 +272,17 @@ fun ServerScreen(nav: Nav) {
                         measure()
                     }
                 }
-                SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, about 120 MB", icon = Ic.Terminal, onClick = { install(false) })
-                SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
+                // installed once, the rows turn into "Update", run at most once a day (issue #30)
+                val haveDev = remember(tools) { app.ocmobile.runtime.Toolbox.devTools() }
+                val haveCc = remember(tools) { app.ocmobile.runtime.Toolbox.compilers() }
+                fun fresh(t: Long) = System.currentTimeMillis() - t < 24 * 3600_000L
+                fun updateOr(compilers: Boolean, last: Long) {
+                    if (fresh(last)) Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Already updated today")) else install(compilers)
+                }
+                if (haveDev) SettingsRow("Update dev tools", subtitle = "Installed: git, ripgrep, curl, python3. Updates once a day at most", icon = Ic.Refresh, onClick = { updateOr(false, prefs.devToolsUpdated) })
+                else SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, about 120 MB", icon = Ic.Terminal, onClick = { install(false) })
+                if (haveCc) SettingsRow("Update compilers", subtitle = "Installed: gcc, g++, make. Updates once a day at most", icon = Ic.Refresh, onClick = { updateOr(true, prefs.compilersUpdated) })
+                else SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
                     ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
@@ -277,15 +311,22 @@ fun ServerScreen(nav: Nav) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     "OpenCode" to u.opencode, "Previous OpenCode" to u.previous, "Package cache" to u.aptCache,
-                    "Your chats and projects" to u.home, "Undo history (snapshots)" to u.snapshots, "Ubuntu and installed tools" to u.system,
+                    "Your chats and projects" to u.home, "Undo history (snapshots)" to u.snapshots, "Download caches" to u.caches, "Ubuntu and installed tools" to u.system,
                 ).filter { it.second > 0 }.forEach { (name, n) ->
                     Row(Modifier.fillMaxWidth()) {
                         Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
                         Txt(mbs(n), size = 15.sp, color = Oc.c.textDim)
                     }
                 }
+                if (u.snapshots > 20_000_000) Txt(
+                    if (clearingUndo) "Clearing…" else "Clear undo history (${mbs(u.snapshots)})",
+                    Modifier.padding(top = 4.dp).clip(Oc.pill).tap(scale = 1f) {
+                        if (!clearingUndo) { clearingUndo = true; scope.launch { Graph.runtime.clearUndoHistory(); measure().join(); clearingUndo = false } }
+                    }.padding(vertical = 6.dp),
+                    size = 15.sp, color = Oc.c.danger,
+                )
                 Txt(
-                    "Freeing deletes the previous OpenCode (it also goes by itself three days after an update) and downloaded packages. Chats, projects and settings stay.",
+                    "Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.",
                     size = 14.sp, color = Oc.c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }
@@ -398,7 +439,6 @@ object Links {
     const val ALMOST = "https://almost-apps.vercel.app/en"
     const val SITE = "$ALMOST/download/cl0udly"
     const val TELEGRAM = "https://t.me/almost_offi"
-    const val SPONSOR = "https://t.me/AIWorldXD"
 }
 
 @Composable
@@ -414,7 +454,6 @@ fun AboutScreen(nav: Nav) {
                 SettingsRow("cl0udly on the web", subtitle = "almost-apps.vercel.app", icon = Ic.Globe, onClick = { open(Links.SITE) })
                 SettingsRow("Made by almost", subtitle = "Other apps from the same hands", icon = Ic.Cloud, onClick = { open(Links.ALMOST) })
                 if (Links.TELEGRAM.isNotBlank()) SettingsRow("Telegram channel", subtitle = "almost_offi: news and test builds", icon = Ic.Chat, onClick = { open(Links.TELEGRAM) })
-                if (Links.SPONSOR.isNotBlank()) SettingsRow("Sponsor", subtitle = "AIWorldXD on Telegram", icon = Ic.Sparkle, onClick = { open(Links.SPONSOR) })
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {

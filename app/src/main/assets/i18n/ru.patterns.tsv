@@ -30,7 +30,7 @@ Updated to v(.+)	Обновлено до v$1
 (\d+) facts on (\d+) shelves	$1 фактов на $2 полках
 (.+), too much for every chat: chats get a map of it, and OpenCode opens the shelves it needs	$1, слишком много для каждого чата: в чат уходит её карта, а нужные полки OpenCode открывает сам
 (.+), loaded into every chat, so OpenCode answers without opening files	$1, загружается в каждый чат, так что OpenCode отвечает, не открывая файлы
-level (\d+)  ·  best (\d+)	уровень $1  ·  рекорд $2
+level (\d+), best (\d+)	уровень $1, рекорд $2
 best (\d+)(.*)	рекорд $1$2
 rally (\d+)	розыгрыш $1
 Working on (\d+) chats?	В работе чатов: $1
@@ -109,23 +109,23 @@ This PDF can't be opened: (.*)	Этот PDF не открывается: $1
 Page (\d+)	Страница $1
 No app can open (.+)	Нет приложения, чтобы открыть $1
 Can't play (.+)	Не получается воспроизвести $1
-Video · (.+)	Видео · $1
-Image · (.+)	Картинка · $1
-(.+) · on the computer	$1 · на компьютере
+Video, (.+)	Видео, $1
+Image, (.+)	Картинка, $1
+(.+), on the computer	$1, на компьютере
 Ask (.+) for help\?	Позвать на помощь $1?
 Hi, (.+)\.	Привет, $1.
-  (\d+)s · stop to interrupt	  $1 с · стоп, чтобы прервать
+  (\d+)s, stop to interrupt	  $1 с, стоп, чтобы прервать
 No skill named /(.*)	Нет навыка /$1
-Team · (\d+) working of (\d+)	Команда · работают $1 из $2
-Team · (\d+) done	Команда · готово: $1
+Team, (\d+) working of (\d+)	Команда, работают $1 из $2
+Team, (\d+) done	Команда, готово: $1
 v(\S+) is the newest version on GitHub\.	v$1: самая новая версия на GitHub.
 Downloading… (\d+)%	Скачиваю… $1%
-Downloading… (\d+)%  ·  (\d+) MB	Скачиваю… $1%  ·  $2 МБ
-Plan usage limits · (.+)	Лимиты тарифа · $1
+Downloading… (\d+)%, (\d+) MB	Скачиваю… $1%, $2 МБ
+Plan usage limits, (.+)	Лимиты тарифа, $1
 Resets at (.+)	Сбросится в $1
 Resets (.+)	Сбросится $1
 (\d+) from you, (\d+) from OpenCode	$1 от тебя, $2 от OpenCode
-≈ (\S+) · (\S+) of 5h	≈ $1 · $2 от 5 ч
+≈ (\S+), (\S+) of 5h	≈ $1, $2 от 5 ч
 Skipped\. It won't open (.+) again in this search\.	Пропущено. В этом поиске $1 больше не откроется.
 Searching: (.+)	Ищу: $1
 Searched: (.+)	Искал: $1
@@ -147,28 +147,28 @@ You: (.+)	Ты: $1
 (\d+) to push	к отправке: $1
 (\d+) to pull	к загрузке: $1
 Continue with (.+)	Продолжить с $1
-Petted (\d+) times? · best rally (\d+)	Погладили: $1 · лучший розыгрыш: $2
-Project notes · (\d+)	Заметки проекта · $1
+Petted (\d+) times?, best rally (\d+)	Погладили: $1, лучший розыгрыш: $2
+Project notes, (\d+)	Заметки проекта, $1
 Add a fact to (.+)	Новый факт в «$1»
-YOU · (.+)	ТЫ · $1
+YOU, (.+)	ТЫ, $1
 (cl0udly|OpenCode) can make mistakes\. Check important changes\.	$1 может ошибаться. Проверяй важные изменения.
-Patch · (\d+) files	Патч · файлов: $1
+Patch, (\d+) files	Патч, файлов: $1
 Profile (.+) is on	Профиль $1 включён
-Running · OpenCode (\S+)	Работает · OpenCode $1
+Running, OpenCode (\S+)	Работает, OpenCode $1
 ✗ Failed \(exit (-?\d+)\)	✗ Ошибка (код $1)
 (.+) is out. Tap to install	Вышла $1, нажми, чтобы установить
 Downloading (\d+)%	Скачиваю $1%
 From releases of (.+)	Из релизов $1
-Setting up OpenCode · (.+)	Настраиваю OpenCode · $1
-(\d+) models · pay as you go	Моделей: $1 · оплата по факту
-(\d+) models · with the Go plan	Моделей: $1 · с тарифом Go
+Setting up OpenCode, (.+)	Настраиваю OpenCode, $1
+(\d+) models, pay as you go	Моделей: $1, оплата по факту
+(\d+) models, with the Go plan	Моделей: $1, с тарифом Go
 Status: (.+)	Статус: $1
 ([\s\S]+)\n\nIs the dev server still running\? Ask OpenCode to start it again\.	$1\n\nСервер разработки ещё работает? Попроси OpenCode запустить его снова.
-Live · reloaded (\d+)×	Вживую · обновлено $1×
+Live, reloaded (\d+)×	Вживую, обновлено $1×
 (\d+) days ago	$1 дн. назад
-Your team · (\d+) helpers	Твоя команда · помощников: $1
-Automatic · up to (\d+) helpers	Автоматически · до $1 помощников
-(\d+) skills · type / in a chat	Навыков: $1 · набери / в чате
+Your team, (\d+) helpers	Твоя команда, помощников: $1
+Automatic, up to (\d+) helpers	Автоматически, до $1 помощников
+(\d+) skills, type / in a chat	Навыков: $1, набери / в чате
 The last (\d+)	Последние $1
 Added (.+)	Добавлено: $1
 Saved /(.+)	Сохранено: /$1
@@ -176,3 +176,6 @@ Plus (\d+) more files in (.+)	И ещё файлов в $2: $1
 Delete /(.+)\?	Удалить /$1?
 Create a skill: (.+)	Создать навык: $1
 at (\d{1,2}:\d{2}(?: [AP]M)?)	в $1
+Show hidden models \((\d+)\)	Показать скрытые модели ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Показывать в меню моделей: отметь те, что доступны ключу ($1 из $2)
+Clear undo history \((.+)\)	Очистить историю отмены ($1)

@@ -155,7 +155,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 }
                 // Notebook: no bubble, a label and text with a bar on the left
                 "plain" -> Column(Modifier.fillMaxWidth().longPressAnchored(onLong)) {
-                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
+                    Txt("YOU, " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
                         Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
@@ -256,10 +256,10 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         if (!first && look.reply == "plain") Unit
         else if (look.id == "hairline") Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(c.accent)); Spacer(Modifier.width(10.dp))
-            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
+            Txt("OPENCODE, " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
         } else if (look.reply == "card" || look.user == "plain") Row(verticalAlignment = Alignment.CenterVertically) {
             if (look.reply == "card") { Box(Modifier.size(6.dp).clip(CircleShape).background(c.link)); Spacer(Modifier.width(8.dp)) }
-            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null) // i18n-ignore
+            Txt(if (look.user == "plain") "OPENCODE, " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null) // i18n-ignore
             if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
         }
         // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
@@ -284,7 +284,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                 "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     else PartFileChip(p)
                 "subtask" -> InfoLine(Ic.Bot, "Subtask: " + (p.raw.str("description") ?: p.raw.str("prompt") ?: ""))
-                "patch" -> InfoLine(Ic.Diff, "Patch · ${p.raw.arr("files")?.size ?: 0} files")
+                "patch" -> InfoLine(Ic.Diff, "Patch, ${p.raw.arr("files")?.size ?: 0} files")
                 "compaction" -> InfoLine(Ic.Sparkle, "Context compacted")
                 "retry" -> InfoLine(Ic.Refresh, "Retrying…")
             }
@@ -298,7 +298,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             if (info.time.completed == null) emptyList() else app.ocmobile.ui.components.OutFiles.findRemote(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
         if (remoteFiles.isNotEmpty()) app.ocmobile.ui.components.RemoteFileCards(remoteFiles, Graph.chats.session(info.sessionID)?.directory)
-        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID) }
+        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID, info.providerID ?: info.model?.providerID, info.modelID ?: info.model?.model) }
         if (boxed) {
             if (look.reply == "bubble" && info.time.completed != null)
                 Txt(hhmm(info.time.created), Modifier.align(Alignment.End).offset(y = (-4).dp), size = 12.sp, color = c.textDim)
@@ -345,13 +345,17 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false)
+private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false)
 
 private fun troubleOf(name: String?, message: String): Trouble {
     val m = message.lowercase()
     return when {
         name == "MessageAbortedError" || m.contains("aborted") ->
             Trouble("You stopped this reply", "Send it again whenever you like.", model = false, quiet = true)
+        // the key works, only not for this model: the provider lists models a plan doesn't include ("API key is not
+        // allowed to use model …"); before "api key" below, which would ask to sign in again for nothing
+        m.contains("not allowed to use model") || m.contains("does not have access to model") || m.contains("no access to model") || m.contains("model_not_found") || m.contains("not available for your") -> // i18n-ignore
+            Trouble("Your key can't use this model", "The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.", retry = false, hide = true)
         name == "ProviderAuthError" || m.contains("unauthorized") || m.contains("api key") || m.contains("didn't accept the sign-in") || m.contains("401") ->
             Trouble("The model's service didn't accept the sign-in", "Sign in again, or pick a model that needs no account.", retry = false, signIn = true)
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->
@@ -373,7 +377,7 @@ private fun troubleOf(name: String?, message: String): Trouble {
 }
 
 @Composable
-private fun ErrorCard(name: String?, message: String, sessionId: String) {
+private fun ErrorCard(name: String?, message: String, sessionId: String, provider: String? = null, model: String? = null) {
     val c = Oc.c
     if (app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -403,6 +407,10 @@ private fun ErrorCard(name: String?, message: String, sessionId: String) {
                 Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
             }, primary = true)
             if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
+            if (t.hide && provider != null && model != null) app.ocmobile.ui.components.NoticeButton("Hide this model", {
+                Graph.prefs.setModelHidden(provider, model, true)
+                app.ocmobile.ui.components.UiRequests.pickModel++
+            }, primary = true)
             if (t.model || t.signIn || t.compact) app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
         },
     )
@@ -500,7 +508,7 @@ internal fun stepsSummary(parts: List<Part>): String {
         if (web > 0) add("browsed " + n(web, "a page", "pages"))
         if (other > 0) add("used " + n(other, "a tool", "tools"))
     }
-    return bits.joinToString(", ").replaceFirstChar { it.uppercase() } + if (failed > 0) " · $failed failed" else ""
+    return bits.joinToString(", ").replaceFirstChar { it.uppercase() } + if (failed > 0) ", $failed failed" else ""
 }
 
 // ---------- tools ----------

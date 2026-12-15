@@ -182,7 +182,7 @@ fun UsageScreen(nav: Nav) {
                 SettingsGroup {
                     snap.byModel.take(12).forEach { m ->
                         SettingsRow(
-                            title = m.model.ifBlank { "unknown" }, subtitle = "${m.provider} · ${app.ocmobile.ui.components.Fmt.count(m.messages.toLong(), "reply", "replies")} · ${app.ocmobile.ui.components.Fmt.tokens(m.tokens)} tokens",
+                            title = m.model.ifBlank { "unknown" }, subtitle = "${m.provider}, ${app.ocmobile.ui.components.Fmt.count(m.messages.toLong(), "reply", "replies")}, ${app.ocmobile.ui.components.Fmt.tokens(m.tokens)} tokens",
                             trailing = {
                                 Column(horizontalAlignment = Alignment.End) {
                                     Txt("≈ " + money(m.cost), size = 17.sp)

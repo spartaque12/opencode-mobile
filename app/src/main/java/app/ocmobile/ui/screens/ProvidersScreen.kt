@@ -69,10 +69,14 @@ fun ProvidersScreen(nav: Nav) {
     var disconnect by remember { mutableStateOf<String?>(null) }
     // "custom" for your own server, "pollinations" for its key
     var custom by remember { mutableStateOf<String?>(null) }
+    var addTo by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // disconnected ones leave the list at once; the server's own work takes seconds and goes on behind
+    var gone by remember { mutableStateOf(emptySet<String>()) }
 
     suspend fun load() { all = runCatching { Graph.api.allProviders().all }.getOrDefault(emptyList()); loading = false }
     LaunchedEffect(Unit) { load() }
 
+    val shown = connected.filter { it.id !in gone }
     val connectedIds = connected.map { it.id }.toSet()
     val available = all.filter { it.id !in connectedIds && (query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true)) }
         .sortedWith(compareBy({ popular.indexOf(it.id).let { i -> if (i < 0) 999 else i } }, { it.name.lowercase() }))
@@ -91,10 +95,10 @@ fun ProvidersScreen(nav: Nav) {
             }
             item { SectionLabel("Connected") }
             item {
-                if (connected.isEmpty()) Txt("Nothing connected yet", Modifier.padding(horizontal = 20.dp), size = 16.sp, color = c.textDim)
+                if (shown.isEmpty()) Txt("Nothing connected yet", Modifier.padding(horizontal = 20.dp), size = 16.sp, color = c.textDim)
                 else SettingsGroup {
-                    connected.forEach { p ->
-                        SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, trailing = {
+                    shown.forEach { p ->
+                        SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, onClick = { addTo = p.id to p.name.ifBlank { p.id } }, trailing = {
                             if (p.id == "opencode-go") Chip("Go", color = c.bg, bg = c.text)
                             // a quiet text button: the red is saved for the confirmation
                             Txt("Disconnect", Modifier.clip(Oc.pill).clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
@@ -119,6 +123,40 @@ fun ProvidersScreen(nav: Nav) {
     }
 
     custom?.let { k -> CustomProviderSheet(k == "pollinations") { custom = null; scope.launch { load() } } }
+    // a tap on a connected provider: its address and key changed in place, models added by their id
+    addTo?.let { (id, name) ->
+        var ids by remember { mutableStateOf("") }
+        var url by remember { mutableStateOf("") }
+        var key by remember { mutableStateOf("") }
+        var saving by remember { mutableStateOf(false) }
+        LaunchedEffect(id) { runCatching { app.ocmobile.data.CustomProviders.baseUrl(id) }.getOrNull()?.let { url = it } }
+        val oauth = id == app.ocmobile.data.FreeModels.COPILOT_ID || id == app.ocmobile.data.FreeModels.POLLINATIONS_ID
+        OcDialog(name, { addTo = null }, if (saving) "Saving…" else "Save", if (ids.isBlank() && key.isBlank() && url.isBlank() || saving) null else ({
+            saving = true
+            scope.launch {
+                val list = ids.split(',', '\n', ' ').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                runCatching {
+                    app.ocmobile.data.CustomProviders.edit(id, url, key)
+                    if (list.isNotEmpty()) app.ocmobile.data.CustomProviders.addModels(id, list)
+                    else { runCatching { Graph.api.disposeAll() }; runCatching { Graph.catalog.refresh() } }
+                }
+                    .onSuccess { Graph.chats.toasts.tryEmit(if (list.isNotEmpty()) app.ocmobile.data.I18n.t("Added to the model menu") + ": " + list.joinToString(", ") else app.ocmobile.data.I18n.t("Saved")); addTo = null; load() }
+                    .onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't save") }
+                saving = false
+            }
+        }), dismissText = "Cancel") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!oauth) {
+                    Txt("Address (base URL). Empty uses the provider's own.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                    OcTextField(url, { url = it }, placeholder = "https://…/v1", mono = true)
+                    Txt("New API key. Empty keeps the current one.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                    OcTextField(key, { key = it }, placeholder = "Paste key", password = true, mono = true)
+                }
+                Txt("Add models by their ID, as the provider names them. Separate several with commas.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                OcTextField(ids, { ids = it }, placeholder = "e.g. gpt-4.1-mini", mono = true)
+            }
+        }
+    }
     connect?.let { p ->
         ConnectSheet(p, onDone = { connect = null; scope.launch { load() } })
     }
@@ -126,11 +164,14 @@ fun ProvidersScreen(nav: Nav) {
         val name = connected.firstOrNull { it.id == id }?.name?.ifBlank { null } ?: id
         OcDialog("Disconnect $name?", { disconnect = null }, "Disconnect", {
             disconnect = null
-            scope.launch {
+            gone = gone + id
+            // the app's scope: leaving the screen mustn't stop it halfway
+            Graph.scope.launch {
                 if (id == app.ocmobile.data.FreeModels.COPILOT_ID || id == app.ocmobile.data.FreeModels.POLLINATIONS_ID) app.ocmobile.data.FreeModels.disable(id)
                 else if (app.ocmobile.data.CustomProviders.isCustom(id, runCatching { Graph.api.config() }.getOrNull())) app.ocmobile.data.CustomProviders.remove(id)
                 else runCatching { Graph.api.removeAuth(id); Graph.api.disposeAll() }
-                Graph.catalog.refresh(); load()
+                runCatching { Graph.catalog.refresh() }; runCatching { load() }
+                gone = gone - id
             }
         }, danger = true) { Txt("Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.", size = 16.sp, color = Oc.c.textDim) }
     }

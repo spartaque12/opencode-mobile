@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.components.bottomBarPadding
@@ -131,14 +133,19 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         app.ocmobile.ui.components.AccessBanner()
         Box(Modifier.weight(1f).fillMaxWidth()) {
         // winter: snow falls behind the greeting and settles into a drift right over the input
-        if (!ghost) app.ocmobile.ui.components.SnowField(Modifier.matchParentSize().graphicsLayer { alpha = 1f - prog.value * 1.6f })
-        Column(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        var heroRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+        if (!ghost) app.ocmobile.ui.components.SnowField(Modifier.matchParentSize().graphicsLayer { alpha = 1f - prog.value * 1.6f }) { heroRect }
+        // centered while it fits; on a short screen (large text, split screen, landscape) it scrolls instead of running under the top bar
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val fitH = maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().heightIn(min = fitH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             androidx.compose.animation.AnimatedContent(ghost, label = "home-mode", transitionSpec = { fadeIn() togetherWith fadeOut() }) { g ->
                 androidx.compose.animation.AnimatedVisibility(
                     shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) +
                         androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) { it / 8 },
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.onGloballyPositioned { heroRect = it.boundsInRoot() }, horizontalAlignment = Alignment.CenterHorizontally) {
                         if (g) {
                             if (Oc.look.id == "cloud") {
                                 // anonymous chat: a ghost cloud, nothing is saved
@@ -177,6 +184,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             // in December the countdown to midnight, on 1 January the greeting
             if (!ghost) app.ocmobile.ui.components.NewYearLine(Modifier.padding(top = 22.dp))
             Spacer(Modifier.height(80.dp))
+        }
+        }
         }
         }
         Column(
@@ -267,7 +276,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     if (picker) ProjectPicker({ picker = false })
 }
 
-/** "Build · Model  Provider", like the mode line in terminal OpenCode. */
+/** "Build, Model  Provider", like the mode line in terminal OpenCode. */
 @Composable
 private fun ModeLine(code: Boolean) {
     val c = Oc.c
@@ -278,7 +287,7 @@ private fun ModeLine(code: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt(if (code) prefs.agent.replaceFirstChar { it.uppercase() } else "Chat", size = 15.sp, color = c.link, family = Oc.mono)
-            Txt("  ·  ", size = 15.sp, color = c.textDim, family = Oc.mono)
+            Txt(", ", size = 15.sp, color = c.textDim, family = Oc.mono)
             Txt(model?.name?.ifBlank { null } ?: if (providers.isEmpty()) "…" else prefs.modelId.ifBlank { "no model" }, size = 15.sp, family = Oc.mono, maxLines = 1)
         }
         provider?.let { Txt(it.name, Modifier.padding(top = 4.dp), size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1) }

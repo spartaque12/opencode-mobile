@@ -430,7 +430,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction(), customInstructions(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             if (!internal) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
@@ -440,11 +440,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             localId?.let { chat(sessionId).dropLocal(it) }
             throw e
         }
-    }
-
-    /** What the user wrote in Settings → Capabilities → Custom instructions, as it is. */
-    private fun customInstructions(): String? = prefs.customInstructions.trim().takeIf { it.isNotEmpty() }?.let {
-        "The user's own instructions for every reply (from their settings):\n$it" // i18n-ignore
     }
 
     /**

@@ -127,7 +127,7 @@ object LiveNotify {
         val counts = listOfNotNull(
             "${r.steps} ${t(if (r.steps == 1) "step" else "steps")}",
             r.files.size.takeIf { it > 0 }?.let { "$it ${t(if (it == 1) "file" else "files")}" },
-        ).joinToString(" · ")
+        ).joinToString(", ")
         val b = Notification.Builder(ctx, CH_LIVE)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(r.step).setContentText(title).setSubText(counts)
             .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)

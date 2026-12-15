@@ -159,7 +159,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                                 Txt(a.sessionTitle, size = 16.sp, color = c.textDim, maxLines = 1)
                             }
                             Spacer(Modifier.height(4.dp))
-                            Txt(if (a.adds + a.dels > 0) "Edited ${ago(a.updated)} · +${a.adds} −${a.dels}" else "Edited ${ago(a.updated)}", size = 15.sp, color = c.textDim, maxLines = 1)
+                            Txt(if (a.adds + a.dels > 0) "Edited ${ago(a.updated)}, +${a.adds} −${a.dels}" else "Edited ${ago(a.updated)}", size = 15.sp, color = c.textDim, maxLines = 1)
                         }
                     }
                 }}

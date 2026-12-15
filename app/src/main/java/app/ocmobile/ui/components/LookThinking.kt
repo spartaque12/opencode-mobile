@@ -98,7 +98,7 @@ private fun TerminalThinking(work: Work, modifier: Modifier) {
         Txt(frames[f.toInt().coerceIn(0, frames.length - 1)].toString(), size = 15.sp, color = c.accent, family = Oc.mono)
         Spacer(Modifier.width(10.dp))
         Txt(work.label, size = 15.sp, family = Oc.mono)
-        Txt("  ${s}s · stop to interrupt", size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1)
+        Txt("  ${s}s, stop to interrupt", size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1)
     }
 }
 

@@ -247,7 +247,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     }
 }
 
-/** A command like in a terminal: a `$ command` block, output below (scrollable), "exit 0 · 0.4s" at the bottom. */
+/** A command like in a terminal: a `$ command` block, output below (scrollable), "exit 0, 0.4s" at the bottom. */
 @Composable
 private fun CommandView(p: Part) {
     val c = Oc.c
@@ -269,7 +269,7 @@ private fun CommandView(p: Part) {
             Row(Modifier.padding(start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(if (exit != null && exit != 0) c.danger else c.ok))
                 Spacer(Modifier.width(8.dp))
-                Txt(listOfNotNull(exit?.let { "exit $it" } ?: "done", took?.let { if (it < 10) "%.1fs".format(it) else "${it.toInt()}s" }).joinToString(" · "),
+                Txt(listOfNotNull(exit?.let { "exit $it" } ?: "done", took?.let { if (it < 10) "%.1fs".format(it) else "${it.toInt()}s" }).joinToString(", "),
                     size = 12.sp, color = c.textDim, family = Oc.mono)
             }
         }

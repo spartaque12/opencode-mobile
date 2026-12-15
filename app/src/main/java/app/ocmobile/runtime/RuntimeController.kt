@@ -129,6 +129,16 @@ class RuntimeController(
         if (state.value is RuntimeState.Stopped) startServer()
     }
 
+    /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
+    suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
+        val was = serverAlive
+        stopServer()
+        kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
+        Storage.clearSnapshots(paths)
+        logLine("Undo history cleared") // i18n-ignore
+        if (was) startServer()
+    }
+
     private fun OC_URL_OR(v: String) = ocUrl(v)
 
     private fun installOpencode(version: String, url: String, sha: String?) {
@@ -248,7 +258,7 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
+                        val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess
                         bad = if (ok) 0 else bad + 1
                         if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
@@ -311,7 +321,7 @@ class RuntimeController(
             // a server deep in a reply can be slow to answer: give it time, and never cut a reply that is
             // still running (that ended it with "All fibers interrupted"); the minute watchdog still catches a real hang
             repeat(3) { i ->
-                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow() } }.isSuccess) return@launch
+                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess) return@launch
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
@@ -381,7 +391,10 @@ class RuntimeController(
         Storage.slimApt(paths)
         val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
         val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine).also {
+            Toolbox.forget()
+            if (it == 0) { if (compilers) prefs.compilersUpdated = System.currentTimeMillis() else prefs.devToolsUpdated = System.currentTimeMillis() }
+        }
     }
 
     fun resetRuntime() {
