@@ -16,8 +16,8 @@ Free (\d+(?:[.,]\d)?) (MB|GB)	Bebaskan $1 $2
 Today ≈ (.+)	Hari ini ≈ $1
 14 days ≈ (.+)	14 hari ≈ $1
 ≈ (\S+) of (\S+)	≈ $1 dari $2
-Limits from opencode\.ai, updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Batas dari opencode.ai, baru saja diperbarui. Biaya di bawah ini adalah harga katalog dari $1 balasan yang terlihat di sini, sekitar $2 dalam 30 hari.
-Limits from opencode\.ai, updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Batas dari opencode.ai, diperbarui $1 menit lalu. Biaya di bawah ini adalah harga katalog dari $2 balasan yang terlihat di sini, sekitar $3 dalam 30 hari.
+Limits from (\S+), updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Batas dari $1, baru saja diperbarui. Biaya di bawah ini adalah harga katalog dari $2 balasan yang terlihat di sini, sekitar $3 dalam 30 hari.
+Limits from (\S+), updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Batas dari $1, diperbarui $2 menit lalu. Biaya di bawah ini adalah harga katalog dari $3 balasan yang terlihat di sini, sekitar $4 dalam 30 hari.
 Limits estimated on this device\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Batas diperkirakan di perangkat ini. Biaya di bawah ini adalah harga katalog dari $1 balasan yang terlihat di sini, sekitar $2 dalam 30 hari.
 Imported (\d+) notes into memory	$1 catatan diimpor ke memori
 Saved to (.+)	Tersimpan ke $1
@@ -179,3 +179,23 @@ at (\d{1,2}:\d{2}(?: [AP]M)?)	pukul $1
 Show hidden models \((\d+)\)	Tampilkan model tersembunyi ($1)
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Tampilkan di menu model: centang yang bisa dipakai kunci Anda ($1 dari $2)
 Clear undo history \((.+)\)	Hapus riwayat urung ($1)
+(.+), from (\S+)	$1, dari $2
+(.+), estimated	$1, perkiraan
+(.+), no limits to show	$1, tanpa batas
+asked (\d+) helpers	memanggil $1 pembantu
+ran (\d+) commands	menjalankan $1 perintah
+read (\d+) files	membaca $1 file
+edited (\d+) files	mengedit $1 file
+searched (\d+) times	mencari $1 kali
+browsed (\d+) pages	membuka $1 halaman
+used (\d+) tools	memakai $1 alat
+(\d+) failed	$1 gagal
+(\d+) replies	$1 balasan
+(\S+) tokens	$1 token
+(\d+)m	$1 mnt
+(\d+)h	$1 j
+(\d+)d	$1 h
+(\d+) shelves	$1 rak
+Connected, (\d+) tools	Terhubung, $1 alat
+Saved (.+) to Download/OpenCode	$1 disimpan ke Download/OpenCode
+Already saved: (.+)	Sudah disimpan: $1

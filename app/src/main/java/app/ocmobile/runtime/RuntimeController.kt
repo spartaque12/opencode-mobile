@@ -1,5 +1,6 @@
 package app.ocmobile.runtime
 
+import app.ocmobile.BuildConfig
 import app.ocmobile.data.Vault
 import app.ocmobile.Graph
 import android.app.Application
@@ -39,7 +40,7 @@ class RuntimeController(
     }
 
     val state = MutableStateFlow<RuntimeState>(
-        if (!paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
+        if (BuildConfig.DEMO || !paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
     )
     val log = MutableStateFlow<List<String>>(emptyList())
 
@@ -217,6 +218,7 @@ class RuntimeController(
         // app session can leave one squatting the port. Clear orphans before we try to bind.
         if (useRoot()) root.killServer()
         Storage.slimApt(paths)
+        runCatching { Storage.tidy(paths) }
         Dns.watch(app, paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
@@ -228,6 +230,8 @@ class RuntimeController(
                 cwd = "/root/work",
                 extraEnv = mapOf(
                     "OPENCODE_SERVER_PASSWORD" to prefs.serverPassword,
+                    // the past-chats skill reads old chats through the server's own API
+                    "OPENCODE_URL" to "http://127.0.0.1:${prefs.serverPort}",
                     "OPENCODE_DISABLE_AUTOUPDATE" to "true",
                 ),
             )
@@ -371,12 +375,14 @@ class RuntimeController(
         cwd: String = "/root",
         timeoutSec: Long = 900,
         extraEnv: Map<String, String> = emptyMap(),
+        /** false for the Terminal screen: what you type there is yours, not the server's log. */
+        log: Boolean = true,
         onLine: (String) -> Unit = {},
     ): Int = withContext(Dispatchers.IO) {
         val pb = ProcessBuilder(buildCmd(argv, cwd, extraEnv)).redirectErrorStream(true)
         pb.environment().putAll(cmdEnv())
         val p = pb.start()
-        val rd = launch { runCatching { p.inputStream.bufferedReader().forEachLine { onLine(it); logLine(it) } } }
+        val rd = launch { runCatching { p.inputStream.bufferedReader().forEachLine { onLine(it); if (log) logLine(it) } } }
         val done = try { runInterruptible { p.waitFor(timeoutSec, TimeUnit.SECONDS) } } finally { if (p.isAlive) p.destroyForcibly() }
         if (!done) { rd.cancel(); return@withContext -1 }
         rd.join()

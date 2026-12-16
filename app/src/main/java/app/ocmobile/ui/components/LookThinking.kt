@@ -137,7 +137,7 @@ private fun KimiThinking(work: Work, modifier: Modifier) {
         KimiMascot(Modifier.size(28.dp), c.accent, thinking = true)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.clip(CircleShape).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 7.dp)) {
-            Txt(work.label + ".".repeat(dots.toInt().coerceAtMost(3)), size = 14.sp, color = c.textDim)
+            Txt(app.ocmobile.data.I18n.t(work.label) + ".".repeat(dots.toInt().coerceAtMost(3)), size = 14.sp, color = c.textDim, raw = true)
         }
     }
 }

@@ -497,18 +497,19 @@ internal fun stepsSummary(parts: List<Part>): String {
             else -> other++
         }
     }
-    fun n(k: Int, one: String, many: String) = if (k == 1) one else "$k $many"
+    // each piece is translated on its own (the whole line has too many combinations for the dictionary), then joined
     val bits = buildList {
         if (thought) add("thought")
-        if (team > 0) add("asked " + n(team, "a helper", "helpers"))
-        if (cmd > 0) add("ran " + n(cmd, "a command", "commands"))
-        if (reads.isNotEmpty()) add("read " + n(reads.size, "a file", "files"))
-        if (edits.isNotEmpty()) add("edited " + n(edits.size, "a file", "files"))
-        if (search > 0) add("searched " + n(search, "once", "times"))
-        if (web > 0) add("browsed " + n(web, "a page", "pages"))
-        if (other > 0) add("used " + n(other, "a tool", "tools"))
-    }
-    return bits.joinToString(", ").replaceFirstChar { it.uppercase() } + if (failed > 0) ", $failed failed" else ""
+        if (team > 0) add(if (team == 1) "asked a helper" else "asked $team helpers")
+        if (cmd > 0) add(if (cmd == 1) "ran a command" else "ran $cmd commands")
+        if (reads.isNotEmpty()) add(if (reads.size == 1) "read a file" else "read ${reads.size} files")
+        if (edits.isNotEmpty()) add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files")
+        if (search > 0) add(if (search == 1) "searched once" else "searched $search times")
+        if (web > 0) add(if (web == 1) "browsed a page" else "browsed $web pages")
+        if (other > 0) add(if (other == 1) "used a tool" else "used $other tools")
+        if (failed > 0) add("$failed failed")
+    }.map { app.ocmobile.data.I18n.t(it) }
+    return bits.joinToString(", ").replaceFirstChar { it.uppercase() }
 }
 
 // ---------- tools ----------

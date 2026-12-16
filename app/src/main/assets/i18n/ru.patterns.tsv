@@ -16,8 +16,8 @@ Free (\d+(?:[.,]\d)?) (MB|GB)	Освободить $1 $2
 Today ≈ (.+)	Сегодня ≈ $1
 14 days ≈ (.+)	14 дней ≈ $1
 ≈ (\S+) of (\S+)	≈ $1 из $2
-Limits from opencode\.ai, updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Лимиты с opencode.ai, обновлены только что. Расходы ниже посчитаны по прайсу из ответов здесь ($1), за 30 дней около $2.
-Limits from opencode\.ai, updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Лимиты с opencode.ai, обновлены $1 мин назад. Расходы ниже посчитаны по прайсу из ответов здесь ($2), за 30 дней около $3.
+Limits from (\S+), updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Лимиты с $1, обновлены только что. Расходы ниже посчитаны по прайсу из ответов здесь ($2), за 30 дней около $3.
+Limits from (\S+), updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Лимиты с $1, обновлены $2 мин назад. Расходы ниже посчитаны по прайсу из ответов здесь ($3), за 30 дней около $4.
 Limits estimated on this device\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Лимиты посчитаны на этом устройстве. Расходы ниже посчитаны по прайсу из ответов здесь ($1), за 30 дней около $2.
 Imported (\d+) notes into memory	В память добавлено заметок: $1
 Saved to (.+)	Сохранено в $1
@@ -179,3 +179,23 @@ at (\d{1,2}:\d{2}(?: [AP]M)?)	в $1
 Show hidden models \((\d+)\)	Показать скрытые модели ($1)
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Показывать в меню моделей: отметь те, что доступны ключу ($1 из $2)
 Clear undo history \((.+)\)	Очистить историю отмены ($1)
+(.+), from (\S+)	$1, данные $2
+(.+), estimated	$1, примерно
+(.+), no limits to show	$1, лимитов нет
+asked (\d+) helpers	позвал помощников: $1
+ran (\d+) commands	выполнил команды: $1
+read (\d+) files	прочитал файлы: $1
+edited (\d+) files	отредактировал файлы: $1
+searched (\d+) times	поисков: $1
+browsed (\d+) pages	открыл страницы: $1
+used (\d+) tools	использовал инструменты: $1
+(\d+) failed	с ошибкой: $1
+(\d+) replies	ответов: $1
+(\S+) tokens	токенов: $1
+(\d+)m	$1 мин
+(\d+)h	$1 ч
+(\d+)d	$1 д
+(\d+) shelves	полок: $1
+Connected, (\d+) tools	Подключено, инструментов: $1
+Saved (.+) to Download/OpenCode	Сохранено: $1, в Загрузки/OpenCode
+Already saved: (.+)	Уже сохранено: $1

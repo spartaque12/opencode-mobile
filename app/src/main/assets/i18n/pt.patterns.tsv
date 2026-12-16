@@ -9,8 +9,8 @@ Free (\d+(?:[.,]\d)?) (MB|GB)	Liberar $1 $2
 Today ≈ (.+)	Hoje ≈ $1
 14 days ≈ (.+)	14 dias ≈ $1
 ≈ (\S+) of (\S+)	≈ $1 de $2
-Limits from opencode\.ai, updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Limites do opencode.ai, atualizados agora mesmo. Os custos abaixo são preços de tabela de $1 respostas vistas aqui, cerca de $2 em 30 dias.
-Limits from opencode\.ai, updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Limites do opencode.ai, atualizados há $1 min. Os custos abaixo são preços de tabela de $2 respostas vistas aqui, cerca de $3 em 30 dias.
+Limits from (\S+), updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Limites do $1, atualizados agora mesmo. Os custos abaixo são preços de tabela de $2 respostas vistas aqui, cerca de $3 em 30 dias.
+Limits from (\S+), updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Limites do $1, atualizados há $2 min. Os custos abaixo são preços de tabela de $3 respostas vistas aqui, cerca de $4 em 30 dias.
 Limits estimated on this device\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Limites estimados neste dispositivo. Os custos abaixo são preços de tabela de $1 respostas vistas aqui, cerca de $2 em 30 dias.
 Imported (\d+) notes into memory	Importou $1 notas para a memória
 Saved to (.+)	Salvo em $1
@@ -182,3 +182,23 @@ at (\d{1,2}:\d{2}(?: [AP]M)?)	às $1
 Show hidden models \((\d+)\)	Mostrar modelos ocultos ($1)
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Mostrar no menu de modelos: marque os que sua chave pode usar ($1 de $2)
 Clear undo history \((.+)\)	Limpar histórico para desfazer ($1)
+(.+), from (\S+)	$1, dados de $2
+(.+), estimated	$1, estimado
+(.+), no limits to show	$1, sem limites
+asked (\d+) helpers	chamou $1 ajudantes
+ran (\d+) commands	executou $1 comandos
+read (\d+) files	leu $1 arquivos
+edited (\d+) files	editou $1 arquivos
+searched (\d+) times	pesquisou $1 vezes
+browsed (\d+) pages	abriu $1 páginas
+used (\d+) tools	usou $1 ferramentas
+(\d+) failed	$1 com erro
+(\d+) replies	$1 respostas
+(\S+) tokens	$1 tokens
+(\d+)m	$1 min
+(\d+)h	$1 h
+(\d+)d	$1 d
+(\d+) shelves	$1 prateleiras
+Connected, (\d+) tools	Conectado, $1 ferramentas
+Saved (.+) to Download/OpenCode	$1 salvo em Download/OpenCode
+Already saved: (.+)	Já salvo: $1

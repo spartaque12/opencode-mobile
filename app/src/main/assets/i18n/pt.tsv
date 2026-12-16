@@ -1492,7 +1492,7 @@ or edit a text	ou edite um texto
 or not to deploy?	eis a questão.
 or paste the key here	ou cole a chave aqui
 push to main.	dá push na main.
-read a file	ler um arquivo
+read a file	leu um arquivo
 read only	somente leitura
 reading files	lendo arquivos
 ready for your next idea.	pronto pra sua próxima ideia.
@@ -2131,3 +2131,92 @@ Old chats with big files open again instead of closing the app	Conversas antigas
 Disconnecting a provider is instant	Desconectar um provedor é instantâneo
 The model menu fills in by itself once the server is up	O menu de modelos se preenche sozinho quando o servidor sobe
 A slow phone's server is no longer restarted over and over	O servidor de um celular lento não reinicia mais sem parar
+Nothing here by that name	Nada com esse nome
+Backup	Backup
+The cloud	A nuvem
+Messages and the pictures sent in them. Deleting a chat frees its part	Mensagens e as imagens enviadas nelas. Apagar um chat libera a parte dele
+Chat change summaries	Resumos de mudanças dos chats
+The Changes view of each chat. The files themselves stay	A tela Mudanças de cada chat. Os arquivos ficam
+Undo history	Histórico de desfazer
+Copies of projects before each edit. After clearing, past edits can't be undone	Cópias dos projetos antes de cada edição. Depois de limpar, edições antigas não podem ser desfeitas
+Build and download caches	Caches de build e downloads
+Gradle, npm, pip, apt and temp files. They come back when a build needs them	Gradle, npm, pip, apt e arquivos temporários. Voltam quando um build precisar
+Tool output and logs	Saída de ferramentas e logs
+Long command output the agent saved aside	Saída longa de comandos que o agente guardou à parte
+Files you attached	Arquivos que você anexou
+Copies of files sent to chats. Old chats can't reopen them after	Cópias de arquivos enviados aos chats. Chats antigos não poderão reabri-los
+Your projects and files	Seus projetos e arquivos
+Everything the agent made in your home folder	Tudo o que o agente fez na sua pasta pessoal
+The program and its provider packages	O programa e os pacotes dos provedores
+The system and what was installed into it	O sistema e o que foi instalado nele
+See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB	Veja o que ocupa espaço e limpe com um toque. O cl0udly avisa quando passar de 3 GB
+Back follows your finger	Voltar segue o seu dedo
+Swipe back and the screen moves with you, the previous one shows underneath	Deslize para voltar e a tela acompanha, a anterior aparece por baixo
+A new side menu	Um novo menu lateral
+Bigger sections, chats below, a new chat, search and settings under the thumb	Seções maiores, chats abaixo, novo chat, busca e ajustes ao alcance do polegar
+Files and Terminal	Arquivos e Terminal
+Look through everything in Ubuntu and run commands yourself, in OpenCode settings	Veja tudo no Ubuntu e rode comandos você mesmo, nos ajustes do OpenCode
+Questions don't stall a task	Perguntas não travam uma tarefa
+No answer in 10 minutes and the agent picks the best option itself	Sem resposta em 10 minutos, o agente escolhe a melhor opção sozinho
+From a chat's menu, whenever you want, not only when the agent decides	Pelo menu do chat, quando quiser, não só quando o agente decide
+Fixes	Correções
+Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites	Recorte de foto, arquivos grandes, compactadores no seletor, arquivos ao editar mensagem, botões em sites na prévia
+Save to memory	Salvar na memória
+Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	Atualize minha memória com esta conversa: salve, de forma breve, o que é duradouro e vale lembrar sobre mim e meus projetos. Não salve o que já está lá.
+Restart server	Reiniciar servidor
+Restarting the server…	Reiniciando o servidor…
+Answer questions by itself	Responder perguntas sozinho
+When a question waits 10 minutes with no answer, the agent picks the best option and goes on	Quando uma pergunta espera 10 minutos sem resposta, o agente escolhe a melhor opção e segue
+What the newest version brought	O que a versão mais nova trouxe
+What takes space, and clearing it	O que ocupa espaço, e limpeza
+Everything in the local Ubuntu	Tudo no Ubuntu local
+Run commands in Ubuntu yourself	Rode comandos no Ubuntu você mesmo
+can be freed	pode ser liberado
+Nothing big to clear	Nada grande para limpar
+Biggest folders	Maiores pastas
+Browse files	Ver arquivos
+Off saves the most space on big projects	Desligado economiza mais espaço em projetos grandes
+Temp files older than three days and saved tool output older than a week go by themselves when the server starts.	Arquivos temporários com mais de três dias e saídas de ferramentas com mais de uma semana somem sozinhos quando o servidor inicia.
+Open storage	Abrir armazenamento
+Chats and projects stay.	Chats e projetos ficam.
+This folder is empty	Esta pasta está vazia
+items	itens
+Couldn't share it	Não deu para compartilhar
+Copy path	Copiar caminho
+It goes for good, it isn't moved to a bin.	Some de vez, não vai para a lixeira.
+exit code	código de saída
+The terminal works with the local server on this phone.	O terminal funciona com o servidor local deste celular.
+Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	Ubuntu neste celular. Digite um comando abaixo: ls, git status, python3 script.py
+Last command	Último comando
+Your limits	Seus limites
+Plan of the model in use	Plano do modelo em uso
+ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Os limites do ChatGPT, Claude, Copilot e Go vêm do próprio plano
+files looked through	arquivos verificados
+Add a computer	Adicionar computador
+offline	offline
+thought	pensou
+asked a helper	chamou um ajudante
+ran a command	executou um comando
+searched once	pesquisou uma vez
+browsed a page	abriu uma página
+used a tool	usou uma ferramenta
+1 reply	1 resposta
+connected	conectado
+failed	falhou
+disabled	desativado
+needs auth	precisa entrar
+unknown	desconhecido
+Retry with deeper thinking	Pensar mais a fundo
+Think deeper	Pensar mais a fundo
+Under a reply, ⋯ asks the same again at the model's deepest thinking	Abaixo de uma resposta, ⋯ pergunta de novo com o raciocínio mais profundo do modelo
+Your plan's limits	Os limites do seu plano
+ChatGPT, Claude, Copilot and Go show their own numbers for the model in use	ChatGPT, Claude, Copilot e Go mostram os próprios números do modelo em uso
+Quieter and simpler	Mais calmo e simples
+Fewer colors, cleaner menus, and everything in the language you chose	Menos cores, menus mais limpos e tudo no idioma que você escolheu
+Swipe back and the screen moves with you, the side menu too	Deslize para voltar e a tela acompanha seu dedo, o menu lateral também
+A folder for each chat	Uma pasta para cada chat
+What you send and what the agent makes stay with their chat and go with it	O que você envia e o que o agente cria ficam no próprio chat e saem com ele
+One quiet shape that listens, thinks and talks	Uma forma tranquila que ouve, pensa e fala
+Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Salvar vários arquivos, menus que deixavam ver o chat por trás, telas que piscavam ao voltar, corte de foto, arquivos grandes
+Nothing here can go without losing what you'd miss.	Nada aqui pode sair sem perder algo que fará falta.
+Cleared	Limpo

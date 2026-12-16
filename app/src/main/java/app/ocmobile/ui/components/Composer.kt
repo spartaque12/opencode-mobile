@@ -149,7 +149,8 @@ fun ComposerHost(
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
         uris.forEach { state.attachments.add(Attachments.describe(ctx, it)) }
     }
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    // GET_CONTENT, not OPEN_DOCUMENT: the system picker then also lists file managers and archivers (ZArchiver, MT Manager)
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         uris.forEach { u ->
             runCatching { ctx.contentResolver.takePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             state.attachments.add(Attachments.describe(ctx, u))
@@ -426,7 +427,7 @@ fun ComposerHost(
     if (state.showPlus) FloatMenu({ state.showPlus = false }, listOf(
         FloatItem("Camera", Ic.Camera) { openCamera() },
         FloatItem("Photos", Ic.Image) { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-        FloatItem("Files", Ic.FileUp) { files.launch(arrayOf("*/*")) },
+        FloatItem("Files", Ic.FileUp) { files.launch("*/*") },
         FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav.push(Route.Connectors) },
         FloatItem("Skills", Ic.Scroll) { nav.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
@@ -443,7 +444,7 @@ fun ComposerHost(
                 camera.launch(u)
             },
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onFiles = { files.launch(arrayOf("*/*")) },
+            onFiles = { files.launch("*/*") },
             onVoice = onVoice,
             fromMenu = prefs.plusStyle == "popover" && !terminal,
         )
@@ -460,7 +461,7 @@ fun ComposerHost(
                 camera.launch(u)
             },
             onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
+            onFiles = { state.showAdd = false; files.launch("*/*") },
             onVoice = onVoice,
             attached = state.attachments.map { it.uri }.toSet(),
             onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: state.attachments.add(Attachments.describe(ctx, u)) },
@@ -971,13 +972,25 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
 
 /** ChatGPT and Kimi: the model as a "pill" in the top bar next to the menu (their input is one line). */
 @Composable
-fun TopModelPill(state: ComposerState) {
+fun TopModelPill(state: ComposerState, title: String? = null) {
     if (!Oc.look.compact) return
-    if (Oc.look.id.kimiLike) return KimiModelPill { state.showModel = true }
+    if (Oc.look.id.kimiLike && title == null) return KimiModelPill { state.showModel = true }
     val c = Oc.c
     val providers by Graph.catalog.providers.collectAsState()
     val prefs = Graph.prefs
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
+    // in a chat, as in ChatGPT: the chat's name on top and the model under it, one tap still picks the model
+    if (title != null) return Row(
+        Modifier.padding(start = 6.dp).height(48.dp).widthIn(max = 230.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f))
+            .border(1.dp, c.border, CircleShape).tap(scale = 0.97f) { state.showModel = true }.padding(start = 18.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Txt(title, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, raw = true, lineHeight = 18.sp)
+            Txt(if (prefs.megaEnabled && prefs.megaArmed) "Mega search" else name, size = 12.sp, color = c.textDim, maxLines = 1, lineHeight = 15.sp)
+        }
+        Spacer(Modifier.width(6.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
+    }
     Row(
         Modifier.padding(start = 6.dp).height(40.dp).widthIn(max = 220.dp).clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.97f) { state.showModel = true }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

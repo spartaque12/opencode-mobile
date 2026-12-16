@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import androidx.compose.animation.core.animateFloat
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -123,8 +125,10 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // a small green dot: it is running right now
-                        androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.ok))
+                        // a small ink dot breathing: it is running right now
+                        val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "live")
+                        val a by pulse.animateFloat(0.35f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "liveA")
+                        androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.text.copy(alpha = a)))
                         Txt("Preview $label", size = 13.sp, maxLines = 1)
                     }
                     androidx.compose.foundation.layout.Box(

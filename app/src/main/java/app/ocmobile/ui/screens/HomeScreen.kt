@@ -93,7 +93,9 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     var voiceHome by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     var ghost by remember { mutableStateOf(false) }
-    var shown by remember { mutableStateOf(false) }
+    // coming back to home it's already there: no fading in again (that read as a dark blink after back)
+    val settled = app.ocmobile.ui.components.LocalSettled.current
+    var shown by remember { mutableStateOf(settled) }
     androidx.compose.runtime.LaunchedEffect(Unit) { shown = true }
     val activeDevice by Graph.devices.activeId.collectAsState()
     val connected by Graph.events.connected.collectAsState()

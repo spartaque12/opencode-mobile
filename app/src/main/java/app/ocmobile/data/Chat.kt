@@ -26,8 +26,16 @@ class ChatMessage(val id: String, info: MessageInfo, val key: String = id) {
         if (i >= 0) { parts[i] = p; return }
         // the draft's text and pictures stand in until the server's parts come; each takes its stand-in's place.
         // A picture keeps showing the phone's copy, which is already loaded, so it does not blink.
-        val stand = parts.indexOfFirst { it.id.startsWith("zzzz-local-") && it.type == p.type && p.raw.str("synthetic") != "true" }
+        // a file that is not a picture goes to the server as a synthetic <attached-file> text: it takes the place
+        // of the draft's file with that name, or the file showed twice and its phone-only content:// link went
+        // back to the server on Retry and edits ("URL scheme must be http, https or data")
+        val attached = if (p.type == "text") Attachments.parseAttached(p.text)?.first else null
+        val stand = if (attached != null)
+            parts.indexOfFirst { it.id.startsWith("zzzz-local-") && it.type == "file" && it.raw.str("filename") == attached }
+                .takeIf { it >= 0 } ?: parts.indexOfFirst { it.id.startsWith("zzzz-local-") && it.type == "file" }
+        else parts.indexOfFirst { it.id.startsWith("zzzz-local-") && it.type == p.type && p.raw.str("synthetic") != "true" }
         if (stand < 0) { parts.add(p); return }
+        if (attached != null) { parts[stand] = p; return }
         val preview = parts[stand].raw.str("url")
         parts[stand] = if (p.type == "file" && preview != null) Part(JsonObject(p.raw + ("preview" to JsonPrimitive(preview)))) else p
     }

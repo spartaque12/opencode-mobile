@@ -197,6 +197,7 @@ class Prefs(ctx: Context) {
     var phoneToken by str("phone_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated
     var liveNotify by bool("live_notify", true)          // notification with work progress and permission buttons
+    var questionAuto by bool("question_auto", true)      // a question nobody answers for 10 minutes: the agent picks itself
     var busyIds by str("busy_ids", "")                   // sessions that were running at the last known state
     var interruptedIds by str("interrupted_ids", "")     // tasks cut off by a server stop
     var updateCheckedAt by lng("update_checked_at", 0L)
@@ -273,7 +274,12 @@ class Prefs(ctx: Context) {
     var ocNotice by str("oc_notice", "")
 
     // Model / mode selection
-    var providerId by str("model_provider", "")
+    private var providerIdRaw by str("model_provider", "")
+    /** Called when the model's provider changes: the limits follow the provider in use (UsageTracker). */
+    @Volatile var onProviderChanged: (() -> Unit)? = null
+    var providerId: String
+        get() = providerIdRaw
+        set(v) { val changed = v != providerIdRaw; providerIdRaw = v; if (changed) onProviderChanged?.invoke() }
     var modelId by str("model_id", "")
     var variant by str("model_variant", "")
     /** Each chat remembers its model (ChatModels); off: one model for all chats. */
@@ -294,6 +300,8 @@ class Prefs(ctx: Context) {
     var limitWeek by dbl("limit_week", 30.0)
     var limitMonth by dbl("limit_month", 60.0)
     var limitProviders by str("limit_providers", "opencode-go")
+    /** Limits follow the provider of the model in use (its own plan); off once providers are picked by hand. */
+    var limitAuto by bool("limit_auto", true)
 
     val serverPassword: String
         get() {

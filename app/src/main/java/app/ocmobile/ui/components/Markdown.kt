@@ -300,9 +300,11 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
     val chat = LocalChatText.current
     // Claude: serif (unless turned off); Terminal and Desktop use their edition's font
     val family = Oc.reply
-    if (cards && blocks.any { it is Block.Head }) {
+    // models often mark parts with a bold line ("**Setup**", "**Step 2:**") instead of a heading: count it as one
+    val headed = remember(blocks, cards) { if (cards) blocks.map { it.asHead() } else blocks }
+    if (cards && headed.any { it is Block.Head }) {
         // like in Claude: what comes before the first heading stays plain, each heading starts a card of its own
-        val sections = remember(blocks) { sections(blocks) }
+        val sections = remember(headed) { sections(headed) }
         Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             sections.forEachIndexed { i, sec ->
                 val boxed = sec.first() is Block.Head
@@ -319,6 +321,14 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
         blocks.forEach { b -> MdBlock(b, chat, family, mono) }
     }
 }
+
+/** A paragraph that is one bold phrase and nothing else, as a level 3 heading. */
+private fun Block.asHead(): Block {
+    if (this !is Block.Para) return this
+    val m = BOLD_LINE.matchEntire(text.trim()) ?: return this
+    return Block.Head(3, m.groupValues[1].trim().removeSuffix(":"))
+}
+private val BOLD_LINE = Regex("""\*\*([^*\n]{2,80})\*\*:?""")
 
 /** A heading starts a new section; a rule only ends one (it is not drawn between cards). */
 private fun sections(blocks: List<Block>): List<List<Block>> {

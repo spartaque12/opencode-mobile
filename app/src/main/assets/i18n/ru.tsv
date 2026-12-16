@@ -1492,7 +1492,7 @@ or edit a text	или отредактируй текст
 or not to deploy?	или не деплоить?
 or paste the key here	или вставь ключ сюда
 push to main.	запушь в main.
-read a file	прочитай файл
+read a file	прочитал файл
 read only	только чтение
 reading files	читает файлы
 ready for your next idea.	готов к твоей следующей идее.
@@ -2131,3 +2131,92 @@ Old chats with big files open again instead of closing the app	Старые ча
 Disconnecting a provider is instant	Провайдер отключается сразу
 The model menu fills in by itself once the server is up	Список моделей заполняется сам, как только сервер запустится
 A slow phone's server is no longer restarted over and over	Сервер на медленном телефоне больше не перезапускается по кругу
+Nothing here by that name	Такого в настройках нет
+Backup	Резервная копия
+The cloud	Облачко
+Messages and the pictures sent in them. Deleting a chat frees its part	Сообщения и картинки в них. Удалённый чат освобождает свою часть
+Chat change summaries	Сводки изменений чатов
+The Changes view of each chat. The files themselves stay	Вид «Изменения» в каждом чате. Сами файлы остаются
+Undo history	История отмен
+Copies of projects before each edit. After clearing, past edits can't be undone	Копии проектов перед каждой правкой. После очистки прошлые правки не отменить
+Build and download caches	Кэши сборки и загрузок
+Gradle, npm, pip, apt and temp files. They come back when a build needs them	Gradle, npm, pip, apt и временные файлы. Вернутся, когда понадобятся сборке
+Tool output and logs	Вывод инструментов и логи
+Long command output the agent saved aside	Длинный вывод команд, который агент сохранил отдельно
+Files you attached	Прикреплённые файлы
+Copies of files sent to chats. Old chats can't reopen them after	Копии файлов, отправленных в чаты. Старые чаты потом не смогут их открыть
+Your projects and files	Твои проекты и файлы
+Everything the agent made in your home folder	Всё, что агент сделал в домашней папке
+The program and its provider packages	Программа и пакеты её провайдеров
+The system and what was installed into it	Система и то, что в неё установлено
+See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB	Видно, что занимает место, и чистится одним нажатием. cl0udly скажет, когда перевалит за 3 ГБ
+Back follows your finger	«Назад» идёт за пальцем
+Swipe back and the screen moves with you, the previous one shows underneath	Ведёшь жест назад, экран едет вместе с пальцем, под ним виден предыдущий
+A new side menu	Новое боковое меню
+Bigger sections, chats below, a new chat, search and settings under the thumb	Крупные разделы, ниже чаты, новый чат, поиск и настройки под большим пальцем
+Files and Terminal	Файлы и терминал
+Look through everything in Ubuntu and run commands yourself, in OpenCode settings	Смотри всё в Ubuntu и запускай команды сам, в настройках OpenCode
+Questions don't stall a task	Вопросы не стопорят задачу
+No answer in 10 minutes and the agent picks the best option itself	Нет ответа 10 минут, и агент сам выбирает лучший вариант
+From a chat's menu, whenever you want, not only when the agent decides	Из меню чата, когда захочешь, а не только когда решит агент
+Fixes	Исправления
+Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites	Обрезка фото, большие файлы, архиваторы в выборе файлов, файлы при правке сообщения, кнопки на сайтах в превью
+Save to memory	Сохранить в память
+Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	Обнови мою память по этому разговору: коротко сохрани то, что надолго и стоит помнить обо мне и моих проектах. Не сохраняй то, что уже есть.
+Restart server	Перезапустить сервер
+Restarting the server…	Перезапускаю сервер…
+Answer questions by itself	Отвечать на вопросы самому
+When a question waits 10 minutes with no answer, the agent picks the best option and goes on	Если вопрос ждёт ответа 10 минут, агент выбирает лучший вариант и продолжает
+What the newest version brought	Что принесла новая версия
+What takes space, and clearing it	Что занимает место, и очистка
+Everything in the local Ubuntu	Всё в локальной Ubuntu
+Run commands in Ubuntu yourself	Запускай команды в Ubuntu сам
+can be freed	можно освободить
+Nothing big to clear	Чистить почти нечего
+Biggest folders	Самые большие папки
+Browse files	Открыть файлы
+Off saves the most space on big projects	Выключено больше всего экономит место на больших проектах
+Temp files older than three days and saved tool output older than a week go by themselves when the server starts.	Временные файлы старше трёх дней и вывод инструментов старше недели удаляются сами при запуске сервера.
+Open storage	Открыть хранилище
+Chats and projects stay.	Чаты и проекты останутся.
+This folder is empty	Папка пустая
+items	шт.
+Couldn't share it	Не получилось поделиться
+Copy path	Скопировать путь
+It goes for good, it isn't moved to a bin.	Удаляется насовсем, без корзины.
+exit code	код выхода
+The terminal works with the local server on this phone.	Терминал работает с локальным сервером на этом телефоне.
+Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	Ubuntu на этом телефоне. Введи команду внизу: ls, git status, python3 script.py
+Last command	Прошлая команда
+Your limits	Ваши лимиты
+Plan of the model in use	Тариф модели, которая сейчас в работе
+ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Лимиты ChatGPT, Claude, Copilot и Go берутся у самого тарифа
+files looked through	файлов просмотрено
+Add a computer	Добавить компьютер
+offline	не в сети
+thought	подумал
+asked a helper	позвал помощника
+ran a command	выполнил команду
+searched once	поискал
+browsed a page	открыл страницу
+used a tool	использовал инструмент
+1 reply	1 ответ
+connected	подключён
+failed	ошибка
+disabled	выключен
+needs auth	нужен вход
+unknown	неизвестно
+Retry with deeper thinking	Подумать глубже
+Think deeper	Подумать глубже
+Under a reply, ⋯ asks the same again at the model's deepest thinking	Под ответом ⋯ задаёт тот же вопрос заново на самом глубоком мышлении модели
+Your plan's limits	Лимиты вашего тарифа
+ChatGPT, Claude, Copilot and Go show their own numbers for the model in use	ChatGPT, Claude, Copilot и Go показывают свои цифры для модели в работе
+Quieter and simpler	Тише и проще
+Fewer colors, cleaner menus, and everything in the language you chose	Меньше цвета, чище меню, и всё на выбранном языке
+Swipe back and the screen moves with you, the side menu too	Свайп назад, и экран идёт за пальцем, боковое меню тоже
+A folder for each chat	Папка для каждого чата
+What you send and what the agent makes stay with their chat and go with it	То, что вы отправили, и то, что сделал агент, хранится в своём чате и уходит вместе с ним
+One quiet shape that listens, thinks and talks	Одна спокойная фигура, которая слушает, думает и говорит
+Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Сохранение нескольких файлов, меню, сквозь которые был виден чат, мигание после «назад», обрезка фото, большие файлы
+Nothing here can go without losing what you'd miss.	Здесь нечего удалить, не потеряв нужное.
+Cleared	Очищено

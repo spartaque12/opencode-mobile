@@ -11,11 +11,11 @@ import androidx.compose.runtime.setValue
  * without a translation stays English; tools/i18n_check.py lists those. The computer has the same.
  */
 object I18n {
-    /** "system", "en", "ru", "pt" or "id". Changing it repaints every text at once. */
+    /** "system", "en", "ru", "pt", "id" or "zh". Changing it repaints every text at once. */
     var lang by mutableStateOf("system")
 
     /** The languages the app speaks besides English. */
-    val supported = listOf("ru", "pt", "id")
+    val supported = listOf("ru", "pt", "id", "zh")
 
     /** The language in use: the chosen one, or the phone's own when it is one of [supported]; else "en". */
     val code: String get() = (if (lang == "system") java.util.Locale.getDefault().language else lang).takeIf { it in supported } ?: "en"

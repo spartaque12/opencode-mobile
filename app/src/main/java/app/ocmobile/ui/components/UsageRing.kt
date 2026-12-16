@@ -78,7 +78,8 @@ import app.ocmobile.ui.theme.lookBackdrop
  */
 
 @Composable
-fun UsageRing(chat: Chat?, nav: Nav) {
+/** [bare]: inside a shared pill (the chat's top right in cl0udly), so no circle of its own. */
+fun UsageRing(chat: Chat?, nav: Nav, bare: Boolean = false) {
     val c = Oc.c
     val look = Oc.look.id
     val snap by Graph.usage.snapshot.collectAsState()
@@ -91,7 +92,7 @@ fun UsageRing(chat: Chat?, nav: Nav) {
             Txt("[${(f * 100).toInt()}%]", size = 14.sp, family = Oc.mono, color = col)
         }
         "kimi", "cloud" -> Box(
-            Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+            Modifier.size(48.dp).clip(CircleShape).then(if (bare) Modifier else Modifier.background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)).tap(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
         else -> Box(Modifier.size(44.dp).clip(CircleShape).tap(onClick = onClick), contentAlignment = Alignment.Center) {
@@ -222,12 +223,14 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         val tools = ContextUsage.tools(pid, mid, chat.directory)
         ctx = ContextUsage.compute(chat.messages.toList(), tools, window, chat.directory)
     }
+    val name = snap.planName.ifEmpty { "Your limits" }
     val plan = when {
-        snap.officialAt != null -> "OpenCode Go, from opencode.ai"
-        prefs.limitProviders.contains("opencode-go") -> "OpenCode Go, estimated"
-        else -> "Your limits, estimated"
+        snap.source.isNotEmpty() -> app.ocmobile.data.I18n.t("$name, from ${snap.source}")
+        snap.fiveHour.limit > 0 || snap.week.limit > 0 || snap.month.limit > 0 -> app.ocmobile.data.I18n.t("$name, estimated")
+        else -> app.ocmobile.data.I18n.t("$name, no limits to show")
     }
-    val windows = listOf("5-hour limit" to snap.fiveHour, "Weekly, all models" to snap.week, "Monthly" to snap.month)
+    // windows the plan doesn't have (or a plan without numbers of its own) are left out instead of an empty bar
+    val windows = listOf("5-hour limit" to snap.fiveHour, "Weekly, all models" to snap.week, "Monthly" to snap.month).filter { it.second.limit > 0 }
 
     val shape: Shape = when (look) {
         "terminal" -> RectangleShape

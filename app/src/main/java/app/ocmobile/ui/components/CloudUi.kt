@@ -604,7 +604,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 drawRect(GREY, Offset(x + w * 0.5f + kotlin.math.cos(ang) * w * 0.28f - step / 2, y - step * 2.5f + kotlin.math.sin(ang) * step * 1.2f), Size(step, step))
             }
         }
-        holiday?.let { drawOutfit(it, x, y, k, step) }
+        holiday?.let { drawOutfit(it, x, y, w, if (c.isDark) null else INK) }
         if (listening) {
             val lv = MascotSignals.level.coerceIn(0f, 1f)
             listOf(0.6f, 1f, 0.75f).forEachIndexed { i, f ->
@@ -1091,7 +1091,7 @@ internal fun CloudThinking(work: Work, modifier: Modifier) {
     androidx.compose.foundation.layout.Row(modifier.padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         CloudWorkGlyph(work, 32.dp)
         androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
-        Txt(work.label + ".".repeat(dots), size = 15.sp, color = c.textDim)
+        Txt(app.ocmobile.data.I18n.t(work.label) + ".".repeat(dots), size = 15.sp, color = c.textDim, raw = true)
     }
 }
 

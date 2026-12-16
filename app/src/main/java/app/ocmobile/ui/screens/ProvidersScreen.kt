@@ -169,7 +169,9 @@ fun ProvidersScreen(nav: Nav) {
             Graph.scope.launch {
                 if (id == app.ocmobile.data.FreeModels.COPILOT_ID || id == app.ocmobile.data.FreeModels.POLLINATIONS_ID) app.ocmobile.data.FreeModels.disable(id)
                 else if (app.ocmobile.data.CustomProviders.isCustom(id, runCatching { Graph.api.config() }.getOrNull())) app.ocmobile.data.CustomProviders.remove(id)
-                else runCatching { Graph.api.removeAuth(id); Graph.api.disposeAll() }
+                // the key goes, and the provider is switched off too: Go and Zen share one console key, so with
+                // the free OpenCode models still connected the server kept offering Go's models after its key was gone
+                else { runCatching { Graph.api.removeAuth(id) }; runCatching { app.ocmobile.data.CustomProviders.remove(id) }; runCatching { Graph.api.disposeAll() } }
                 runCatching { Graph.catalog.refresh() }; runCatching { load() }
                 gone = gone - id
             }
@@ -195,7 +197,7 @@ private fun ConnectSheet(p: AllProvider, onDone: () -> Unit) {
         methods = runCatching { Graph.api.providerAuthMethods()[p.id] }.getOrNull().orEmpty().ifEmpty { listOf(AuthMethod("api", "API key")) }
     }
 
-    fun finish() { scope.launch { runCatching { Graph.api.disposeAll() }; Graph.catalog.refresh(); Graph.chats.toasts.tryEmit("${p.name} connected"); onDone() } }
+    fun finish() { scope.launch { runCatching { app.ocmobile.data.CustomProviders.enable(p.id) }; runCatching { Graph.api.disposeAll() }; Graph.catalog.refresh(); Graph.chats.toasts.tryEmit("${p.name} connected"); onDone() } }
 
     OcSheet(onDone, p.name.ifBlank { p.id }, skipHalf = false) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

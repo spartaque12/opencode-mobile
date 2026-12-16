@@ -79,7 +79,13 @@ object PhoneBridge {
             b.joinToString("") { "%02x".format(it) }.also { Graph.prefs.phoneToken = it }
         }
 
-    fun previewUrl(guestPath: String) = "http://127.0.0.1:$PORT/preview/$token/" + guestPath.trimStart('/')
+    /**
+     * The preview's own key, not [token]: a previewed page sees its address, and with the main token its scripts
+     * (or a CDN's) could call the phone tools or the model pass-through. New on every app start.
+     */
+    private val viewToken: String by lazy { ByteArray(12).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) } }
+
+    fun previewUrl(guestPath: String) = "http://127.0.0.1:$PORT/preview/$viewToken/" + guestPath.trimStart('/')
 
     fun start() {
         if (server != null) return
@@ -143,7 +149,7 @@ object PhoneBridge {
                 val rest = rawPath.removePrefix("/llm/$token/")
                 ToolCallFix.forward(out, method, rest.substringBefore('/'), "/" + rest.substringAfter('/', ""), headers, body)
             }
-            path.startsWith("/preview/$token/") && method == "GET" -> servePreview(out, Uri.decode(path.removePrefix("/preview/$token")))
+            path.startsWith("/preview/$viewToken/") && method == "GET" -> servePreview(out, Uri.decode(path.removePrefix("/preview/$viewToken")))
             else -> respond(out, 404, "text/plain", "not found".toByteArray())
         }
     }
@@ -174,9 +180,13 @@ object PhoneBridge {
     )
 
     private fun servePreview(out: OutputStream, guest: String) {
+        // only projects and temp files, never hidden folders: ~/.local/share/opencode/auth.json holds the API keys
+        // and any script on a previewed page can ask this server for files
+        val segs = guest.split('/').filter { it.isNotEmpty() }
+        if (segs.firstOrNull() !in setOf("root", "tmp") || segs.any { it.startsWith(".") }) return respond(out, 404, "text/plain", ByteArray(0))
         val root = Graph.paths.host("/").canonicalFile
         var f = Graph.paths.host(guest).canonicalFile
-        if (!f.path.startsWith(root.path)) return respond(out, 404, "text/plain", ByteArray(0))
+        if (!f.path.startsWith(root.path + File.separator)) return respond(out, 404, "text/plain", ByteArray(0))
         if (f.isDirectory) f = File(f, "index.html")
         if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
         respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())

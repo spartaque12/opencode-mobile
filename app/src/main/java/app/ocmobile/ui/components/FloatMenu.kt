@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -147,11 +148,13 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
         ) {
             Column(
-                Modifier.width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
+                Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(min = 240.dp, max = 320.dp)
+                    // as wide as the longest item needs ("Копировать как Markdown" was cut at a fixed 260 dp)
+                    .clip(shape).background(c.surface)
                     .border(1.dp, c.border, shape).padding(vertical = 8.dp),
             ) {
                 if (header != null) {
-                    Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 1)
+                    Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 18.sp)
                     Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
                 }
                 items.forEach { item ->
@@ -243,7 +246,7 @@ fun FloatSheet(
                         else { val s = 0.94f + 0.06f * open.value; scaleX = s; scaleY = s }
                         transformOrigin = TransformOrigin((fx / w).coerceIn(0f, 1f), if (below) 0f else 1f)
                     }
-                    .clip(shape).background(if (almost) c.surface else c.surface.copy(alpha = 0.96f)).border(1.dp, c.border, shape)
+                    .clip(shape).background(c.surface).border(1.dp, c.border, shape)
                     .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
             ) {

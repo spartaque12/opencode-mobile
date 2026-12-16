@@ -103,10 +103,17 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
             Ico(Ic.ChevronRight, tint = c.text.copy(alpha = 0.72f), size = 18.dp, modifier = Modifier.graphicsLayer { rotationZ = rot })
             if (running) { Spacer(Modifier.width(8.dp)); Spinner(12.dp, color = c.textDim, stroke = 1.5.dp) }
         }
-        // collapsed while a command runs: its terminal is visible right away
-        val liveCmd = parts.lastOrNull { it.raw.str("tool") == "bash" && it.statusOf().let { s -> s == "running" || s == "pending" } }
-        AnimatedVisibility(liveCmd != null && !open, enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.TAP, easing = Mo.Out)), exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
-            liveCmd?.let { Box(Modifier.padding(top = 8.dp)) { CommandView(it) } }
+        // folded, the steps stay folded: nothing opens and shuts by itself any more (asked in the chat). While it
+        // works, one quiet line under the summary says what it is doing right now; a tap on the summary opens it all
+        val now = parts.lastOrNull { it.statusOf().let { s -> s == "running" || s == "pending" } }
+        AnimatedVisibility(running && now != null && !open, enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.TAP, easing = Mo.Out)), exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
+            now?.let { p ->
+                AnimatedContent(p.id, label = "now", transitionSpec = {
+                    (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 }) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out))
+                }) { _ ->
+                    Text(stepLabel(p, true), color = c.textDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = if (p.raw.str("tool") == "bash") Oc.mono else null, modifier = Modifier.padding(start = 2.dp, bottom = 4.dp))
+                }
+            }
         }
         AnimatedVisibility(
             open,
@@ -142,21 +149,23 @@ private fun richSummary(parts: List<Part>): androidx.compose.ui.text.AnnotatedSt
     return androidx.compose.ui.text.buildAnnotatedString {
         var text = base
         fun named(phrase: String, file: String, a: Int?, d: Int?) {
-            val at = text.indexOf(phrase)
+            // the phrase as the summary has it: translated, and capitalized when it opens the line
+            val said = app.ocmobile.data.I18n.t(phrase)
+            val at = text.indexOf(said).takeIf { it >= 0 } ?: text.indexOf(said.replaceFirstChar { it.uppercase() })
             if (at < 0) return
             append(text.substring(0, at))
-            append(phrase.substringBefore(" ") + " ")
+            append(text.substring(at, at + said.length).substringBeforeLast(" ") + " ")
             withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(file) }
             if (a != null && a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
             if (d != null && d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") }
-            text = text.substring(at + phrase.length)
+            text = text.substring(at + said.length)
         }
         if (files.size == 1) {
             var a = 0; var d = 0
             touched.forEach { p -> if (p.raw.str("tool") == "write") a += p.raw.obj("state")?.obj("input")?.str("content")?.lines()?.size ?: 0 else diffCounts(p).let { (x, y) -> a += x; d += y } }
-            named(if (base.contains("edited a file")) "edited a file" else "Edited a file", files[0], a, d)
+            named("edited a file", files[0], a, d)
         }
-        if (reads.size == 1) named(if (text.contains("read a file")) "read a file" else "Read a file", reads[0], null, null)
+        if (reads.size == 1) named("read a file", reads[0], null, null)
         append(text)
     }
 }
@@ -180,18 +189,14 @@ private fun diffCounts(p: Part): Pair<Int, Int> {
     return a to d
 }
 
-/** Step row in the card: what was done (file bright, +/−), a chevron; expands into details. */
+/** What a step did, or is doing: "Edited count.sh +3 −1", "Read build.gradle", the command's own description. */
 @Composable
-private fun StepRow(p: Part, onImage: (String) -> Unit) {
+private fun stepLabel(p: Part, live: Boolean): androidx.compose.ui.text.AnnotatedString {
     val c = Oc.c
     val name = p.raw.str("tool").orEmpty()
     val st = p.raw.obj("state")
     val input = st?.obj("input")
-    val status = p.statusOf()
-    val live = status == "running" || status == "pending"
-    var open by remember { mutableStateOf(false) }
-    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, tween(Mo.TAP, easing = Mo.Out), label = "row")
-    val label = androidx.compose.ui.text.buildAnnotatedString {
+    return androidx.compose.ui.text.buildAnnotatedString {
         fun file(f: String) = withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(f) }
         when {
             p.type == "reasoning" -> append(app.ocmobile.data.I18n.t(if (live) "Thinking" else "Thought"))
@@ -209,6 +214,21 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
             else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
         }
     }
+}
+
+/** Step row in the card: what was done (file bright, +/−), a chevron; expands into details. */
+@Composable
+private fun StepRow(p: Part, onImage: (String) -> Unit) {
+    val c = Oc.c
+    val name = p.raw.str("tool").orEmpty()
+    val st = p.raw.obj("state")
+    val input = st?.obj("input")
+    val status = p.statusOf()
+    val live = status == "running" || status == "pending"
+    var open by remember { mutableStateOf(false) }
+    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, tween(Mo.TAP, easing = Mo.Out), label = "row")
+    val label = stepLabel(p, live)
+
     Column(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = c.textDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

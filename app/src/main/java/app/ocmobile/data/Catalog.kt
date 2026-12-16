@@ -76,6 +76,9 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
 
     fun provider(id: String): ProviderInfo? = providers.value.firstOrNull { it.id == id }
 
+    /** The provider's name for people, its id when the server has none. */
+    fun providerName(id: String): String = provider(id)?.name?.ifBlank { null } ?: id
+
     /** If the selected model is gone (first launch or the provider was disconnected), take the best available one. */
     private fun ensureSelection() {
         val list = providers.value

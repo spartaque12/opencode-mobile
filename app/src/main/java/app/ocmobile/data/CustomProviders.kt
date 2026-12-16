@@ -242,6 +242,13 @@ object CustomProviders {
         runCatching { Graph.catalog.refresh() }
     }
 
+    /** Back on after a new key or sign-in: a provider disconnected earlier stays in disabled_providers otherwise. */
+    suspend fun enable(id: String) {
+        val off = disabledList()
+        if (id !in off) return
+        Graph.api.patchGlobalConfig(buildJsonObject { putJsonArray("disabled_providers") { off.filter { it != id }.forEach { add(JsonPrimitive(it)) } } })
+    }
+
     /** The providers added here (they carry our mark), switched-off ones left out. */
     suspend fun list(): List<Pair<String, String>> {
         val cfg = runCatching { Graph.api.config() }.getOrNull() ?: return emptyList()

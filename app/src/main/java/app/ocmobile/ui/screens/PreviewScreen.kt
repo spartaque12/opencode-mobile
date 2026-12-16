@@ -88,6 +88,11 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
         }.debounce(700).collect { web?.reload(); reloads++ }
     }
     BackHandler(canBack) { web?.goBack() }
+    // <input type=file> on the page: the system picker, as in Chrome (a game's "Choose ZIP" did nothing before)
+    var pickFor by remember { mutableStateOf<android.webkit.ValueCallback<Array<Uri>>?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        pickFor?.onReceiveValue(android.webkit.WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)); pickFor = null
+    }
     DisposableEffect(Unit) { onDispose { web?.destroy() } }
 
     Column(Modifier.fillMaxSize().screenBackdrop("PreviewScreen1")) {
@@ -97,7 +102,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
         })
         // a thin line that fills as the page loads, then becomes the usual divider
         Box(Modifier.fillMaxWidth().height(2.dp).background(c.border)) {
-            if (loading) Box(Modifier.fillMaxWidth((progress.coerceIn(8, 100)) / 100f).height(2.dp).background(c.accent))
+            if (loading) Box(Modifier.fillMaxWidth((progress.coerceIn(8, 100)) / 100f).height(2.dp).background(c.text))
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(
@@ -118,6 +123,14 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                         isVerticalScrollBarEnabled = false
                         webChromeClient = object : android.webkit.WebChromeClient() {
                             override fun onProgressChanged(view: WebView, p: Int) { if (progress != p) progress = p }
+                            override fun onShowFileChooser(view: WebView, cb: android.webkit.ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                                pickFor?.onReceiveValue(null); pickFor = cb
+                                return runCatching { picker.launch(params.createIntent()) }.isSuccess.also { if (!it) pickFor = null }
+                            }
+                        }
+                        // a file the page offers to download goes to the phone's browser, which saves it
+                        setDownloadListener { u, _, _, _, _ ->
+                            if (u.startsWith("http")) runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
@@ -127,12 +140,8 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                                     runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                     return true
                                 }
-                                if (browsing) return false
-                                val h = req.url.host ?: return false
-                                if (h == "127.0.0.1" || h == "localhost") return false
-                                // other links go to the external browser, the preview stays on the project
-                                runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                return true
+                                // web links open right here like in a browser, back comes back to the project
+                                return false
                             }
                             override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) { loading = true; progress = 0 }
                             override fun doUpdateVisitedHistory(view: WebView, u: String?, isReload: Boolean) { canBack = view.canGoBack(); canForward = view.canGoForward() }
@@ -172,7 +181,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
             IconBtn(Ic.Share, { runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web?.url ?: url), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, iconSize = 21.dp)
         }
         if (sessionId != null && !browsing) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(if (reloads > 0) c.ok else c.textDim))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (reloads > 0) c.text else c.textDim))
             Spacer(Modifier.size(8.dp))
             Txt(if (reloads > 0) "Live, reloaded $reloads×" else "Live, reloads when OpenCode edits files", Modifier.weight(1f), size = 13.sp, color = c.textDim, maxLines = 1)
             // one button: ask the agent to publish the site and send the link

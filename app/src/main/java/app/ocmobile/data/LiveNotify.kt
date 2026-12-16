@@ -46,7 +46,11 @@ object LiveNotify {
     fun onForeground() = runs.keys.forEach { nm.cancel(liveId(it)) }
 
     /** The app went to the background: show what's running now. */
-    fun onBackground() = runs.keys.toList().forEach(::show)
+    fun onBackground() {
+        // a task that started while the event stream was reconnecting has no run yet: it was left without a notification
+        Graph.chats.statuses.value.keys.forEach { runs.getOrPut(it) { Run() } }
+        runs.keys.toList().forEach(::show)
+    }
 
     private fun liveId(sid: String) = 0x4000 + (sid.hashCode() and 0xfff)
     private fun askId(rid: String) = 0x6000 + (rid.hashCode() and 0xfff)

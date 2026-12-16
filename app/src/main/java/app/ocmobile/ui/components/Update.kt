@@ -185,7 +185,14 @@ private fun UpdateBar(r: app.ocmobile.data.Updater.Release, onOpen: () -> Unit) 
 private fun WhatsNewHost() {
     val p = Graph.prefs
     val now = Updater.current
+    if (WhatsNewUi.open) {
+        val (v, f) = WhatsNewFeatures.byVersion.entries.first().let { it.key to it.value }
+        return WhatsNewPage(v, f) { WhatsNewUi.open = false }
+    }
     if (!p.onboarded || p.seenVersion == now) return
+    // the old cl0udly look gets the old card that offers the new design; everyone else the full page
+    val features = WhatsNewFeatures.byVersion[now]
+    if (features != null && !(p.seenVersion.isNotEmpty() && !p.designOffered)) return WhatsNewPage(now, features) { p.seenVersion = now }
     val lines = WhatsNew.notes[now]
     if (lines.isNullOrEmpty()) { LaunchedEffect(now) { p.seenVersion = now }; return }
     // someone who had the old cl0udly keeps it until they say "Try it" on the card

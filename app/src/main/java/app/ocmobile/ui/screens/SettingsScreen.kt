@@ -59,6 +59,7 @@ import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.theme.AppIcons
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
+import app.ocmobile.ui.components.riseIn
 
 @Composable
 fun ChoiceDialog(title: String, options: List<Triple<String, String, ImageVector?>>, selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
@@ -91,9 +92,13 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         else -> "Stopped"
     }
 
-    Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
+    val almost = Oc.almost
+    // cl0udly: tiles filled like Claude's, no outline; other looks keep their outlined cards
+    val card = if (almost) Modifier.clip(Oc.round(22.dp)).background(c.surface) else Modifier.clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp))
+    Box(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
+    Column(Modifier.fillMaxSize()) {
         TopBar("Settings", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("SettingsScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("SettingsScreen")).navigationBarsPadding().padding(bottom = if (almost) 96.dp else 32.dp)) {
             // Account card (in Messenger, a profile like in Telegram)
             if (Oc.look.id == "messenger") Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(96.dp) { nav.push(Route.Profile) }
@@ -101,8 +106,8 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp))
-                    .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 20.dp, vertical = 18.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
+                    .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // the photo opens Profile, where it can be changed
@@ -118,16 +123,16 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Box(Modifier.clip(Oc.pill).background(c.text).padding(horizontal = 14.dp, vertical = 6.dp)) {
                     Txt(if (hasGo) "Go" else "Free", size = 14.sp, color = c.bg)
                 }
-                Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
+                if (!almost) { Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp) }
             }
             if (prefs.signedIn.isBlank()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp)).padding(24.dp)) {
+                Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Sign in", { nav.push(Route.Login) })
                 }
             } else if (!hasGo) {
-                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp)).padding(24.dp)) {
+                Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Want more models?", size = 21.sp)
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Connect", { nav.push(Route.Providers) })
@@ -137,22 +142,23 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             // Like in Claude: three short groups, the rest on nested screens. Fonts, sizes, the side menu,
             // winter and the mascot's habits live under Appearance.
             app.ocmobile.ui.components.SectionLabel("Account")
-            SettingsGroup {
+            SettingsGroup(Modifier.riseIn(2)) {
                 SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
                 SettingsRow("Usage", subtitle = "Limits and billing", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
                 SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
             }
             app.ocmobile.ui.components.SectionLabel("App")
-            SettingsGroup {
-                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
+            SettingsGroup(Modifier.riseIn(3)) {
+                SettingsRow("Capabilities", subtitle = listOfNotNull(app.ocmobile.data.I18n.t("Memory").takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
+                if (Graph.paths.localSupported && !Graph.devices.isRemote) SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
-                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia")
+                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文")
                 SettingsRow("Language", icon = Ic.Globe, trailing = { Txt(langName[lang] ?: "System", size = 16.sp, color = c.textDim) }, chevron = true, onClick = { langOpen = true })
                 if (langOpen) app.ocmobile.ui.components.PickerFrame("Language", { langOpen = false }, skipHalf = false) {
                     langName.forEach { (id, name) ->
@@ -166,18 +172,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "ttsVoice" })
             }
             app.ocmobile.ui.components.SectionLabel("Appearance")
-            SettingsGroup {
+            SettingsGroup(Modifier.riseIn(4)) {
                 ColorModeCards()
                 SettingsRow("Appearance", subtitle = "Interface, fonts, side menu, winter, the cloud", icon = Ic.Palette, onClick = { nav.push(Route.Appearance) })
                 SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == AppIcons.current(prefs.appIcon) }?.label, icon = Ic.Image, onClick = { iconSheet = true })
             }
             Spacer(Modifier.height(16.dp))
-            SettingsGroup {
+            SettingsGroup(Modifier.riseIn(5)) {
                 SettingsRow("Report a bug", subtitle = "Opens an issue on GitHub with the details filled in", icon = Ic.Warning, onClick = { dialog = "bug" })
             }
             if (prefs.signedIn.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
-                SettingsGroup {
+                SettingsGroup(Modifier.riseIn(6)) {
                     SettingsRow("Log out", icon = Ic.External, titleColor = c.danger, onClick = {
                         scope.launch {
                             for (pid in listOf("opencode", "opencode-go", "github-copilot", "google", "groq", "openrouter")) runCatching { Graph.api.removeAuth(pid) }
@@ -191,10 +197,13 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             // as after a fresh install: settings, chats on this phone, memory, keys and the environment all go,
             // and the welcome comes again
             Spacer(Modifier.height(16.dp))
-            SettingsGroup {
+            SettingsGroup(Modifier.riseIn(7)) {
                 SettingsRow("Full reset", subtitle = "Erases everything and starts over, as after installing", icon = Ic.Trash, titleColor = c.danger, onClick = { dialog = "wipe" })
             }
         }
+    }
+
+    if (almost) SettingsSearchBar(nav, Modifier.align(Alignment.BottomCenter))
     }
 
     if (dialog == "wipe") OcDialog("Erase everything?", { dialog = null }, confirmText = "Erase", danger = true, onConfirm = {
@@ -422,6 +431,11 @@ fun OcSettingsScreen(nav: Nav) {
                     is RuntimeState.Starting -> "Starting…"; is RuntimeState.Crashed -> "Restarting…"; else -> "Stopped"
                 }, icon = Ic.Server, onClick = { nav.push(Route.Server) })
                 SettingsRow("Config (opencode.json)", icon = Ic.Code, onClick = { nav.push(Route.ConfigEditor) })
+                if (Graph.paths.localSupported && !Graph.devices.isRemote) {
+                    SettingsRow("Files", subtitle = "Everything in the local Ubuntu", icon = Ic.Folder, onClick = { nav.push(Route.Files("/root")) })
+                    SettingsRow("Terminal", subtitle = "Run commands in Ubuntu yourself", icon = Ic.Terminal, onClick = { nav.push(Route.Terminal) })
+                    SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
+                }
                 SettingsRow("Backup & move", subtitle = "Everything in one file", icon = Ic.Archive, onClick = { nav.push(Route.Backup) })
             }
         }

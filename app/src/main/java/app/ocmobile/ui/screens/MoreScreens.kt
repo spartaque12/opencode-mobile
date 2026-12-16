@@ -96,7 +96,7 @@ fun ConnectorsScreen(nav: Nav) {
                     s.forEach { (name, v) ->
                         val st = (v as? JsonObject)?.str("status") ?: "unknown"
                         val on = st == "connected"
-                        SettingsRow(name, subtitle = (v as? JsonObject)?.str("error") ?: st.replace('_', ' '), icon = Ic.Puzzle, trailing = {
+                        SettingsRow(name, subtitle = (v as? JsonObject)?.str("error") ?: app.ocmobile.data.I18n.t(st.replace('_', ' ')), icon = Ic.Puzzle, trailing = {
                             OcSwitch(on) { want ->
                                 scope.launch { runCatching { if (want) Graph.api.mcpConnect(name) else Graph.api.mcpDisconnect(name) }; load() }
                             }
@@ -263,7 +263,7 @@ fun ServerScreen(nav: Nav) {
                     }
                 })
                 SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
-                SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
+                SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { nav.push(app.ocmobile.ui.Route.Storage) }) // i18n-ignore
                 fun install(compilers: Boolean) {
                     val lines = mutableStateListOf<String>(); tools = lines
                     scope.launch {
@@ -458,6 +458,7 @@ fun AboutScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("cl0udly", subtitle = "v${BuildConfig.VERSION_NAME}", icon = Ic.Info)
+                SettingsRow("What's new", subtitle = "What the newest version brought", icon = Ic.Sparkle, onClick = { app.ocmobile.ui.components.WhatsNewUi.open = true })
                 SettingsRow("cl0udly", subtitle = Graph.prefs.petCount.let { "Petted $it ${if (it == "1") "time" else "times"}" }, icon = Ic.Cloud, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.MascotSettings) })
                 SettingsRow("Source on GitHub", subtitle = "mistqkw/cl0udly-mobile", icon = Ic.GitHub, onClick = { open("https://github.com/mistqkw/cl0udly-mobile") })
                 SettingsRow("OpenCode (in container)", subtitle = Graph.prefs.opencodeVersion.ifBlank { "not installed" }, icon = Ic.Terminal)

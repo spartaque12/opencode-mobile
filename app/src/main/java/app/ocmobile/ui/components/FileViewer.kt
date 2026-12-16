@@ -208,7 +208,7 @@ fun FileViewerHost() {
                 }
                 if (loaded != null) {
                     IconBtn(Ic.Share, { OutFiles.share(ctx, loaded.file) }, tint = tint, iconSize = 21.dp)
-                    IconBtn(Ic.Download, { scope.launch { runCatching { OutFiles.save(ctx, loaded.file) } } }, tint = tint, iconSize = 21.dp)
+                    SaveBtn(loaded.file, size = 44.dp, iconSize = 21.dp, tint = tint)
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {

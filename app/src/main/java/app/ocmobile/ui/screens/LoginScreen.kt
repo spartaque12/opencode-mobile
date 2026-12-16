@@ -75,6 +75,9 @@ import kotlinx.coroutines.launch
 suspend fun connectAccount(key: String, method: String) {
     Graph.api.setApiKey("opencode", key)
     runCatching { Graph.api.setApiKey("opencode-go", key) }
+    // signing in again brings back what was disconnected by hand
+    runCatching { app.ocmobile.data.CustomProviders.enable("opencode") }
+    runCatching { app.ocmobile.data.CustomProviders.enable("opencode-go") }
     runCatching { Graph.api.disposeAll() }
     Graph.prefs.signedIn = method
     Graph.prefs.loginSeen = true

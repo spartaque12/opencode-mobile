@@ -46,6 +46,10 @@ sealed interface Route {
     data object MascotSettings : Route
     data object MegaSettings : Route
     data object Layout : Route
+    data object Storage : Route
+    data object Terminal : Route
+    /** The local Ubuntu's files, from [path] (a path inside Ubuntu). */
+    data class Files(val path: String) : Route
     data class Preview(val url: String, val sessionId: String?) : Route
 }
 
@@ -58,7 +62,10 @@ class Nav {
     var direction = 0
     val previous: Route? get() = stack.getOrNull(stack.lastIndex - 1)
     /** The screen was swiped away from the left edge: go back without another animation. */
-    fun popAfterSwipe() { if (stack.size > 1) { direction = 3; stack.removeAt(stack.lastIndex); NavMemory.save(stack) } }
+    fun popAfterSwipe() {
+        if (stack.size > 1) { direction = 3; stack.removeAt(stack.lastIndex); NavMemory.save(stack) }
+        else if (current != Route.Home) { direction = 3; stack.clear(); stack.add(Route.Home); NavMemory.save(stack) }
+    }
     fun push(r: Route) { if (current != r) { direction = 1; stack.add(r) }; NavMemory.save(stack) }
     fun pop(): Boolean {
         if (stack.size > 1) { direction = -1; stack.removeAt(stack.lastIndex); NavMemory.save(stack); return true }
@@ -119,6 +126,8 @@ object NavMemory {
         Route.MegaSettings,
         Route.Integrations,
         Route.Layout,
+        Route.Storage,
+        Route.Terminal,
         ).associateBy { it.toString() }
     }
 

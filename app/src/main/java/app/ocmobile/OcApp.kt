@@ -63,6 +63,8 @@ object Graph {
         prefs = Prefs(a)
         I18n.lang = prefs.language
         paths = RuntimePaths(a)
+        // the ad build's demo chats live outside git; by name, so a clean checkout builds without them
+        if (BuildConfig.DEMO) runCatching { Class.forName("app.ocmobile.DemoSeed").let { it.getMethod("apply", Application::class.java).invoke(it.getField("INSTANCE").get(null), a) } }
         devices = Devices(prefs)
         api = OpenCodeApi(prefs)
         runtime = RuntimeController(a, paths, prefs, api)
@@ -84,8 +86,9 @@ object Graph {
         }
         events = EventHub(api, runtime)
         chats = ChatHub(api, events, prefs)
-        usage = UsageTracker(a, api, prefs, events)
+        // the catalog first: the usage tracker asks it for the plan of the model in use as soon as it's made
         catalog = Catalog(api, prefs, events)
+        usage = UsageTracker(a, api, prefs, events)
         events.start(scope)
         chats.start()
         catalog.start()

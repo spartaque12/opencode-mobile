@@ -36,6 +36,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     fun draft(id: String, text: String) { drafts[id] = text }
     val permissions = MutableStateFlow<List<PermissionReq>>(emptyList())
     val questions = MutableStateFlow<List<QuestionReq>>(emptyList())
+    private val QUESTION_WAIT = 10 * 60_000L
     val loaded = MutableStateFlow(false)
     /** Why sessions are retrying: free-tier limit, provider error and so on. */
     val retries = MutableStateFlow<Map<String, RetryInfo>>(emptyMap())
@@ -151,6 +152,25 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     fun forget(id: String) { chats.remove(id) }
 
+    /**
+     * A regular chat's own folder, /root/chats/<id>: its uploads and the files the agent makes for it, so chats
+     * no longer share one uploads and one outbox folder (asked in issue #30). Null for code sessions, which work in
+     * their project, and for a remote computer, whose disk the phone can't arrange.
+     */
+    fun workspace(id: String): String? {
+        if (Graph.devices.isRemote) return null
+        val s = session(id) ?: return null
+        if (!isChat(s)) return null
+        return "$CHAT_DIR/$id".also { Graph.paths.host("$it/outbox").mkdirs() }
+    }
+
+    /** The chat's folder goes with the chat. */
+    private fun dropWorkspace(id: String, dir: String?) {
+        if (Graph.devices.isRemote || dir?.trimEnd('/') != CHAT_DIR || id.isBlank() || '/' in id) return
+        // without following links: an agent may have linked a project folder in there
+        runCatching { app.ocmobile.runtime.Storage.deleteTree(Graph.paths.host("$CHAT_DIR/$id")) }
+    }
+
     suspend fun refreshSessions() {
         try {
             // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
@@ -192,6 +212,13 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** How many chat screens show each session: a screen can be shown twice for a moment (a swipe back, a transition). */
     val viewers = HashMap<String, Int>()
 
+    /**
+     * The chat is on the screen now. Counted by its open screens, not by [viewing]: with two copies of a chat
+     * composed at once (the back gesture shows the screen underneath) one leaving cleared [viewing] while you
+     * still looked at it, and the reply then came with a banner and an unread dot.
+     */
+    fun onScreen(id: String) = foreground && ((viewers[id] ?: 0) > 0 || viewing == id)
+
     /** The last screen of an incognito chat closed: delete it, unless a screen shows it again by then. */
     fun leaveIncognito(id: String) {
         Graph.scope.launch {
@@ -204,6 +231,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun dropIncognito(id: String) {
         val dir = session(id)?.directory
         runCatching { api.deleteSession(id, dir) }
+        dropWorkspace(id, dir)
         prefs.incognitoIds = (incognitoSet() - id).joinToString(",")
         chats.remove(id)
         all.update { it - id }
@@ -230,7 +258,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             delay(4200)
             if (undo.value === u) undo.value = null
             if (undone) return@launch
-            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; forget(id) }
+            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; dropWorkspace(id, dirs[id]); forget(id) }
             leaving -= ids.toSet()
             refreshSessions()
         }
@@ -290,6 +318,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "question.asked" -> {
                 val q = parseQuestion(p)
                 questions.update { l -> l.filterNot { it.id == q.id } + q }
+                autoAnswer(q, e.directory)
             }
             "question.replied", "question.rejected" -> p.str("requestID")?.let { rid -> questions.update { l -> l.filterNot { it.id == rid } } }
             "session.error" -> {
@@ -409,7 +438,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
         if (prefs.memoryEnabled && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.sync() }
         try {
-            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.map { Attachments.toPart(ctx, it) } }
+            // a regular chat keeps its files in a folder of its own: what was sent in, what the agent made
+            val space = workspace(sessionId)
+            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.map { Attachments.toPart(ctx, it, space?.let { "$it/uploads" } ?: Attachments.UPLOADS) } }
             val parts = buildJsonArray {
                 if (text.isNotBlank() || (keepParts.isEmpty() && attParts.isEmpty())) add(buildJsonObject { put("type", "text"); put("text", text) })
                 keepParts.forEach { add(it) }
@@ -430,7 +461,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             if (!internal) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
@@ -501,22 +532,42 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         chats[sessionId]?.load()
     }
 
-    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>) {
+    /** [drop]: ids of the message's files the user took off while editing; the rest go with the new text. */
+    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>, drop: Set<String> = emptySet()) {
         val dir = session(sessionId)?.directory
         runCatching { api.abort(sessionId, dir) }
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
-        val keep = m.parts.filter { it.type == "file" }.map { p ->
+        // only files the server has: a draft's stand-in points at content:// on the phone, which the server refuses
+        val keep = m.parts.filter { it.type == "file" && it.id !in drop && it.raw.str("url")?.let { u -> u.startsWith("data:") || u.startsWith("http") } == true }.map { p ->
             buildJsonObject {
                 put("type", "file")
                 p.raw.str("mime")?.let { put("mime", it) }
                 p.raw.str("filename")?.let { put("filename", it) }
                 p.raw.str("url")?.let { put("url", it) }
             }
-        } + m.parts.filter { it.type == "text" && Attachments.parseAttached(it.text) != null }.map { p ->
+        } + m.parts.filter { it.type == "text" && it.id !in drop && Attachments.parseAttached(it.text) != null }.map { p ->
             buildJsonObject { put("type", "text"); put("text", p.text); put("synthetic", true) }
         }
         send(ctx, sessionId, text, atts, keep)
+    }
+
+    /**
+     * A question left unanswered for [QUESTION_WAIT] (you walked away): the agent is told to pick what it thinks
+     * best and go on, so a long task doesn't stand still all night. Off in Settings → Permissions.
+     */
+    private fun autoAnswer(q: app.ocmobile.api.QuestionReq, dir: String?) {
+        if (!Graph.prefs.questionAuto) return
+        Graph.scope.launch {
+            kotlinx.coroutines.delay(QUESTION_WAIT)
+            if (questions.value.none { it.id == q.id } || !Graph.prefs.questionAuto) return@launch
+            val answers = q.questions.map { item ->
+                if (item.custom) listOf("No answer from me for 10 minutes. Pick the option you think is best and carry on.") // i18n-ignore
+                else listOfNotNull(item.options.firstOrNull()?.label)
+            }
+            runCatching { api.replyQuestion(q.id, dir ?: session(q.sessionID)?.directory, answers) }
+                .onSuccess { questions.update { l -> l.filterNot { it.id == q.id } } }
+        }
     }
 
     /** A chat finished while the app was open on another screen: Root shows a banner for it. */
@@ -551,14 +602,17 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (!(was != null && !was.ok && was.sessionId == id && System.currentTimeMillis() - was.at < 3000))
             app.ocmobile.ui.components.MascotSignals.outcome = app.ocmobile.ui.components.Outcome(ok = true, sessionId = id)
         if (isIncognito(id)) return
-        if (!(foreground && viewing == id)) doneUnseen.update { it + id }
+        // a helper of the open chat counts as the open chat; its own end is never worth a dot or a banner
+        if (all.value[id]?.parentID?.isNotBlank() == true) return
+        val looking = onScreen(id)
+        if (!looking) doneUnseen.update { it + id }
         // a Mega search pauses between steps (a hint, the report): only its end is worth a notification
         if (MegaSearch.isMega(id) && (MegaSearch.quiet(id) || !prefs.megaNotify)) return
         Limits.checkSpending()
         val ctx = Graph.app
         if (foreground) {
             // on another screen of the app: a banner from the top, a tap opens the chat
-            if (viewing != id) replied.tryEmit(id)
+            if (!looking) replied.tryEmit(id)
             Haptics.done()
             return
         }
@@ -632,6 +686,17 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
 
+private fun workspaceInstruction(dir: String) = "This chat has its own folder, $dir: files the user sent are in $dir/uploads. " + // i18n-ignore
+    "Work there (cd $dir first) and save files you make for the user in $dir/outbox, then put their absolute paths in your reply. " + // i18n-ignore
+    "Don't use the shared /root/outbox for this chat." // i18n-ignore
+
+// the tool steps stay folded until the user opens them, so the agent says in a line what it is about to do,
+// the way Claude Code and Codex narrate their work, and the chat reads as a story instead of a closed box
+private const val NARRATE_INSTRUCTION = "Before each group of tool calls, write one short sentence in the user's language saying what you are about to do and why, for example \"Let me check how the tests run.\" or \"The error comes from the parser, fixing it now.\" Keep it to one line and don't repeat it after the tools." // i18n-ignore
+
+// "Replies with sections" on: the app frames each part that starts with a heading as a card of its own, so
+// the agent has to write those headings; without them the reply stayed one plain block (reported in the chat)
+private const val SECTIONS_INSTRUCTION = "Replies are shown with sections: every part that starts with a Markdown heading (## Heading) becomes its own card. When a reply has more than one part (steps, options, a summary and details), start each part with a short ## heading in the user's language. A short answer of a few sentences needs no heading." // i18n-ignore
 /** The user sees the todo list as a "Progress" card over their input, so the agent keeps one for real work. */
 internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " + // i18n-ignore
     "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " + // i18n-ignore
