@@ -2220,3 +2220,40 @@ One quiet shape that listens, thinks and talks	Uma forma tranquila que ouve, pen
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Salvar vários arquivos, menus que deixavam ver o chat por trás, telas que piscavam ao voltar, corte de foto, arquivos grandes
 Nothing here can go without losing what you'd miss.	Nada aqui pode sair sem perder algo que fará falta.
 Cleared	Limpo
+Reply speed	Velocidade da resposta
+Tokens a second and time to the first token, with the model's average above the input	Tokens por segundo e tempo até o primeiro token, com a média do modelo acima do campo de texto
+, starts without asking you	, começa sem perguntar a você
+, asks you before it starts	, pergunta a você antes de começar
+Android keeps stopping the server. Tap and turn on “Disable child process restrictions”	O Android continua parando o servidor. Toque e ative “Desativar restrições de processos filhos”
+Open a link	Abrir um link
+Too many pictures for this model	Imagens demais para este modelo
+Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.	O provedor aceita só algumas por pedido, e as imagens do começo do chat também contam. Envie-as num chat novo ou escolha outro modelo.
+No keys yet. Each key you enter from now on is kept here.	Nenhuma chave ainda. Cada chave que você digitar fica guardada aqui.
+Every key you entered, shown after the phone's lock	Todas as chaves que você digitou, visíveis após o bloqueio do celular
+Your saved keys	Suas chaves salvas
+Unlock to see the API keys you entered	Desbloqueie para ver as chaves de API que você digitou
+Set a screen lock on the phone first: the keys open only behind it	Defina um bloqueio de tela primeiro: as chaves só abrem por trás dele
+Read your clipboard	Ler sua área de transferência
+The agent wants to see what you copied last.	O agente quer ver o que você copiou por último.
+Translate cl0udly into	Traduza o cl0udly para
+cl0udly closed unexpectedly	O cl0udly fechou inesperadamente
+Send report	Enviar relatório
+Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.	Da última vez o app fechou por causa de um erro. Um relatório com o erro e os dados do celular ajuda a corrigir. Você vai ver tudo no GitHub antes de enviar.
+Send to GitHub	Enviar ao GitHub
+Didn't find your language? Make it yourself	Não achou seu idioma? Crie você mesmo
+Couldn't open a chat	Não foi possível abrir um chat
+The agent translates the app in a chat	O agente traduz o app em um chat
+Tell the agent in a chat instead	Ou conte ao agente em um chat
+Ask to fix	Pedir para corrigir
+This error came up in a chat. Find out why and fix it if it's on the server:	Este erro apareceu em um chat. Descubra o motivo e corrija se for no servidor:
+Your own language	Seu próprio idioma
+Didn't find yours? In Settings, Language the agent translates the app in a chat	Não achou o seu? Em Configurações, Idioma o agente traduz o app em um chat
+Problems fixed in a chat	Problemas resolvidos no chat
+Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you	Conte ao agente o que está errado: ele mesmo corrige a configuração do servidor ou escreve o relatório por você
+Tokens a second and the wait for the first word, under every reply	Tokens por segundo e a espera pela primeira palavra, em cada resposta
+Every key you've entered, shown after the phone's lock	Todas as chaves que você digitou, visíveis após o bloqueio do celular
+Safer	Mais seguro
+The agent asks before it reads your clipboard or opens a link	O agente pergunta antes de ler sua área de transferência ou abrir um link
+Fixed	Corrigido
+Mega Bug Fix	Mega Bug Fix
+Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Leitura em voz alta que não parava, notificações que ficavam, passos do plano, cartões de ajudantes que não dava para esconder, o servidor reiniciando em alguns celulares, o nível de raciocínio voltando ao padrão, a dica de modelos com um provedor conectado

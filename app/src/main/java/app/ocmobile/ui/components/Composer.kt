@@ -876,8 +876,12 @@ private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, rad
 internal fun pickModel(providerId: String, m: app.ocmobile.api.ModelInfo) {
     val prefs = Graph.prefs
     prefs.megaArmed = false
+    // each model keeps its own reasoning level: going to a model without levels and back reset it to Auto
+    val levels = prefs.variantByModel.split('\n').mapNotNull { l -> l.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap().toMutableMap()
+    levels["${prefs.providerId}/${prefs.modelId}"] = prefs.variant
     prefs.providerId = providerId; prefs.modelId = m.id
-    if (prefs.variant !in m.variantNames) prefs.variant = ""
+    prefs.variant = levels["$providerId/${m.id}"]?.takeIf { it in m.variantNames } ?: prefs.variant.takeIf { it in m.variantNames } ?: ""
+    prefs.variantByModel = levels.filterValues { it.isNotBlank() }.entries.toList().takeLast(40).joinToString("\n") { "${it.key}=${it.value}" }
     app.ocmobile.data.ChatModels.picked()
     val key = "$providerId/${m.id}"
     val recent = prefs.recentModels.split(',').filter { it.isNotBlank() }

@@ -361,7 +361,8 @@ private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.fo
             else -> CodeBlock(b.code, b.lang)
         }
         is Block.Item -> Dir(b.text) { Row(Modifier.padding(start = (b.indent * 18).dp)) {
-            Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp))
+            // the marker is not part of a selection: copied, it came out as a line of its own above each item
+            androidx.compose.foundation.text.selection.DisableSelection { Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp)) }
             MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 27.sp) * Oc.lineK, fontFamily = family, modifier = Modifier.weight(1f))
         } }
         is Block.Quote -> Dir(b.text) { Row(Modifier.fillMaxWidth()) {

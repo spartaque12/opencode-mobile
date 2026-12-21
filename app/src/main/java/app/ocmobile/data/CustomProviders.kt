@@ -232,6 +232,7 @@ object CustomProviders {
             } } }
         })
         if (!custom && key.isNotBlank()) Graph.api.setApiKey(id, key.trim())
+        if (custom && key.isNotBlank()) runCatching { KeyHistory.remember(id, key) }
     }
 
     /** OpenCode merges config patches, so a provider can't be deleted from it: it is switched off instead. */

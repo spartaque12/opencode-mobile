@@ -1,3 +1,7 @@
+Average (.+) tok/s, first token in (.+) s	В среднем $1 tok/s, первый токен через $2 с
+Average (.+) tok/s	В среднем $1 tok/s
+about (.+) tok/s	около $1 tok/s
+(.+) tok/s, first token in (.+) s	$1 tok/s, первый токен через $2 с
 Read (.+)	Прочитал $1
 Edited (.+)	Изменил $1
 Wrote (.+)	Записал $1
@@ -199,3 +203,4 @@ used (\d+) tools	использовал инструменты: $1
 Connected, (\d+) tools	Подключено, инструментов: $1
 Saved (.+) to Download/OpenCode	Сохранено: $1, в Загрузки/OpenCode
 Already saved: (.+)	Уже сохранено: $1
+(\d+) models	Моделей: $1

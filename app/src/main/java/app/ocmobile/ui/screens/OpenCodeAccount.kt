@@ -224,7 +224,9 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                 webChromeClient = WebChromeClient()
                                 addJavascriptInterface(object {
-                                    @JavascriptInterface fun onKey(k: String) { post { accept(k) } }
+                                    // only opencode.ai's own page may hand over a key: the login can lead to other sites,
+                                    // and their scripts see this bridge too
+                                    @JavascriptInterface fun onKey(k: String) { post { if (android.net.Uri.parse(url ?: "").host?.let { it == "opencode.ai" || it.endsWith(".opencode.ai") } == true) accept(k) } }
                                     @JavascriptInterface fun onStage(st: String) { post { webStage = st } }
                                 }, "Android") // i18n-ignore
                                 webViewClient = object : WebViewClient() {

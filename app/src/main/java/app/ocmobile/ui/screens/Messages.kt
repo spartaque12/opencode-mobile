@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -233,7 +234,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                         val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, textAll)
                         ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
-                    IconBtn(Ic.Volume, { Speaker.toggle(ctx, textAll) }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
+                    IconBtn(if (Speaker.playing == textAll) Ic.Stop else Ic.Volume, { Speaker.toggle(ctx, textAll) }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
                 if (onRetry != null) IconBtn(Ic.Refresh, onRetry, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 // the model and the price are in the "⋮" menu: the row is the same size under every reply
@@ -241,6 +242,11 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                 Box(Modifier.anchorTo { at = it }) {
                     IconBtn(Ic.More, { app.ocmobile.ui.components.MenuAnchor.rect = at; onLong() }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
+            }
+            // how fast the model answered: for comparing providers, quiet under the buttons
+            if (Graph.prefs.speedShow) remember(info.time.completed, info.tokens) { app.ocmobile.data.Speed.of(m) }?.let { r ->
+                val tps = app.ocmobile.data.Speed.tps(r.tps)
+                Txt(if (r.ttftMs != null) "$tps tok/s, first token in ${app.ocmobile.data.Speed.sec(r.ttftMs.toDouble())} s" else "$tps tok/s", Modifier.padding(start = 10.dp, bottom = 2.dp), size = 12.sp, color = c.textDim)
             }
             if (Graph.prefs.replyFiles) {
                 val files = remember(m.parts.size, info.time.completed) { changedFiles(m.parts) }
@@ -290,6 +296,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             }
           } }
         }
+        if (running && Graph.prefs.speedShow) LiveSpeed(m)
         val outFiles = remember(parts.size, parts.lastOrNull()?.text?.length, info.time.completed) {
             app.ocmobile.ui.components.OutFiles.find(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
@@ -309,31 +316,68 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     }
 }
 
-/** Reads the reply aloud with the system TextToSpeech: tapping again stops reading. */
+/** The guessed tok/s while a reply is typed, updated twice a second. */
+@Composable
+private fun LiveSpeed(m: ChatMessage) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(500); now = System.currentTimeMillis() } }
+    val v = app.ocmobile.data.Speed.live(m, now) ?: return
+    Txt("about ${app.ocmobile.data.Speed.tps(v)} tok/s", size = 12.sp, color = Oc.c.textDim)
+}
+
+/**
+ * Reads the reply aloud with the system TextToSpeech: tapping again stops it, and it stops when the app goes to
+ * the background (it went on talking after people left the app). Long replies go in pieces: TextToSpeech takes
+ * at most about 4000 characters at once and stayed silent on more.
+ */
 object Speaker {
     private var tts: android.speech.tts.TextToSpeech? = null
     private var ready = false
-    private var speaking = false
+    private var last = ""
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    /** The text being read now, so its button shows Stop. */
+    var playing by mutableStateOf<String?>(null)
+        private set
+
+    fun stop() { tts?.stop(); playing = null }
 
     fun toggle(ctx: android.content.Context, text: String) {
-        if (speaking) { tts?.stop(); speaking = false; return }
+        if (playing == text) { stop(); return }
         val go = {
             val clean = text.replace(Regex("[`*#>_]"), "")
             tts?.let { app.ocmobile.data.Speech.applyVoice(it, clean) }
-            tts?.speak(clean, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "oc")
-            speaking = true
+            val max = (android.speech.tts.TextToSpeech.getMaxSpeechInputLength() - 100).coerceAtLeast(500)
+            val pieces = chunks(clean, max)
+            last = "oc${pieces.size - 1}"
+            pieces.forEachIndexed { i, p ->
+                tts?.speak(p, if (i == 0) android.speech.tts.TextToSpeech.QUEUE_FLUSH else android.speech.tts.TextToSpeech.QUEUE_ADD, null, "oc$i")
+            }
+            playing = text
         }
         if (ready) go() else tts = android.speech.tts.TextToSpeech(ctx.applicationContext) { st ->
             if (st == android.speech.tts.TextToSpeech.SUCCESS) {
                 ready = true
                 tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
-                    override fun onDone(id: String?) { speaking = false }
-                    @Deprecated("api") override fun onError(id: String?) { speaking = false }
+                    override fun onDone(id: String?) { if (id == last) main.post { playing = null } }
+                    @Deprecated("api") override fun onError(id: String?) { main.post { playing = null } }
+                    override fun onStop(id: String?, interrupted: Boolean) {}
                 })
                 go()
             }
         }
+    }
+
+    /** Splits at paragraph or sentence ends, so a piece never stops mid-word. */
+    private fun chunks(t: String, max: Int): List<String> {
+        if (t.length <= max) return listOf(t)
+        val out = ArrayList<String>(); var rest = t
+        while (rest.length > max) {
+            val cut = listOf(rest.lastIndexOf("\n", max), rest.lastIndexOf(". ", max), rest.lastIndexOf(' ', max)).firstOrNull { it > max / 2 } ?: max
+            out += rest.substring(0, cut + 1); rest = rest.substring(cut + 1)
+        }
+        if (rest.isNotBlank()) out += rest
+        return out
     }
 }
 
@@ -345,7 +389,7 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false)
+private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false, val fix: Boolean = false)
 
 private fun troubleOf(name: String?, message: String): Trouble {
     val m = message.lowercase()
@@ -362,6 +406,9 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("This chat got too long for the model", "Compact it to free up room, or switch to a model with a bigger memory.", retry = false, compact = true)
         m.contains("function.name") || m.contains("expected '") || m.contains("tool call") || m.contains("invalid json") ->
             Trouble("The model sent a broken step", "It happens with some free models. Try again, or pick another model.")
+        // some providers take only a few pictures per request, and the chat's earlier ones count too
+        (m.contains("image") || m.contains("picture")) && (m.contains("too many") || m.contains("at most") || m.contains("maximum") || m.contains("exceed") || m.contains("limit")) -> // i18n-ignore
+            Trouble("Too many pictures for this model", "Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.")
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
             Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
         // the new model's provider runs its own filter over the whole chat, pictures included
@@ -372,7 +419,7 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("The provider cut the reply off midway", "This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.")
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
             Trouble("The model's server is busy right now", "Try again in a moment, or pick another model.")
-        else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.")
+        else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.", fix = true)
     }
 }
 
@@ -412,6 +459,13 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
                 app.ocmobile.ui.components.UiRequests.pickModel++
             }, primary = true)
             if (t.model || t.signIn || t.compact) app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
+            // an error nobody recognized is often the server's setup: a chat where the agent looks into it and fixes it
+            if (t.fix && app.ocmobile.data.BugReport.chatAvailable) app.ocmobile.ui.components.NoticeButton("Ask to fix", {
+                Graph.scope.launch {
+                    runCatching { app.ocmobile.data.BugReport.startChat(app.ocmobile.data.I18n.t("This error came up in a chat. Find out why and fix it if it's on the server:") + "\n\n" + message.take(600)) }
+                        .onSuccess { Graph.chats.openRequest.value = it }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") }
+                }
+            })
         },
     )
 }

@@ -127,6 +127,17 @@ private const val DRAWER_SHRINK = 0.08f
 private const val PUSH_MS = 170
 private const val DRAWER_CORNER = 28f
 
+/**
+ * How far the modal drawer is out, 0..1. On a wide window the side list is permanent and the modal drawer is
+ * disabled: Material can still report a zero offset before its first layout, which would read as fully open and
+ * push the screen away under the side list.
+ */
+internal fun drawerUiProgress(wide: Boolean, isOpen: Boolean, offset: Float, sheetW: Float, pull: Float = 0f): Float {
+    if (wide) return 0f
+    val material = if (sheetW <= 0f || offset.isNaN()) (if (isOpen) 1f else 0f) else (1f + offset / sheetW).coerceIn(0f, 1f)
+    return maxOf(material, pull)
+}
+
 @Composable
 fun OcRoot() {
     val c = Oc.c
@@ -155,6 +166,8 @@ fun OcRoot() {
         app.ocmobile.ui.components.IntroHost()
         ToastHost()
         UndoHost()
+        PhoneAskHost()
+        if (Graph.prefs.onboarded) CrashOfferHost()
         ReplyBanner()
         if (Graph.prefs.onboarded && rt is RuntimeState.Running) app.ocmobile.ui.screens.StorageOffer(remember { app.ocmobile.ui.NavMemory.nav })
     }
@@ -253,11 +266,7 @@ private fun Shell(rt: RuntimeState) {
     // cl0udly: the menu follows a sideways swipe from anywhere on the screen, as in ChatGPT. Material's own drag
     // wanted half the screen before it would open the full-width menu; this one opens it after a short pull or a flick
     val pull = remember { androidx.compose.animation.core.Animatable(0f) }
-    fun drawerProgress(): Float {
-        val off = drawer.currentOffset
-        val material = if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
-        return maxOf(material, pull.value)
-    }
+    fun drawerProgress(): Float = drawerUiProgress(wide, drawer.isOpen, drawer.currentOffset, sheetW, pull.value)
     // the keyboard goes away as soon as the drawer starts to come out, not after it's open
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -664,6 +673,8 @@ private fun ServerBanner(rt: RuntimeState) {
         }
     }
     // For a remote device the local server's state doesn't matter; what matters is whether we can reach it.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val phantom = rt is RuntimeState.Crashed && Graph.runtime.recentCrashes >= 2 && Graph.runtime.androidKillsChildren()
     val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
         // drops in from under the top bar and goes back up there
@@ -680,6 +691,10 @@ private fun ServerBanner(rt: RuntimeState) {
                             !Graph.paths.localSupported -> Graph.chats.openRequest.value = "route:code"
                             // a silent server: its log and the background settings are on the Server screen
                             lost && serverSilent -> Graph.chats.openRequest.value = "route:server"
+                            // Android keeps killing proot: the fix is one switch in Developer options
+                            rt is RuntimeState.Crashed && phantom -> runCatching {
+                                ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }.onFailure { Graph.chats.openRequest.value = "route:server" }
                             else -> Graph.runtime.startServer()
                         }
                     }.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -691,12 +706,39 @@ private fun ServerBanner(rt: RuntimeState) {
                 else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Server works, updates reconnecting…", size = 14.sp, color = c.textDim) }
                 else when (rt) {
                     is RuntimeState.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
-                    is RuntimeState.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
+                    is RuntimeState.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt(if (phantom) "Android keeps stopping the server. Tap and turn on “Disable child process restrictions”" else "Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
                     else -> if (!Graph.paths.localSupported) Txt("This phone can't run OpenCode. Tap to connect a computer", size = 14.sp, color = c.textDim)
                         else { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)) }; Txt("Server stopped. Tap to start", size = 14.sp, color = c.textDim) }
                 }
             }
         }
+    }
+}
+
+/** The agent asks to do something on the phone that needs your OK (PhoneBridge). */
+@Composable
+internal fun PhoneAskHost() {
+    val ask by app.ocmobile.data.PhoneBridge.asking.collectAsState()
+    val a = ask ?: return
+    app.ocmobile.ui.components.OcDialog(a.what, { a.answer.complete(false) }, "Allow", { a.answer.complete(true) }, dismissText = "Deny") {
+        Txt(a.detail, size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp, raw = a.what == "Open a link")
+    }
+}
+
+/** After the app crashed: once, offers to send what happened, so a crash reaches the developer with its cause. */
+@Composable
+private fun CrashOfferHost() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var error by remember { mutableStateOf(app.ocmobile.data.BugReport.unseenCrash()) }
+    val e = error ?: return
+    val close = { app.ocmobile.data.BugReport.crashOffered(); error = null }
+    app.ocmobile.ui.components.OcDialog("cl0udly closed unexpectedly", { close() }, "Send report", {
+        // "java.lang.IllegalStateException: text" → "Crash: IllegalStateException: text"
+        val title = (e.substringBefore(':').substringAfterLast('.') + e.substringAfter(':', "").let { if (it.isBlank()) "" else ":$it" }).take(90)
+        app.ocmobile.data.BugReport.open(ctx, "Crash: $title", "", true) // i18n-ignore
+        close()
+    }, dismissText = "Not now") {
+        Txt("Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.", size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp)
     }
 }
 

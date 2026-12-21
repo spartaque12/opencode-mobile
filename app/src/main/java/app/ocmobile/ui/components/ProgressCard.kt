@@ -72,7 +72,8 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
                 Modifier.fillMaxWidth().tap(scale = 1f) { userOpen = !open }.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ProgressRing(done, steps.size)
+                // a finished plan gets the same check as its steps: a full ring read as an empty one ("3/3 and an empty circle?")
+                if (steps.isNotEmpty() && done == steps.size) StepMark("completed") else ProgressRing(done, steps.size)
                 Spacer(Modifier.width(10.dp))
                 Txt("Progress", size = 14.sp, weight = FontWeight.Medium)
                 Txt(" $done/${steps.size}", size = 14.sp, color = c.textDim, raw = true)
@@ -127,8 +128,8 @@ private fun ProgressRing(done: Int, total: Int) {
 internal fun StepMark(status: String) {
     val c = Oc.c
     when (status) {
-        // ink only, like the rest of cl0udly: a done step is a filled dot with a check cut out of it
-        "completed" -> Box(Modifier.size(18.dp).clip(CircleShape).background(c.text.copy(alpha = 0.78f)), contentAlignment = Alignment.Center) {
+        // a done step is a filled dot with a check cut out of it, in a muted green: plain ink read as "not done"
+        "completed" -> Box(Modifier.size(18.dp).clip(CircleShape).background(androidx.compose.ui.graphics.lerp(c.ok, c.textDim, 0.4f)), contentAlignment = Alignment.Center) {
             Ico(Ic.Check, tint = c.bg, size = 12.dp)
         }
         "in_progress" -> Box(Modifier.size(18.dp).clip(CircleShape).border(1.5.dp, c.text, CircleShape).drawBehind {

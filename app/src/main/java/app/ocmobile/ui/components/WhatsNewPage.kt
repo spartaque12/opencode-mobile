@@ -50,6 +50,14 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.4 beta-2" to listOf(
+                Feature(Ic.Globe, "Your own language", "Didn't find yours? In Settings, Language the agent translates the app in a chat"),
+                Feature(Ic.Wrench, "Problems fixed in a chat", "Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you"),
+                Feature(Ic.Chart, "Reply speed", "Tokens a second and the wait for the first word, under every reply"),
+                Feature(Ic.Key, "Your saved keys", "Every key you've entered, shown after the phone's lock"),
+                Feature(Ic.Shield, "Safer", "The agent asks before it reads your clipboard or opens a link"),
+                Feature(Ic.Check, "Fixed", "Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected"),
+            ),
             "0.0.4 beta-1" to listOf(
                 Feature(Ic.Sparkle, "Think deeper", "Under a reply, ⋯ asks the same again at the model's deepest thinking"),
                 Feature(Ic.Chart, "Your plan's limits", "ChatGPT, Claude, Copilot and Go show their own numbers for the model in use"),
@@ -65,6 +73,9 @@ object WhatsNewFeatures {
         )
     }
 }
+
+/** A version with a name of its own: shown big instead of "What's new". */
+val WhatsNewHeadline = mapOf("0.0.4 beta-2" to "Mega Bug Fix")
 
 /** "What's new" opened by hand from About: shows the newest version's page again. */
 object WhatsNewUi { var open by androidx.compose.runtime.mutableStateOf(false) }
@@ -95,7 +106,9 @@ fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
             OrbitMark(Modifier.fillMaxWidth().height(260.dp).riseIn(0), dot = c.text.copy(alpha = 0.62f), line = c.text.copy(alpha = 0.16f))
             Txt(version, Modifier.riseIn(0), size = 14.sp, color = c.textDim, raw = true)
             Spacer(Modifier.height(4.dp))
-            Txt("What's new", Modifier.riseIn(0), size = 30.sp, weight = FontWeight.SemiBold)
+            val headline = WhatsNewHeadline[version]
+            if (headline != null) Txt(headline, Modifier.riseIn(0), size = 44.sp, weight = FontWeight.SemiBold, lineHeight = 48.sp, raw = true)
+            else Txt("What's new", Modifier.riseIn(0), size = 30.sp, weight = FontWeight.SemiBold)
             Spacer(Modifier.height(26.dp))
             features.forEachIndexed { i, f ->
                 Column(Modifier.fillMaxWidth().padding(bottom = 20.dp).riseIn(i + 1, 12.dp)) {

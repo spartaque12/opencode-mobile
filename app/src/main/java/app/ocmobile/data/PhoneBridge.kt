@@ -133,13 +133,14 @@ object PhoneBridge {
         val lines = head.split("\r\n")
         val (method, rawPath) = lines.first().split(" ").let { (it.getOrNull(0) ?: "") to (it.getOrNull(1) ?: "/") }
         val headers = lines.drop(1).mapNotNull { l -> l.indexOf(':').takeIf { it > 0 }?.let { l.substring(0, it).trim().lowercase() to l.substring(it + 1).trim() } }.toMap()
-        val len = headers["content-length"]?.toIntOrNull() ?: 0
+        // any app on the phone can reach localhost: a made-up length must not make us allocate gigabytes
+        val len = (headers["content-length"]?.toIntOrNull() ?: 0).coerceIn(0, 48 * 1024 * 1024)
         val body = ByteArray(len).also { var off = 0; while (off < len) { val n = inp.read(it, off, len - off); if (n < 0) break; off += n } }
         val out = sock.getOutputStream()
         val path = rawPath.substringBefore('?')
         when {
             path == "/mcp" && method == "POST" -> {
-                if (headers["authorization"] != "Bearer $token") return respond(out, 401, "text/plain", "unauthorized".toByteArray())
+                if (!java.security.MessageDigest.isEqual(headers["authorization"].orEmpty().toByteArray(), "Bearer $token".toByteArray())) return respond(out, 401, "text/plain", "unauthorized".toByteArray())
                 val reply = runCatching { handleRpc(String(body)) }.getOrElse { rpcError(JsonNull, -32700, it.message ?: "parse error") }
                 if (reply == null) respond(out, 202, "text/plain", ByteArray(0))
                 else respond(out, 200, "application/json", reply.toString().toByteArray())
@@ -187,6 +188,8 @@ object PhoneBridge {
         val root = Graph.paths.host("/").canonicalFile
         var f = Graph.paths.host(guest).canonicalFile
         if (!f.path.startsWith(root.path + File.separator)) return respond(out, 404, "text/plain", ByteArray(0))
+        // a link inside a project must not lead the preview into a hidden folder either (auth.json is in one)
+        if (f.path.removePrefix(root.path).split(File.separator).any { it.startsWith(".") }) return respond(out, 404, "text/plain", ByteArray(0))
         if (f.isDirectory) f = File(f, "index.html")
         if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
         respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())
@@ -251,6 +254,18 @@ object PhoneBridge {
 
     private fun needOpen() { if (!Graph.chats.foreground) error("Android only allows this while OpenCode is open on the screen. Ask the user to open the app and try again.") }
 
+    /**
+     * What the agent may not do on the phone by itself (#37): reading the clipboard (it can hold a password) and
+     * leaving the app for a link. The user answers in the app; no answer in a minute is a no.
+     */
+    class Ask(val what: String, val detail: String, val answer: kotlinx.coroutines.CompletableDeferred<Boolean>)
+    val asking = kotlinx.coroutines.flow.MutableStateFlow<Ask?>(null)
+    private suspend fun allowed(what: String, detail: String): Boolean {
+        val a = Ask(what, detail, kotlinx.coroutines.CompletableDeferred())
+        asking.value = a
+        return try { kotlinx.coroutines.withTimeoutOrNull(60_000) { a.answer.await() } == true } finally { if (asking.value === a) asking.value = null }
+    }
+
     val all: List<Tool> by lazy {
         listOf(
             Tool("notify", "Notification", "Show a notification on the phone right now.",
@@ -260,6 +275,7 @@ object PhoneBridge {
             },
             Tool("clipboard_read", "Read clipboard", "Read the text currently on the phone's clipboard.", schema()) {
                 needOpen()
+                if (!allowed("Read your clipboard", "The agent wants to see what you copied last.")) error("The user didn't allow reading the clipboard.")
                 withContext(Dispatchers.Main) {
                     ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()
                 }?.takeIf { it.isNotEmpty() } ?: "The clipboard is empty."
@@ -276,6 +292,7 @@ object PhoneBridge {
             Tool("open_url", "Links", "Open a link on the phone (browser or the app that handles it).",
                 schema(listOf("url"), "url" to ("string" to "http(s), tel:, mailto:, geo: …"))) { a ->
                 needOpen()
+                if (!allowed("Open a link", a.s("url").orEmpty().take(300))) error("The user didn't allow opening it.")
                 withContext(Dispatchers.Main) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.s("url"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 "Opened."
             },

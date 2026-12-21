@@ -100,6 +100,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
         // the ones copied before: deleted by the user, they don't come back
         val seen = File(dir(), ".cl0udly-builtin-seen").also { dir().mkdirs() }
         val had = runCatching { seen.readLines().toSet() }.getOrDefault(emptySet())
+        var wrote = false
         a.list("skills").orEmpty().forEach { name ->
             if (name in had && !File(dir(), name).exists()) return@forEach
             val text = runCatching { a.open("skills/$name/SKILL.md").bufferedReader().use { it.readText() } }.getOrNull() ?: return@forEach
@@ -111,7 +112,10 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
             if (untouched && md.readText() == text) return@forEach
             d.mkdirs(); md.writeText(text); mark.writeText(text.hashCode().toString())
             if (name !in had) seen.appendText("$name\n")
+            wrote = true
         }
+        // the running server reads skills only when it starts: new ones after an update stayed out of the "/" menu
+        if (wrote) changed()
     }
 
     fun repairAll(): Boolean {

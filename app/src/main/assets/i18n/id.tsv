@@ -2220,3 +2220,40 @@ One quiet shape that listens, thinks and talks	Satu bentuk tenang yang mendengar
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Menyimpan beberapa file, menu yang tembus pandang ke chat, layar berkedip setelah kembali, potong foto, file besar
 Nothing here can go without losing what you'd miss.	Tidak ada yang bisa dihapus di sini tanpa kehilangan yang Anda perlukan.
 Cleared	Dibersihkan
+Reply speed	Kecepatan balasan
+Tokens a second and time to the first token, with the model's average above the input	Token per detik dan waktu ke token pertama, dengan rata-rata model di atas kolom input
+, starts without asking you	, mulai tanpa bertanya kepada Anda
+, asks you before it starts	, bertanya kepada Anda sebelum mulai
+Android keeps stopping the server. Tap and turn on “Disable child process restrictions”	Android terus menghentikan server. Ketuk dan aktifkan “Nonaktifkan batasan proses anak”
+Open a link	Buka tautan
+Too many pictures for this model	Terlalu banyak gambar untuk model ini
+Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.	Penyedianya hanya menerima beberapa gambar per permintaan, dan gambar dari awal chat ikut dihitung. Kirim di chat baru atau pilih model lain.
+No keys yet. Each key you enter from now on is kept here.	Belum ada kunci. Setiap kunci yang Anda masukkan akan disimpan di sini.
+Every key you entered, shown after the phone's lock	Semua kunci yang Anda masukkan, tampil setelah kunci layar ponsel
+Your saved keys	Kunci tersimpan Anda
+Unlock to see the API keys you entered	Buka kunci untuk melihat kunci API yang Anda masukkan
+Set a screen lock on the phone first: the keys open only behind it	Atur kunci layar dulu: kunci hanya terbuka di baliknya
+Read your clipboard	Baca papan klip Anda
+The agent wants to see what you copied last.	Agen ingin melihat apa yang terakhir Anda salin.
+Translate cl0udly into	Terjemahkan cl0udly ke bahasa
+cl0udly closed unexpectedly	cl0udly tertutup tiba-tiba
+Send report	Kirim laporan
+Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.	Terakhir kali aplikasi tertutup karena kesalahan. Laporan berisi kesalahan dan detail ponsel membantu memperbaikinya. Kamu akan melihatnya di GitHub sebelum mengirim.
+Send to GitHub	Kirim ke GitHub
+Didn't find your language? Make it yourself	Bahasamu tidak ada? Buat sendiri
+Couldn't open a chat	Tidak bisa membuka obrolan
+The agent translates the app in a chat	Agen menerjemahkan aplikasi di obrolan
+Tell the agent in a chat instead	Atau ceritakan ke agen di obrolan
+Ask to fix	Minta perbaiki
+This error came up in a chat. Find out why and fix it if it's on the server:	Kesalahan ini muncul di obrolan. Cari tahu sebabnya dan perbaiki jika masalahnya di server:
+Your own language	Bahasamu sendiri
+Didn't find yours? In Settings, Language the agent translates the app in a chat	Bahasamu tidak ada? Di Pengaturan, Bahasa agen menerjemahkan aplikasi di obrolan
+Problems fixed in a chat	Masalah diperbaiki di obrolan
+Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you	Ceritakan ke agen apa yang salah: ia memperbaiki pengaturan server sendiri atau menulis laporan untukmu
+Tokens a second and the wait for the first word, under every reply	Token per detik dan waktu tunggu kata pertama, di bawah setiap balasan
+Every key you've entered, shown after the phone's lock	Semua kunci yang pernah kamu masukkan, tampil setelah kunci ponsel
+Safer	Lebih aman
+The agent asks before it reads your clipboard or opens a link	Agen bertanya dulu sebelum membaca papan klip atau membuka tautan
+Fixed	Diperbaiki
+Mega Bug Fix	Mega Bug Fix
+Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Bacaan suara yang tidak berhenti, notifikasi yang tertinggal, langkah rencana, kartu pembantu yang tidak bisa disembunyikan, server yang terus mulai ulang di beberapa ponsel, tingkat penalaran yang kembali ke awal, petunjuk model saat penyedia sudah terhubung

@@ -64,6 +64,10 @@ class Prefs(ctx: Context) {
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
     var replyCards by bool("reply_cards", true)
+    var variantByModel by str("variant_by_model", "")      // provider/model=level, one a line
+    var crashSeen by str("crash_seen", "0")             // when the last crash was offered as a report (its file's time)
+    var speedShow by bool("speed_show", true)            // tok/s and time to first token under replies, the average above the input
+    var speedStats by str("speed_stats", "{}")           // each model's average speed, see Speed
     var winterIcons by bool("winter_icons", true)        // the winter set of icons
     var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
     var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen

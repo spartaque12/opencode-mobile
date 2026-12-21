@@ -2220,3 +2220,40 @@ One quiet shape that listens, thinks and talks	Одна спокойная фи�
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Сохранение нескольких файлов, меню, сквозь которые был виден чат, мигание после «назад», обрезка фото, большие файлы
 Nothing here can go without losing what you'd miss.	Здесь нечего удалить, не потеряв нужное.
 Cleared	Очищено
+Reply speed	Скорость ответа
+Tokens a second and time to the first token, with the model's average above the input	Токены в секунду и время до первого токена, а над полем ввода среднее для модели
+, starts without asking you	, запускается, не спрашивая вас
+, asks you before it starts	, спрашивает вас перед запуском
+Android keeps stopping the server. Tap and turn on “Disable child process restrictions”	Android всё время останавливает сервер. Нажми и включи «Отключить ограничения дочерних процессов»
+Open a link	Открыть ссылку
+Too many pictures for this model	Слишком много картинок для этой модели
+Its provider takes only a few per request, and the pictures from earlier in this chat count too. Start a new chat for them, or pick another model.	Её провайдер принимает всего несколько картинок за раз, и картинки из начала чата тоже считаются. Отправь их в новом чате или выбери другую модель.
+No keys yet. Each key you enter from now on is kept here.	Ключей пока нет. Каждый ключ, который ты введёшь, будет храниться здесь.
+Every key you entered, shown after the phone's lock	Все введённые ключи, видны после разблокировки телефона
+Your saved keys	Сохранённые ключи
+Unlock to see the API keys you entered	Разблокируй, чтобы увидеть введённые API-ключи
+Set a screen lock on the phone first: the keys open only behind it	Сначала включи блокировку экрана: ключи открываются только через неё
+Read your clipboard	Прочитать буфер обмена
+The agent wants to see what you copied last.	Агент хочет посмотреть, что скопировано последним.
+Translate cl0udly into	Переведи cl0udly на
+cl0udly closed unexpectedly	cl0udly неожиданно закрылся
+Send report	Отправить отчёт
+Last time the app closed because of an error. A report with the error and phone details helps fix it. You'll see it on GitHub before sending.	В прошлый раз приложение закрылось из-за ошибки. Отчёт с ошибкой и данными телефона поможет её исправить. Перед отправкой вы увидите его на GitHub.
+Send to GitHub	Отправить на GitHub
+Didn't find your language? Make it yourself	Не нашли свой язык? Сделайте его сами
+Couldn't open a chat	Не удалось открыть чат
+The agent translates the app in a chat	Агент переведёт приложение в чате
+Tell the agent in a chat instead	Или расскажите агенту в чате
+Ask to fix	Попросить починить
+This error came up in a chat. Find out why and fix it if it's on the server:	В чате появилась эта ошибка. Выясни, почему, и почини, если дело в сервере:
+Your own language	Свой язык
+Didn't find yours? In Settings, Language the agent translates the app in a chat	Не нашли свой? В Настройках, Язык агент переведёт приложение в чате
+Problems fixed in a chat	Починка в чате
+Tell the agent what's wrong: it fixes the server's setup itself or writes the report for you	Расскажите агенту, что не так: он сам починит настройки сервера или напишет отчёт за вас
+Tokens a second and the wait for the first word, under every reply	Токены в секунду и ожидание первого слова под каждым ответом
+Every key you've entered, shown after the phone's lock	Все введённые ключи, видны после разблокировки телефона
+Safer	Безопаснее
+The agent asks before it reads your clipboard or opens a link	Агент спрашивает, прежде чем прочитать буфер обмена или открыть ссылку
+Fixed	Исправлено
+Mega Bug Fix	Mega Bug Fix
+Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Чтение вслух, которое не останавливалось, зависшие уведомления, шаги плана, карточки помощников, которые нельзя было скрыть, перезапуски сервера на некоторых телефонах, сброс уровня рассуждения, подсказка о моделях при подключённом провайдере

@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
         // back to the chat that was open: what finished meanwhile in it is seen now
         Graph.chats.viewers.filterValues { it > 0 }.keys.forEach { Graph.chats.seen(it) }
     }
-    override fun onStop() { super.onStop(); Graph.chats.foreground = false; app.ocmobile.data.LiveNotify.onBackground() }
+    override fun onStop() { super.onStop(); app.ocmobile.ui.screens.Speaker.stop(); Graph.chats.foreground = false; app.ocmobile.data.LiveNotify.onBackground() }
 
     override fun onResume() {
         super.onResume()

@@ -20,6 +20,11 @@ import kotlinx.serialization.json.jsonObject
 class ChatMessage(val id: String, info: MessageInfo, val key: String = id) {
     var info by mutableStateOf(info)
     val parts = mutableStateListOf<Part>()
+    /** When the first piece of this reply's text reached the phone, for the live tok/s (0: not yet). */
+    var firstDelta = 0L
+    /** For the live tok/s: the time text was coming in, pauses over a second left out (tools running). */
+    var lastDelta = 0L
+    var activeMs = 0L
 
     fun upsertPart(p: Part) {
         val i = parts.indexOfFirst { it.id == p.id }
@@ -77,7 +82,13 @@ class Chat(val id: String, private val api: OpenCodeApi) {
 
     fun dropLocal(id: String) { messages.removeAll { it.id == id } }
 
-    fun truncateFrom(messageId: String) { messages.removeAll { it.id >= messageId } }
+    fun truncateFrom(messageId: String) {
+        messages.removeAll { it.id >= messageId }
+        // the server keeps the newer todo list when you go back: the plan is the last one the remaining messages wrote
+        val last = messages.asReversed().asSequence().flatMap { it.parts.asReversed().asSequence() }
+            .firstOrNull { it.type == "tool" && it.raw.str("tool") == "todowrite" }
+        todos = last?.raw?.obj("state")?.obj("input")?.arr("todos")?.let { parseTodos(it) } ?: emptyList()
+    }
 
     suspend fun load() {
         try {
@@ -128,7 +139,10 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val info = props.obj("info")?.let { runCatching { OcJson.decodeFromJsonElement(MessageInfo.serializer(), it) }.getOrNull() } ?: return
                 val m = find(info.id)
                 if (m != null) {
+                    val ended = m.info.time.completed == null && info.time.completed != null
                     m.info = info
+                    // a reply that just ended feeds its model's average (only ones seen live, never on reload)
+                    if (ended && !info.isUser) Speed.of(m)?.let { r -> "${info.providerName}/${info.modelName}".takeIf { info.modelName != null }?.let { Speed.record(it, r) } }
                     if (info.role == "user") messages.removeAll { it.id.startsWith("zzzz-local-") }
                 } else {
                     // the real user message replaces the "local" one (the one we showed right away): same list key,
@@ -159,6 +173,11 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val mid = props.str("messageID") ?: return
                 val pid = props.str("partID") ?: return
                 // Tokens arrive dozens per second: buffer them and apply at most once per frame.
+                find(mid)?.let {
+                    val now = System.currentTimeMillis()
+                    if (it.firstDelta == 0L) it.firstDelta = now else it.activeMs += (now - it.lastDelta).coerceAtMost(1000)
+                    it.lastDelta = now
+                }
                 pending.getOrPut(mid to pid) { StringBuilder() }.append(props.str("delta") ?: "")
                 if (!flushQueued) { flushQueued = true; frameHandler.postDelayed(flusher, 24) }
             }

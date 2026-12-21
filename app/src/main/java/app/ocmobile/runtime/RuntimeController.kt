@@ -248,7 +248,8 @@ class RuntimeController(
                 val deadline = System.currentTimeMillis() + 120_000
                 while (isActive && p.isAlive && System.currentTimeMillis() < deadline && version == null) {
                     val t0 = System.currentTimeMillis()
-                    version = try { api.healthVersionOrThrow() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
+                    // a slow phone (or a busy first start) answers after the 2 s quick check: wait longer after a while
+                    version = try { api.healthVersionOrThrow(patient = System.currentTimeMillis() > deadline - 90_000) } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
                     android.util.Log.d("ocm-health", "version=$version in ${System.currentTimeMillis() - t0}ms")
                     if (version == null) delay(250)
                 }
@@ -262,7 +263,10 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess
+                        val v = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }
+                        val ok = v.isSuccess
+                        // it came up after the start wait ran out: the app said "Starting…" forever over a working server (#35)
+                        v.getOrNull()?.let { ver -> if (state.value !is RuntimeState.Running) { state.value = RuntimeState.Running(ver); prefs.opencodeVersion = ver; failures = 0 } }
                         bad = if (ok) 0 else bad + 1
                         if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
@@ -281,11 +285,26 @@ class RuntimeController(
             val now = System.currentTimeMillis()
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
+            recentCrashes = failures
             state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
             // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
             delay((1500L * failures).coerceAtMost(30_000))
         }
         state.value = RuntimeState.Stopped
+    }
+
+    /** Crashes in the last two minutes; several in a row on Android 12+ is usually Android killing proot's processes. */
+    @Volatile var recentCrashes = 0
+        private set
+
+    /** Android 12+ kills an app's "extra" child processes unless Developer options turn that off. */
+    fun androidKillsChildren(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < 31) return false
+        val v = runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java, String::class.java)
+                .invoke(null, "persist.sys.fflag.override.settings_enable_monitor_phantom_procs", "true") as String
+        }.getOrDefault("true")
+        return v != "false"
     }
 
     /**

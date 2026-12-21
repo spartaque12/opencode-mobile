@@ -84,6 +84,9 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     var modelSheet by remember { mutableStateOf(false) }
     var iconSheet by remember { mutableStateOf(false) }
     val hasGo = providers.any { it.id == "opencode-go" }
+    // providers connected on top of the free OpenCode models: Go, Claude, ChatGPT, a key, a custom one
+    val own = providers.filter { it.id != "opencode" }
+    val plan = if (hasGo) "Go" else own.firstOrNull()?.name
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
         is RuntimeState.Running -> "Running, OpenCode ${(rt as RuntimeState.Running).version}"
@@ -104,7 +107,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Avatar(96.dp) { nav.push(Route.Profile) }
                 Spacer(Modifier.height(12.dp))
                 Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
+                Txt(if (hasGo) "OpenCode Go" else plan ?: "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
                     .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
@@ -121,17 +124,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     )
                 }
                 Box(Modifier.clip(Oc.pill).background(c.text).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                    Txt(if (hasGo) "Go" else "Free", size = 14.sp, color = c.bg)
+                    Txt(plan ?: "Free", size = 14.sp, color = c.bg, raw = plan != null && !hasGo)
                 }
                 if (!almost) { Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp) }
             }
-            if (prefs.signedIn.isBlank()) {
+            if (own.isNotEmpty()) Unit
+            else if (prefs.signedIn.isBlank()) {
                 Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Sign in", { nav.push(Route.Login) })
                 }
-            } else if (!hasGo) {
+            } else {
                 Column(Modifier.padding(16.dp).fillMaxWidth().riseIn(1).then(card).padding(24.dp)) {
                     Txt("Want more models?", size = 21.sp)
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
@@ -158,13 +162,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
-                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文")
+                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文") + app.ocmobile.data.I18n.custom
                 SettingsRow("Language", icon = Ic.Globe, trailing = { Txt(langName[lang] ?: "System", size = 16.sp, color = c.textDim) }, chevron = true, onClick = { langOpen = true })
                 if (langOpen) app.ocmobile.ui.components.PickerFrame("Language", { langOpen = false }, skipHalf = false) {
                     langName.forEach { (id, name) ->
                         app.ocmobile.ui.components.PickRow(name, { lang = id; prefs.language = id; app.ocmobile.data.I18n.lang = id; langOpen = false },
                             selected = lang == id, subtitle = if (id == "system") "Follows the phone's language" else null)
                     }
+                    // the agent translates the app in a chat; the language appears here when it's done
+                    if (app.ocmobile.data.LangMaker.available) app.ocmobile.ui.components.PickRow("Didn't find your language? Make it yourself", {
+                        langOpen = false
+                        scope.launch { runCatching { app.ocmobile.data.LangMaker.startChat() }.onSuccess { nav.openChat(it) }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") } }
+                    }, selected = false, subtitle = "The agent translates the app in a chat")
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
                 SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
@@ -213,7 +222,10 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         Txt("Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
     }
 
-    if (dialog == "bug") BugDialog { dialog = null }
+    if (dialog == "bug") BugDialog(onChat = if (app.ocmobile.data.BugReport.chatAvailable) ({
+        dialog = null
+        scope.launch { runCatching { app.ocmobile.data.BugReport.startChat() }.onSuccess { nav.openChat(it) }.onFailure { Graph.chats.toasts.tryEmit("Couldn't open a chat") } }
+    }) else null) { dialog = null }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
@@ -503,7 +515,7 @@ fun AppearanceScreen(nav: Nav) {
 
 /** What happened: a couple of lines and, optionally, the tail of the server log; then GitHub opens. */
 @Composable
-private fun BugDialog(onDismiss: () -> Unit) {
+private fun BugDialog(onChat: (() -> Unit)?, onDismiss: () -> Unit) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var what by remember { mutableStateOf("") }
@@ -526,6 +538,11 @@ private fun BugDialog(onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Txt("You'll see everything on GitHub before you send it. Needs a GitHub account.", size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+            // the easier way: say it in your own words, the agent asks what's missing and writes the issue
+            if (onChat != null) {
+                Spacer(Modifier.height(14.dp))
+                app.ocmobile.ui.components.SmallButton("Tell the agent in a chat instead", onChat)
+            }
         }
     }
 }

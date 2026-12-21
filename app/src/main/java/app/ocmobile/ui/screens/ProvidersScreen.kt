@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,6 +74,53 @@ fun ProvidersScreen(nav: Nav) {
     // disconnected ones leave the list at once; the server's own work takes seconds and goes on behind
     var gone by remember { mutableStateOf(emptySet<String>()) }
 
+    // the saved keys open only after the phone's own lock (fingerprint, face or PIN)
+    var keys by remember { mutableStateOf<List<app.ocmobile.data.KeyHistory.Saved>?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    fun showKeys() = scope.launch {
+        keys = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            // the keys OpenCode holds now join the history the first time, so a key set before this version is there too
+            runCatching {
+                val auth = app.ocmobile.api.OcJson.parseToJsonElement(Graph.paths.host("/root/.local/share/opencode/auth.json").readText()) as kotlinx.serialization.json.JsonObject
+                auth.forEach { (id, v) -> (v as? kotlinx.serialization.json.JsonObject)?.takeIf { it.str("type") == "api" }?.str("key")?.let { app.ocmobile.data.KeyHistory.remember(id, it) } }
+            }
+            app.ocmobile.data.KeyHistory.all()
+        }
+    }
+    val lockLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == android.app.Activity.RESULT_OK) showKeys()
+    }
+    fun unlock() {
+        val km = ctx.getSystemService(android.app.KeyguardManager::class.java)
+        @Suppress("DEPRECATION") val i = km?.takeIf { it.isDeviceSecure }?.createConfirmDeviceCredentialIntent(
+            app.ocmobile.data.I18n.t("Your saved keys"), app.ocmobile.data.I18n.t("Unlock to see the API keys you entered"),
+        )
+        if (i != null) lockLauncher.launch(i)
+        else Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Set a screen lock on the phone first: the keys open only behind it"))
+    }
+    keys?.let { list ->
+        val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+        OcDialog("Your saved keys", { keys = null }, "Done", { keys = null }, dismissText = "Close") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (list.isEmpty()) Txt("No keys yet. Each key you enter from now on is kept here.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                list.forEach { k ->
+                    var open by remember { mutableStateOf(false) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Txt(Graph.catalog.providerName(k.provider), size = 15.sp, raw = true)
+                            Txt(if (open) k.key else app.ocmobile.data.KeyHistory.masked(k.key), size = 13.sp, color = c.textDim, family = Oc.mono, raw = true)
+                        }
+                        IconBtn(Ic.Eye, { open = !open }, size = 36.dp, iconSize = 17.dp, tint = c.textDim)
+                        IconBtn(Ic.Copy, {
+                            clip.setText(androidx.compose.ui.text.AnnotatedString(k.key))
+                            Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Copied"))
+                        }, size = 36.dp, iconSize = 17.dp, tint = c.textDim)
+                    }
+                }
+            }
+        }
+    }
+
     suspend fun load() { all = runCatching { Graph.api.allProviders().all }.getOrDefault(emptyList()); loading = false }
     LaunchedEffect(Unit) { load() }
 
@@ -90,6 +138,7 @@ fun ProvidersScreen(nav: Nav) {
                         SettingsRow("Free models", subtitle = "Copilot and OpenCode's free ones", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Login) })
                         SettingsRow("Your own server", subtitle = "Ollama, vLLM, LM Studio, any OpenAI or Anthropic API", icon = Ic.Server, chevron = true, onClick = { custom = "custom" })
                         SettingsRow("Pollinations key", subtitle = "Pollinations works again with a key", icon = Ic.Key, chevron = true, onClick = { custom = "pollinations" })
+                        if (!Graph.devices.isRemote) SettingsRow("Your saved keys", subtitle = "Every key you entered, shown after the phone's lock", icon = Ic.Key, chevron = true, onClick = { unlock() })
                     }
                 }
             }

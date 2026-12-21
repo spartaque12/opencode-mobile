@@ -40,6 +40,14 @@ object LiveNotify {
         if (nm.getNotificationChannel(CH_LIVE) == null) nm.createNotificationChannel(NotificationChannel(CH_LIVE, t("Agent at work"), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
         if (nm.getNotificationChannel(CH_ASK) == null) nm.createNotificationChannel(NotificationChannel(CH_ASK, t("Agent needs your OK"), NotificationManager.IMPORTANCE_HIGH).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
         Graph.scope.launch { Graph.events.events.collect { runCatching { handle(it) } } }
+        // the server's own list of running sessions wins: an "idle" missed while the stream reconnected left
+        // "Writing the answer" up for a chat that had long stopped
+        Graph.scope.launch {
+            Graph.chats.statuses.collect { st ->
+                val now = System.currentTimeMillis()
+                runs.filter { (sid, r) -> sid !in st && now - r.started > 5_000 }.keys.toList().forEach(::done)
+            }
+        }
     }
 
     /** The app is on screen again: progress notifications are no longer needed. */
@@ -49,7 +57,8 @@ object LiveNotify {
     fun onBackground() {
         // a task that started while the event stream was reconnecting has no run yet: it was left without a notification
         Graph.chats.statuses.value.keys.forEach { runs.getOrPut(it) { Run() } }
-        runs.keys.toList().forEach(::show)
+        runs.keys.filter { it !in Graph.chats.statuses.value }.forEach { nm.cancel(liveId(it)) }
+        runs.keys.filter { it in Graph.chats.statuses.value }.forEach(::show)
     }
 
     private fun liveId(sid: String) = 0x4000 + (sid.hashCode() and 0xfff)

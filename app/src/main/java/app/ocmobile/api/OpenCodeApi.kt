@@ -255,6 +255,7 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     suspend fun setApiKey(providerId: String, key: String) {
         call("PUT", "/auth/$providerId", body = buildJsonObject { put("type", "api"); put("key", key) })
+        runCatching { app.ocmobile.data.KeyHistory.remember(providerId, key) }
     }
 
     suspend fun removeAuth(providerId: String) { call("DELETE", "/auth/$providerId") }

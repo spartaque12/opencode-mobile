@@ -1,3 +1,7 @@
+Average (.+) tok/s, first token in (.+) s	Média de $1 tok/s, primeiro token em $2 s
+Average (.+) tok/s	Média de $1 tok/s
+about (.+) tok/s	cerca de $1 tok/s
+(.+) tok/s, first token in (.+) s	$1 tok/s, primeiro token em $2 s
 Read (.+)	Leu $1
 Edited (.+)	Editou $1
 Wrote (.+)	Escreveu $1
@@ -202,3 +206,4 @@ used (\d+) tools	usou $1 ferramentas
 Connected, (\d+) tools	Conectado, $1 ferramentas
 Saved (.+) to Download/OpenCode	$1 salvo em Download/OpenCode
 Already saved: (.+)	Já salvo: $1
+(\d+) models	$1 modelos

@@ -593,7 +593,40 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not
             val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // OpenCode keeps the todo list when you go back to an earlier message: a plan no shown message wrote is gone
+            val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
+            if (myQuestion == null && myPerm == null && planned) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // the "report a bug" chat: once the agent has written the issue, one tap opens it on GitHub
+            if (myQuestion == null && myPerm == null && dir?.trimEnd('/') == app.ocmobile.data.BugReport.CHAT_DIR) {
+                val written by androidx.compose.runtime.produceState<Pair<String, String>?>(null) {
+                    while (true) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.ocmobile.data.BugReport.written() }
+                        kotlinx.coroutines.delay(2_000)
+                    }
+                }
+                // the agent fixed the server's setup: the restart is the app's job, after its reply ends
+                val restart by androidx.compose.runtime.produceState(false) {
+                    while (true) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.ocmobile.data.BugReport.restartAsked() }
+                        kotlinx.coroutines.delay(2_000)
+                    }
+                }
+                if (written != null || (restart && !busy)) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    if (restart && !busy) app.ocmobile.ui.components.SmallButton("Restart server", {
+                        app.ocmobile.data.BugReport.restartServer(); hub.toasts.tryEmit("Restarting the server…")
+                    }, filled = written == null)
+                    written?.let { (title, body) ->
+                        app.ocmobile.ui.components.SmallButton("Send to GitHub", { app.ocmobile.data.BugReport.openIssue(ctx, title, body) }, filled = true)
+                    }
+                }
+            }
+            // the model in use, on average: to see which provider answers faster
+            if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
+                app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->
+                    val tps = app.ocmobile.data.Speed.tps(a[1])
+                    Txt(if (a[2] >= 0) "Average $tps tok/s, first token in ${app.ocmobile.data.Speed.sec(a[2])} s" else "Average $tps tok/s",
+                        Modifier.fillMaxWidth().padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
+                }
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith

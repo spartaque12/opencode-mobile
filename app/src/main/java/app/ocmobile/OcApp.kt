@@ -4,6 +4,7 @@ import app.ocmobile.data.Sync
 import app.ocmobile.data.BugReport
 import app.ocmobile.runtime.OcUpdater
 import app.ocmobile.data.I18n
+import app.ocmobile.data.LangMaker
 import android.app.Application
 import app.ocmobile.api.EventHub
 import app.ocmobile.api.OpenCodeApi
@@ -61,6 +62,7 @@ object Graph {
         app = a
         BugReport.recordCrashes(a)
         prefs = Prefs(a)
+        LangMaker.load()
         I18n.lang = prefs.language
         paths = RuntimePaths(a)
         // the ad build's demo chats live outside git; by name, so a clean checkout builds without them
@@ -105,5 +107,7 @@ object Graph {
         Vault.restore()
         Vault.reconcileAccount()
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }
+        // a language being made (or changed) in a chat shows up within seconds
+        scope.launch(Dispatchers.IO) { while (true) { runCatching { LangMaker.pull() }; delay(4_000) } }
     }
 }

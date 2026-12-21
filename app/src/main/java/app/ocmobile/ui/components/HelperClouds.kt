@@ -145,7 +145,8 @@ object HelperView {
  */
 @Composable
 fun HelperClouds(sessionId: String) {
-    val runs = rememberHelperRuns(sessionId)
+    // a finished or failed helper goes away with a tap on its mark (a dead cloud stayed in the way)
+    val runs = rememberHelperRuns(sessionId).filter { !Dismissed.has("helper:" + it.callId) }
     // your team waits here too: each sub-agent that's on and not busy right now sits as a still cloud
     @Suppress("UNUSED_VARIABLE") val added = Team.justAdded   // a new sub-agent redraws the row
     val busy = runs.filter { it.status == "working" || it.status == "asking" }.map { it.agent }.toSet()
@@ -207,7 +208,13 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HelperGlyph(r.status, 38.dp, r.agent, variant)
+        Box {
+            HelperGlyph(r.status, 38.dp, r.agent, variant)
+            if (r.status == "done" || r.status == "failed") Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).size(26.dp).clip(CircleShape)
+                    .clickable(onClickLabel = app.ocmobile.data.I18n.t("Hide")) { Dismissed.add("helper:" + r.callId) },
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Txt(short(Team.display(r.agent)) + if (variant > 0) " ${variant + 1}" else "", size = 12.sp, color = if (r.status == "asking") c.accent else c.textDim, maxLines = 1)
     }
