@@ -471,7 +471,7 @@ Tap, hold, pet or shake the phone	点击、长按、摸摸或摇晃手机
 Tap, hold, pet or shake: try it here.	点击、长按、摸摸或摇晃：在这里试试。
 Tap the ghost for a chat that leaves no trace.	点一下幽灵，开始一段不留痕迹的对话。
 TASK INTERRUPTED	任务已中断
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	应用和服务器存活时任务才会运行。应用会在后台保持服务器运行。
+At its time a task starts the server by itself. If it can't run, a notification says so.	到时间后任务会自动启动服务器。如果无法运行，会有通知提醒。
 Teal	青色
 Team	团队
 Terminal	终端
@@ -2257,3 +2257,89 @@ The agent asks before it reads your clipboard or opens a link	智能体在读取
 Fixed	已修复
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	朗读无法停止、通知不消失、计划步骤、无法隐藏的助手卡片、部分手机上服务器反复重启、推理等级被重置、已连接服务商时仍提示更多模型
+Enter key	Enter 键
+Send on physical keyboard	使用实体键盘发送
+Always send	始终发送
+Always new line	始终换行
+Shift+Enter adds a new line with a physical keyboard.	连接实体键盘时，Shift+Enter 换行。
+Couldn't compact the chat	无法压缩对话
+The request got too big. Shortening the chat and going on	请求过大，正在压缩对话并继续
+The server didn't answer, the reply may still be running	服务器没有响应，回复可能仍在进行
+restarted	已重启
+Save and restart	保存并重启
+The request got too big for this provider	请求对该提供商来说过大
+Long chats and many pictures do this. Compact the chat and it goes on from here.	长对话或图片过多时会这样。压缩对话后会从这里继续。
+Compact and go on	压缩并继续
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	密钥没有自动获取。在此页面创建后会自动识别，或手动粘贴。
+Creating a key for this phone…	正在为这部手机创建密钥…
+Paste a key	粘贴密钥
+Copy paths	复制路径
+Select	选择
+They go for good, they aren't moved to a bin.	将永久删除，不会移到回收站。
+Long chats go on by themselves	长对话自动继续
+When a provider says a request is too big, the chat is shortened and the task continues	当提供商提示请求过大时，对话会被压缩，任务继续进行
+Several files at once	一次处理多个文件
+Hold a file in Files, pick more, then delete or share them together	在“文件”中长按一个文件，再选其他，然后一起删除或分享
+Restart a bot	重启机器人
+One button in Integrations, and the agent restarts it itself after changing its code	在“集成”中一键重启，智能体修改代码后也会自行重启
+Enter sends	Enter 发送
+With a keyboard connected. Settings, Enter key changes it	连接键盘时生效。可在“设置”的“Enter 键”中更改
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	服务器忙碌时被重启、停止要等几秒、登录 OpenCode 一直无法完成、长命令两分钟后被中断、存储统计要几分钟、记忆图谱崩溃
+Attached	附件
+A scheduled task didn't run	计划任务没有运行
+Open cl0udly and try again	打开 cl0udly 再试一次
+Version	版本
+No server in the middle	中间没有服务器
+Where to find us	在哪里找到我们
+Website	网站
+Licences	许可证
+Find in chat	在聊天中查找
+Nothing	没有
+Couldn't save the chat	无法保存聊天
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	聊天、文件和密钥都保存在这部手机上。消息直接发给你所选模型的提供商，我们什么都看不到。
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly 是自由软件，采用 GNU GPL 第 3 版或更高版本，不提供任何担保。OpenCode 的非官方客户端（MIT）。内含来自 Termux 软件包的 proot 和 libtalloc（GPL-2.0、LGPL-3.0），首次运行时下载 Ubuntu Base 24.04。Inter、Red Hat Display 和 JetBrains Mono 字体采用 SIL Open Font License。
+This phone can't open the picture	这部手机无法打开该图片
+OpenCode didn't start	OpenCode 没有启动
+Nothing on this phone can open it	这部手机上没有应用能打开它
+Search inside the open chat and step between the places. It's in ⋯	在打开的聊天中搜索，并在结果之间跳转。位于 ⋯ 菜单
+A chat as a file	把聊天存成文件
+The whole chat in Markdown, to keep or to send	整个聊天导出为 Markdown，可保存或发送
+Softer to the touch	手感更柔和
+Switches, choices and dialogs move and feel better, and About is new	开关、选项和对话框的动效与手感更好，“关于”页面也焕然一新
+Weekly tasks on your day	每周任务选定日期
+Pick the day, and a task starts the server itself if it sleeps	选择日期，如果服务器休眠，任务会自动启动它
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	离开聊天时丢失的消息、停止后不再响应的聊天、忙碌时重启的服务器、无法完成的 OpenCode 登录、两分钟后被中断的长命令、从头开始的下载、iPhone 照片、宽屏下的国际象棋，以及 Artifacts 和记忆图谱中的崩溃
+Copy details for a bug report	复制错误报告所需信息
+Couldn't fork the chat	无法复制聊天分支
+Save as a file	保存为文件
+Couldn't archive the chat	无法归档聊天
+Previous	上一个
+Git failed	Git 失败
+Chat menu	聊天菜单
+Edits the agent makes after this can't be undone.	此后代理所做的修改将无法撤销。
+You won't hear about new versions and their fixes.	你将不会收到新版本及其修复的通知。
+Change this setting?	更改此设置？
+The agent will save facts about you without asking each time.	代理会保存关于你的信息，不再每次询问。
+The agent will do more on its own, without asking you first.	代理会自行完成更多操作，不再事先询问你。
+A question you don't answer for 10 minutes, the agent decides itself.	如果 10 分钟内没有回答，代理会自行决定。
+Looking at the app's settings	正在查看应用设置
+Waiting for your OK	等待你的同意
+Left as it was	保持原样
+On the computer	在电脑上
+looked at the settings	查看了设置
+Looked at the app's settings	查看了应用设置
+created a file	创建了文件
+Writing a file	正在写文件
+Editing a file	正在编辑文件
+Don't wrap lines	不自动换行
+Ask for a setting	开口就能改设置
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	“把字调大”“打开深色主题”：cl0udly 会自己修改设置，开关直接显示在聊天里
+Watch it write	看着它写
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	智能体写文件时，内容会一行一行出现。代码配色清晰，表格也能完整显示
+Loading the skill	正在加载技能
+Loaded the skill	加载了技能
+loaded a skill	加载了一个技能
+Nothing printed	没有输出
+Show all	显示全部
+Show	显示
+updated the plan	更新了计划

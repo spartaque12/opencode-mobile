@@ -471,7 +471,7 @@ Tap, hold, pet or shake the phone	Ketuk, tahan, elus, atau goyangkan ponsel
 Tap, hold, pet or shake: try it here.	Ketuk, tahan, elus, atau goyangkan: coba di sini.
 Tap the ghost for a chat that leaves no trace.	Ketuk hantu untuk chat yang tidak meninggalkan jejak.
 TASK INTERRUPTED	TUGAS TERGANGGU
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	Tugas berjalan saat aplikasi dan server aktif. Aplikasi menjaga servernya tetap berjalan di latar belakang.
+At its time a task starts the server by itself. If it can't run, a notification says so.	Pada waktunya, tugas menyalakan server sendiri. Jika tidak bisa berjalan, ada notifikasi.
 Teal	Teal
 Team	Tim
 Terminal	Terminal
@@ -2257,3 +2257,89 @@ The agent asks before it reads your clipboard or opens a link	Agen bertanya dulu
 Fixed	Diperbaiki
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Bacaan suara yang tidak berhenti, notifikasi yang tertinggal, langkah rencana, kartu pembantu yang tidak bisa disembunyikan, server yang terus mulai ulang di beberapa ponsel, tingkat penalaran yang kembali ke awal, petunjuk model saat penyedia sudah terhubung
+Enter key	Tombol Enter
+Send on physical keyboard	Kirim dengan keyboard fisik
+Always send	Selalu kirim
+Always new line	Selalu baris baru
+Shift+Enter adds a new line with a physical keyboard.	Shift+Enter menambahkan baris baru dengan keyboard fisik.
+Couldn't compact the chat	Gagal memadatkan obrolan
+The request got too big. Shortening the chat and going on	Permintaan terlalu besar. Obrolan dipadatkan lalu dilanjutkan
+The server didn't answer, the reply may still be running	Server tidak menjawab, balasan mungkin masih berjalan
+restarted	dimulai ulang
+Save and restart	Simpan dan mulai ulang
+The request got too big for this provider	Permintaan terlalu besar untuk penyedia ini
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Ini terjadi pada obrolan panjang dan banyak gambar. Padatkan obrolan dan ia lanjut dari sini.
+Compact and go on	Padatkan dan lanjutkan
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	Kunci tidak datang sendiri. Buat di halaman ini dan akan terbaca, atau tempel sendiri.
+Creating a key for this phone…	Membuat kunci untuk ponsel ini…
+Paste a key	Tempel kunci
+Copy paths	Salin path
+Select	Pilih
+They go for good, they aren't moved to a bin.	Dihapus selamanya, tidak dipindahkan ke tempat sampah.
+Long chats go on by themselves	Obrolan panjang lanjut sendiri
+When a provider says a request is too big, the chat is shortened and the task continues	Saat penyedia bilang permintaan terlalu besar, obrolan dipadatkan dan tugas berlanjut
+Several files at once	Beberapa file sekaligus
+Hold a file in Files, pick more, then delete or share them together	Tahan sebuah file di File, pilih yang lain, lalu hapus atau bagikan bersama
+Restart a bot	Mulai ulang bot
+One button in Integrations, and the agent restarts it itself after changing its code	Satu tombol di Integrasi, dan agen memulai ulang sendiri setelah mengubah kodenya
+Enter sends	Enter mengirim
+With a keyboard connected. Settings, Enter key changes it	Saat keyboard terhubung. Ubah di Pengaturan, Tombol Enter
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Server mulai ulang saat sibuk, Stop yang butuh beberapa detik, masuk ke OpenCode yang tak kunjung selesai, perintah lama terputus setelah dua menit, Penyimpanan menghitung bermenit-menit, crash di graf memori
+Attached	Terlampir
+A scheduled task didn't run	Tugas terjadwal tidak berjalan
+Open cl0udly and try again	Buka cl0udly lalu coba lagi
+Version	Versi
+No server in the middle	Tanpa server di tengah
+Where to find us	Temukan kami
+Website	Situs web
+Licences	Lisensi
+Find in chat	Cari di chat
+Nothing	Tidak ada
+Couldn't save the chat	Chat tidak bisa disimpan
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chat, file, dan kunci disimpan di ponsel ini. Pesan langsung menuju penyedia model pilihanmu. Kami tidak melihat apa pun.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly adalah perangkat lunak bebas di bawah GNU GPL versi 3 atau lebih baru. Tanpa jaminan. Klien tidak resmi untuk OpenCode (MIT). Membawa proot dan libtalloc dari paket Termux (GPL-2.0, LGPL-3.0) dan mengunduh Ubuntu Base 24.04 saat pertama dijalankan. Font Inter, Red Hat Display, dan JetBrains Mono berlisensi SIL Open Font License.
+This phone can't open the picture	Ponsel ini tidak bisa membuka gambar itu
+OpenCode didn't start	OpenCode tidak mau berjalan
+Nothing on this phone can open it	Tidak ada aplikasi di ponsel ini yang bisa membukanya
+Search inside the open chat and step between the places. It's in ⋯	Cari di dalam chat yang terbuka dan lompat antar hasil. Ada di ⋯
+A chat as a file	Chat sebagai file
+The whole chat in Markdown, to keep or to send	Seluruh chat dalam Markdown, untuk disimpan atau dikirim
+Softer to the touch	Lebih lembut disentuh
+Switches, choices and dialogs move and feel better, and About is new	Sakelar, pilihan, dan dialog bergerak dan terasa lebih baik, halaman Tentang juga baru
+Weekly tasks on your day	Tugas mingguan di hari pilihanmu
+Pick the day, and a task starts the server itself if it sleeps	Pilih harinya, dan tugas menyalakan server sendiri jika sedang mati
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	Pesan yang hilang saat keluar dari chat, chat yang diam setelah Stop, server yang dimulai ulang saat sibuk, masuk ke OpenCode yang tak pernah selesai, perintah panjang yang terputus setelah dua menit, unduhan yang mengulang dari awal, foto iPhone, catur di layar lebar, crash di Artefak dan graf memori
+Copy details for a bug report	Salin detail untuk laporan bug
+Couldn't fork the chat	Chat tidak bisa disalin
+Save as a file	Simpan sebagai file
+Couldn't archive the chat	Chat tidak bisa diarsipkan
+Previous	Sebelumnya
+Git failed	Git gagal
+Chat menu	Menu chat
+Edits the agent makes after this can't be undone.	Perubahan yang dibuat agen setelah ini tidak bisa dibatalkan.
+You won't hear about new versions and their fixes.	Kamu tidak akan tahu tentang versi baru dan perbaikannya.
+Change this setting?	Ubah pengaturan ini?
+The agent will save facts about you without asking each time.	Agen akan menyimpan fakta tentangmu tanpa bertanya setiap kali.
+The agent will do more on its own, without asking you first.	Agen akan melakukan lebih banyak sendiri tanpa bertanya dulu.
+A question you don't answer for 10 minutes, the agent decides itself.	Pertanyaan yang tidak kamu jawab selama 10 menit akan diputuskan agen sendiri.
+Looking at the app's settings	Melihat pengaturan aplikasi
+Waiting for your OK	Menunggu persetujuanmu
+Left as it was	Tetap seperti semula
+On the computer	Di komputer
+looked at the settings	melihat pengaturan
+Looked at the app's settings	Melihat pengaturan aplikasi
+created a file	membuat file
+Writing a file	Menulis file
+Editing a file	Mengedit file
+Don't wrap lines	Jangan bungkus baris
+Ask for a setting	Minta ubah pengaturan
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	"Perbesar teksnya", "nyalakan tema gelap": cl0udly mengubah pengaturannya sendiri, dan sakelarnya muncul di chat
+Watch it write	Lihat ia menulis
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	File muncul baris demi baris saat agen menulisnya. Kode punya warna yang jelas, dan tabel muat di layar
+Loading the skill	Memuat skill
+Loaded the skill	Memuat skill
+loaded a skill	memuat skill
+Nothing printed	Tidak ada keluaran
+Show all	Tampilkan semua
+Show	Tampilkan
+updated the plan	memperbarui rencana

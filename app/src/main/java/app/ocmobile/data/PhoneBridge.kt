@@ -26,6 +26,7 @@ import app.ocmobile.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -192,7 +193,9 @@ object PhoneBridge {
         if (f.path.removePrefix(root.path).split(File.separator).any { it.startsWith(".") }) return respond(out, 404, "text/plain", ByteArray(0))
         if (f.isDirectory) f = File(f, "index.html")
         if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
-        respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())
+        // piece by piece: a video read whole ran the app out of memory
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: ${mime[f.extension.lowercase()] ?: "application/octet-stream"}\r\nContent-Length: ${f.length()}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+        f.inputStream().use { it.copyTo(out, 1 shl 16) }; out.flush()
     }
 
     // ---------- MCP ----------
@@ -215,7 +218,7 @@ object PhoneBridge {
                 put("protocolVersion", params["protocolVersion"] ?: JsonPrimitive("2025-03-26"))
                 putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
                 putJsonObject("serverInfo") { put("name", "opencode-mobile-phone"); put("version", "1.0") }
-                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site.")
+                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site; and for the settings of cl0udly, the app they talk to you in.")
             })
             "ping" -> rpcResult(id, JsonObject(emptyMap()))
             "tools/list" -> rpcResult(id, buildJsonObject {
@@ -258,12 +261,14 @@ object PhoneBridge {
      * What the agent may not do on the phone by itself (#37): reading the clipboard (it can hold a password) and
      * leaving the app for a link. The user answers in the app; no answer in a minute is a no.
      */
-    class Ask(val what: String, val detail: String, val answer: kotlinx.coroutines.CompletableDeferred<Boolean>)
+    class Ask(val what: String, val detail: String, val answer: kotlinx.coroutines.CompletableDeferred<Boolean>, val raw: Boolean = false)
     val asking = kotlinx.coroutines.flow.MutableStateFlow<Ask?>(null)
-    private suspend fun allowed(what: String, detail: String): Boolean {
-        val a = Ask(what, detail, kotlinx.coroutines.CompletableDeferred())
+    private val askTurn = kotlinx.coroutines.sync.Mutex()
+    /** One question at a time: a second one replaced the first on the screen, which then waited out its minute. */
+    private suspend fun allowed(what: String, detail: String, raw: Boolean = false): Boolean = askTurn.withLock {
+        val a = Ask(what, detail, kotlinx.coroutines.CompletableDeferred(), raw)
         asking.value = a
-        return try { kotlinx.coroutines.withTimeoutOrNull(60_000) { a.answer.await() } == true } finally { if (asking.value === a) asking.value = null }
+        try { kotlinx.coroutines.withTimeoutOrNull(60_000) { a.answer.await() } == true } finally { if (asking.value === a) asking.value = null }
     }
 
     val all: List<Tool> by lazy {
@@ -292,7 +297,7 @@ object PhoneBridge {
             Tool("open_url", "Links", "Open a link on the phone (browser or the app that handles it).",
                 schema(listOf("url"), "url" to ("string" to "http(s), tel:, mailto:, geo: …"))) { a ->
                 needOpen()
-                if (!allowed("Open a link", a.s("url").orEmpty().take(300))) error("The user didn't allow opening it.")
+                if (!allowed("Open a link", a.s("url").orEmpty().take(300), raw = true)) error("The user didn't allow opening it.")
                 withContext(Dispatchers.Main) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.s("url"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 "Opened."
             },
@@ -310,8 +315,22 @@ object PhoneBridge {
                 withContext(Dispatchers.Main) { ctx.startActivity(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 "The share sheet is open."
             },
+            Tool(AppControl.READ, "See the app's settings", "List cl0udly's own settings (the app you live in): name, where it is, current value, allowed values, and the app's screens. Call it before changing or showing one you don't know the id of.",
+                schema(emptyList(), "about" to ("string" to "Optional words to narrow the list, e.g. \"text size\""))) { a -> AppControl.describe(a.s("about").orEmpty()) },
+            Tool(AppControl.CHANGE, "Change the app's settings", "Change one of cl0udly's own settings when the user asks for it. They see it in the chat as a row with a live switch.",
+                schema(listOf("setting", "value"), "setting" to ("string" to "Its id, e.g. text_size"), "value" to ("string" to "The new value: on or off for a switch, else one of its values"))) { a ->
+                AppControl.change(a.s("setting") ?: error("setting is required"), a.s("value") ?: error("value is required")) { what, detail ->
+                    needOpen()
+                    allowed(what, detail, raw = true)
+                }
+            },
+            Tool(AppControl.SHOW, "Show a setting in the chat", "Show the user one of cl0udly's settings with its live switch, or a button to one of its screens, right in the chat. For \"where is…\" and \"how do I turn on…\".",
+                schema(listOf("what"), "what" to ("string" to "The setting's id or the screen's name"))) { a -> AppControl.show(a.s("what") ?: error("what is required")) },
         )
     }
+
+    /** The agent has the app's settings at hand: phone tools are on, on this phone's own server, and these weren't turned off. */
+    fun appTools() = Graph.prefs.phoneTools && !Graph.devices.isRemote && AppControl.TOOLS.all { t -> enabledTools().any { it.name == t } }
 
     fun enabledTools(): List<Tool> {
         val off = Graph.prefs.phoneToolsOff.split(',').filter { it.isNotBlank() }.toSet()

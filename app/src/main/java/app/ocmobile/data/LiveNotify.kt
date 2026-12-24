@@ -118,6 +118,7 @@ object LiveNotify {
         tool == "task" -> t("Working with a subagent")
         tool == "todowrite" -> t("Planning the steps")
         tool == "skill" -> t("Using a skill")
+        tool.startsWith("${PhoneBridge.NAME}_app_") -> t("Looking at the app's settings")
         tool.startsWith("${PhoneBridge.NAME}_") -> t("Using the phone")
         else -> t("Using") + " " + tool
     }
@@ -199,7 +200,7 @@ object LiveNotify {
             val pr = goAsync()
             Graph.scope.launch {
                 try {
-                    if (kind == "stop") { runCatching { Graph.api.abort(sid, dir) }; done(sid) }
+                    if (kind == "stop") { runCatching { Graph.chats.stop(sid) }; done(sid) }
                     else {
                         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == rid }
                         runCatching { Graph.api.replyPermission(rid, dir, kind) }

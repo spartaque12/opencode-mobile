@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.components.bottomBarPadding
@@ -57,6 +58,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
@@ -93,6 +96,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     val ctx = LocalContext.current
     val hub = Graph.chats
     val scope = rememberCoroutineScope()
+    // false once this screen is gone: what couldn't be sent then goes to the chat's draft, not to a field nobody sees
+    val here = remember { booleanArrayOf(true) }
+    DisposableEffect(Unit) { here[0] = true; onDispose { here[0] = false } }
     val chat = remember(id) { hub.chat(id) }
     val sessions by hub.sessions.collectAsState()
     val statuses by hub.statuses.collectAsState()
@@ -124,6 +130,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var showGit by remember { mutableStateOf(false) }
     var showFiles by remember { mutableStateOf(false) }
     var chapterJump by remember { mutableStateOf<String?>(null) }
+    // search inside this chat: null while closed; which of the places is shown, counted from the end so that
+    // the newest is the first and a reply that goes on doesn't move it
+    var find by remember(id) { mutableStateOf<String?>(null) }
+    var findBack by remember(id) { mutableStateOf(0) }
     var actionsFor by remember { mutableStateOf<ChatMessage?>(null) }
     var selectText by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<ChatMessage?>(null) }
@@ -227,6 +237,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     // opened from a search result: to that message instead (it lights up for a moment)
     val jumpTo = remember(id) { app.ocmobile.data.Search.jump?.takeIf { it.first == id }?.second.also { if (it != null) app.ocmobile.data.Search.jump = null } }
     var lit by remember { mutableStateOf<String?>(null) }
+    var found by remember { mutableStateOf<List<Found>>(emptyList()) }
+    var foundIn by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(chat.messages.isNotEmpty()) {
         if (chat.messages.isNotEmpty() && megaRun == null && jumpTo == null) listState.scrollToItem(chat.messages.size)
     }
@@ -254,7 +266,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     fun retry(m: ChatMessage, effort: String? = null) {
         val parent = chat.messages.firstOrNull { it.id == m.info.parentID } ?: return
-        scope.launch {
+        Graph.scope.launch {
             // "with deeper thinking": this one answer goes at the model's deepest level, the chosen level stays
             val was = Graph.prefs.variant
             if (effort != null) Graph.prefs.variant = effort
@@ -368,6 +380,24 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, dens.fontScale * CHAT_TEXT),
                     app.ocmobile.ui.components.LocalChatText provides true,
                 ) {
+                val places = remember(find, turns.size) { find?.let { q -> findIn(turns.flatten().map { it.id to messagePlain(it) }, q) }.orEmpty() }
+                androidx.compose.runtime.SideEffect { found = places }
+                LaunchedEffect(places, findBack) {
+                    val f = places.getOrNull(places.lastIndex - findBack) ?: run { foundIn = null; return@LaunchedEffect }
+                    kotlinx.coroutines.delay(120) // while the words are being typed
+                    val at = turns.indexOfFirst { t -> t.any { it.id == f.messageId } }
+                    if (at < 0) return@LaunchedEffect
+                    stick = false; foundIn = f.messageId
+                    listState.scrollToItem(at)
+                    // a long reply: down to about where the words are, a third from the top of the screen
+                    val turn = turns[at]
+                    val sizes = turn.map { messagePlain(it).length + 1 }
+                    val i = turn.indexOfFirst { it.id == f.messageId }
+                    val deep = (sizes.take(i).sum() + f.at * sizes[i]) / sizes.sum()
+                    val info = listState.layoutInfo
+                    val h = info.visibleItemsInfo.firstOrNull { it.index == at }?.size ?: return@LaunchedEffect
+                    listState.scrollToItem(at, (deep * h - (info.viewportEndOffset - info.viewportStartOffset) * 0.33f).toInt().coerceAtLeast(-with(dens) { 16.dp.roundToPx() }))
+                }
                 LaunchedEffect(chapterJump) {
                     val target = chapterJump ?: return@LaunchedEffect
                     val at = turns.indexOfFirst { t -> t.any { it.id == target } }
@@ -388,7 +418,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
-                            val found by androidx.compose.animation.core.animateFloatAsState(if (lit != null && turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
+                            val found by androidx.compose.animation.core.animateFloatAsState(if (turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
+                            val mark = find?.takeIf { it.trim().length >= 2 }?.let { q -> app.ocmobile.ui.components.FindMark(q, turn.any { it.id == foundIn }) }
+                            androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalFind provides mark) {
                             Column(if (found > 0f) Modifier.background(Oc.c.accent.copy(alpha = 0.12f * found), Oc.round(16.dp)) else Modifier) {
                             ChapterLine(id, head.id)
                             if (head !== m) ChapterLine(id, m.id)
@@ -403,6 +435,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 parts = if (turn.size == 1) m.parts else turn.flatMap { it.parts },
                                 onRetry = if (m === chat.messages.lastOrNull() && !busy && m.info.time.completed != null) ({ retry(m) }) else null,
                             )
+                            }
                             }
                         }
                     }
@@ -429,12 +462,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 "Play with cl0udly while you wait ›", size = 13.sp, color = c.textDim,
                                 modifier = Modifier.clip(Oc.round(8.dp)).clickable { nav.push(app.ocmobile.ui.Route.Mascot) }.padding(vertical = 4.dp),
                             )
-                            retries[id]?.let { RetryCard(it, nav, onStop = { scope.launch { runCatching { Graph.chats.stop(id) } } }) }
+                            retries[id]?.let { RetryCard(it, nav, onStop = { Graph.scope.launch { runCatching { Graph.chats.stop(id) } } }) }
                             val stall = Graph.chats.stalled.collectAsState().value[id]
                             if (stall != null && !busy && !sendingNow) StallCard(stall, onAgain = {
                                 Graph.chats.stalled.value = Graph.chats.stalled.value - id
                                 stick = true
-                                scope.launch { runCatching { hub.send(ctx, id, stall.text, stall.atts) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } }
+                                Graph.scope.launch { runCatching { hub.send(ctx, id, stall.text, stall.atts) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } }
                             }, onHide = { Graph.chats.stalled.value = Graph.chats.stalled.value - id })
                         }
                     }
@@ -479,7 +512,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     )
                 },
         ) {
-            TopBar(
+            if (find != null) FindBar(
+                find.orEmpty(), { find = it; findBack = 0 }, at = found.lastIndex - findBack, total = found.size,
+                onStep = { d -> if (found.isNotEmpty()) findBack = (findBack - d).mod(found.size) },
+                onClose = { find = null; foundIn = null },
+            ) else TopBar(
                 title = null,
                 left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state, title = if (Oc.almost) hub.session(id)?.displayTitle?.takeIf { it.isNotBlank() } else null) } },
                 right = {
@@ -493,12 +530,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     if (!incognito) {
                         // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
                         Box {
-                            if (joined) Box(Modifier.size(48.dp).clip(CircleShape).tap { menu = true }, contentAlignment = Alignment.Center) { Ico(Ic.More, size = 22.dp) }
+                            if (joined) Box(Modifier.size(48.dp).clip(CircleShape).tap { menu = true }.semantics { contentDescription = app.ocmobile.data.I18n.t("Chat menu") }, contentAlignment = Alignment.Center) { Ico(Ic.More, size = 22.dp) }
                             // the same round button as the usage ring next to it, so the two sit as a pair
                             else if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
                                 Spacer(Modifier.width(8.dp))
                                 Box(
-                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true }.semantics { contentDescription = app.ocmobile.data.I18n.t("Chat menu") },
                                     contentAlignment = Alignment.Center,
                                 ) { Ico(Ic.More, size = 22.dp) }
                             } else IconBtn(Ic.More, { menu = true })
@@ -519,19 +556,26 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     MenuItem(if (Graph.prefs.replyCards) "Replies without sections" else "Split replies into sections", Ic.Sections) { Graph.prefs.replyCards = !Graph.prefs.replyCards },
                                     MenuItem("Timeline", Ic.Clock, group = MORE) { showTimeline = true },
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
+                                    MenuItem("Find in chat", Ic.Search) { find = ""; findBack = 0 },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
                                     MenuItem("Files", Ic.File) { showFiles = true },
-                                    MenuItem("Fork", Ic.Branch, group = MORE) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
-                                    MenuItem("Compact context", Ic.Scroll, group = MORE) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
+                                    MenuItem("Fork", Ic.Branch, group = MORE) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.onSuccess { nav.openChat(it.id) }.onFailure { hub.toasts.tryEmit(it.message ?: "Couldn't fork the chat") } } },
+                                    MenuItem("Save as a file", Ic.Share, group = MORE) {
+                                        Graph.scope.launch {
+                                            runCatching { app.ocmobile.data.ChatExport.file(ctx, id) }.onSuccess { app.ocmobile.ui.components.OutFiles.share(ctx, it) }
+                                                .onFailure { hub.toasts.tryEmit(it.message ?: "Couldn't save the chat") }
+                                        }
+                                    },
+                                    MenuItem("Compact context", Ic.Scroll, group = MORE) { Graph.scope.launch { hub.compact(id) } },
                                     // asked for by people: save what matters now, before leaving the chat, not only when the agent decides to
                                     if (!Graph.prefs.memoryEnabled || !Graph.prefs.memoryOn(id)) null else MenuItem("Save to memory", Ic.Sparkle) {
-                                        scope.launch { runCatching { hub.send(ctx, id, app.ocmobile.data.I18n.t("Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there."), emptyList()) } }
+                                        Graph.scope.launch { runCatching { hub.send(ctx, id, app.ocmobile.data.I18n.t("Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there."), emptyList()) } }
                                     },
                                     if (Graph.devices.isRemote || !Graph.paths.localSupported) null else MenuItem("Restart server", Ic.Refresh, group = MORE) {
-                                        scope.launch { Graph.runtime.stopServer(); kotlinx.coroutines.delay(1200); Graph.runtime.startServer() }
+                                        Graph.scope.launch { Graph.runtime.stopServer(); kotlinx.coroutines.delay(1200); Graph.runtime.startServer() }
                                         hub.toasts.tryEmit("Restarting the server…")
                                     },
-                                    MenuItem("Archive", Ic.Archive, group = MORE) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
+                                    MenuItem("Archive", Ic.Archive, group = MORE) { nav.pop(); Graph.scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }.onFailure { hub.toasts.tryEmit(it.message ?: "Couldn't archive the chat") } } },
                                     MenuItem("Delete", Ic.Trash, danger = true) { confirmDelete = true },
                                 ),
                             )
@@ -541,7 +585,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 },
             )
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bottomPad = with(dens) { it.height.toDp() } }) {
+        if (find != null) androidx.activity.compose.BackHandler { find = null; foundIn = null }
+        // the input steps aside while you search: with the keyboard up there would be hardly any chat left
+        if (find == null) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bottomPad = with(dens) { it.height.toDp() } }) {
             // the chat's own requests first, then its helpers' (they would wait unseen otherwise)
             val allS by hub.allSessions.collectAsState()
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
@@ -584,7 +630,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
             app.ocmobile.ui.components.InterruptedCard(id)
-            if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
+            // while it works the chat itself is what is watched: the way to the site comes when it is done
+            if (myQuestion == null && myPerm == null && !busy) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout)
             val dir = chat.directory
@@ -621,11 +668,13 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
             // the model in use, on average: to see which provider answers faster
-            if (myQuestion == null && myPerm == null && Graph.prefs.speedShow)
+            if (myQuestion == null && myPerm == null && !busy && Graph.prefs.speedShow)
                 app.ocmobile.data.Speed.average("${Graph.prefs.providerId}/${Graph.prefs.modelId}")?.let { a ->
                     val tps = app.ocmobile.data.Speed.tps(a[1])
+                    // it stands over the chat's own text: only at the end of the chat is the place under it free
+                    val seen by androidx.compose.animation.core.animateFloatAsState(if (stick) 1f else 0f, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "speed")
                     Txt(if (a[2] >= 0) "Average $tps tok/s, first token in ${app.ocmobile.data.Speed.sec(a[2])} s" else "Average $tps tok/s",
-                        Modifier.fillMaxWidth().padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
+                        Modifier.fillMaxWidth().graphicsLayer { alpha = seen }.padding(bottom = 4.dp), size = 12.sp, color = Oc.c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
@@ -650,19 +699,21 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val e = editing
                         val drop = dropped
                         state.clear(); stick = true; editing = null; sendingNow = true
-                        scope.launch {
+                        // not in the screen's own scope: leaving the chat right after sending cut the message off
+                        Graph.scope.launch {
                             runCatching { if (e != null) hub.edit(ctx, id, e, text, atts, drop) else hub.send(ctx, id, text, atts) }
                                 .onFailure {
-                                    // the risk notice was declined: the text comes back to the input
-                                    if (it is app.ocmobile.data.MegaSearch.Cancelled) { state.text = text; state.attachments.addAll(atts) }
-                                    else hub.toasts.tryEmit(it.message ?: "Send failed")
+                                    // it didn't go (or the risk notice was declined): what was typed comes back
+                                    if (here[0]) { if (state.text.isBlank()) state.text = text; if (state.attachments.isEmpty()) state.attachments.addAll(atts) }
+                                    else if (!incognito && Graph.prefs.draft(id).isBlank()) Graph.prefs.setDraft(id, text)
+                                    if (it !is app.ocmobile.data.MegaSearch.Cancelled) hub.toasts.tryEmit(it.message ?: "Send failed")
                                 }
                             sendingNow = false
                         }
                     },
                     onStop = {
                         if (megaLive) app.ocmobile.data.MegaSearch.finish(id, "the user stopped it")
-                        else scope.launch { runCatching { Graph.chats.stop(id) } }
+                        else Graph.scope.launch { runCatching { Graph.chats.stop(id) } }
                     },
                     onVoice = if (incognito) null else ({ voice = true }),
                 )
@@ -843,7 +894,7 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
             if (vpn) app.ocmobile.ui.components.NoticeButton("VPN settings", { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }, primary = true)
             if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = !vpn)
             else app.ocmobile.ui.components.NoticeButton("Connect provider", { nav.push(app.ocmobile.ui.Route.Providers) }, primary = true)
-            r.link?.let { l -> app.ocmobile.ui.components.NoticeButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
+            r.link?.let { l -> app.ocmobile.ui.components.NoticeButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.openIn(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
             app.ocmobile.ui.components.NoticeButton("Stop", onStop, danger = true)
         },
     )

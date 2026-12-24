@@ -1,5 +1,6 @@
 package app.ocmobile.data
 
+import app.ocmobile.ui.openIn
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -156,7 +157,7 @@ object Updater {
     /** Whether APKs can be installed: Android asks for "Install unknown apps" permission once. */
     fun canInstall(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
-    fun openInstallPermission(ctx: Context) = ctx.startActivity(
+    fun openInstallPermission(ctx: Context) = ctx.openIn(
         Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 
@@ -204,7 +205,7 @@ object Updater {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     @Suppress("DEPRECATION")
                     val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-                    ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    ctx.openIn(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
                 PackageInstaller.STATUS_SUCCESS -> state.value = State.UpToDate
                 PackageInstaller.STATUS_FAILURE_ABORTED -> state.value = if (r != null) State.Available(r) else State.Idle

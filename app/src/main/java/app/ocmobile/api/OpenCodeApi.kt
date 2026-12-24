@@ -45,6 +45,9 @@ class OpenCodeApi(private val prefs: Prefs) {
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    /** Compacting answers only when the summary is written, which takes a slow model minutes. */
+    private val patientHttp by lazy { http.newBuilder().readTimeout(15, TimeUnit.MINUTES).build() }
+
     /** SSE client: the server sends a heartbeat every 10 s, so 30 s of silence means a dropped connection and we reconnect. */
     val streamHttp: OkHttpClient = http.newBuilder().readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 
@@ -59,7 +62,7 @@ class OpenCodeApi(private val prefs: Prefs) {
         c.invokeOnCancellation { cancel() }
         enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) { if (!c.isCancelled) c.resumeWithException(e) }
-            override fun onResponse(call: Call, response: Response) { c.resume(response) }
+            override fun onResponse(call: Call, response: Response) { c.resume(response) { _, r, _ -> r.close() } }
         })
     }
 
@@ -68,11 +71,12 @@ class OpenCodeApi(private val prefs: Prefs) {
         path: String,
         query: Map<String, String?> = emptyMap(),
         body: JsonElement? = null,
+        client: OkHttpClient = http,
     ): JsonElement? {
         val rb = body?.let { OcJson.encodeToString(JsonElement.serializer(), it).toRequestBody(jsonType) }
             ?: if (method == "GET" || method == "DELETE" && body == null) null else "{}".toRequestBody(jsonType)
         val req = request(path, query).method(method, rb).build()
-        return http.newCall(req).await().use { r ->
+        return client.newCall(req).await().use { r ->
             if (!r.isSuccessful) throw ApiException(r.code, errorText(withContext(Dispatchers.IO) { r.body.string() }, r.code))
             // straight from the stream, huge strings cut: an old chat with photos was 200 MB and crashed the app
             withContext(Dispatchers.IO) { runCatching { r.body.charStream().use { SlimJson(it).parse() } }.getOrNull() }
@@ -171,7 +175,7 @@ class OpenCodeApi(private val prefs: Prefs) {
         )
 
     suspend fun summarize(id: String, directory: String?, providerID: String, modelID: String) {
-        call("POST", "/session/$id/summarize", dir(directory), buildJsonObject { put("providerID", providerID); put("modelID", modelID) })
+        call("POST", "/session/$id/summarize", dir(directory), buildJsonObject { put("providerID", providerID); put("modelID", modelID) }, patientHttp)
     }
 
     suspend fun deleteMessage(id: String, directory: String?, messageID: String) { call("DELETE", "/session/$id/message/$messageID", dir(directory)) }

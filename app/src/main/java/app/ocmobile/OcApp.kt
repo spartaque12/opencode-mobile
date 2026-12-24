@@ -4,6 +4,7 @@ import app.ocmobile.data.Sync
 import app.ocmobile.data.BugReport
 import app.ocmobile.runtime.OcUpdater
 import app.ocmobile.data.I18n
+import app.ocmobile.data.Integrations
 import app.ocmobile.data.LangMaker
 import android.app.Application
 import app.ocmobile.api.EventHub
@@ -109,5 +110,6 @@ object Graph {
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }
         // a language being made (or changed) in a chat shows up within seconds
         scope.launch(Dispatchers.IO) { while (true) { runCatching { LangMaker.pull() }; delay(4_000) } }
+        scope.launch(Dispatchers.IO) { Integrations.installSkill(); Integrations.watch() }
     }
 }

@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import androidx.compose.animation.core.tween
 import app.ocmobile.ui.theme.Mo
 
@@ -257,7 +258,7 @@ private fun ConnectSheet(p: AllProvider, onDone: () -> Unit) {
                     OcTextField(key, { key = it }, placeholder = "Paste key", password = true, mono = true)
                     if (p.id == "opencode-go" || p.id == "opencode") {
                         Txt("Get a key at opencode.ai/console (Go and Zen use the same console).", size = 14.sp, color = c.textDim)
-                        SmallButton("Open console", { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/console")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
+                        SmallButton("Open console", { ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/console")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
                     }
                     Pill(if (busy) "Connecting…" else "Connect", {
                         busy = true; error = null
@@ -274,7 +275,7 @@ private fun ConnectSheet(p: AllProvider, onDone: () -> Unit) {
                                 oauthIndex = i
                                 oauthMode = r.str("method") ?: "code"
                                 oauthHint = r.str("instructions")
-                                r.str("url")?.let { u -> ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                r.str("url")?.let { u -> ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 if (oauthMode == "auto") {
                                     runCatching { Graph.api.oauthCallback(p.id, i, null) }.onSuccess { finish() }.onFailure { error = it.message }
                                 }

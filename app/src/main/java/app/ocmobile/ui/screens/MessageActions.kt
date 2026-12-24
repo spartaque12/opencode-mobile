@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,7 +95,7 @@ fun MessageActionsSheet(
         onUndo?.let { add(FloatItem("Undo from here", Ic.Undo, act = it)) }
         add(FloatItem("Fork from here", Ic.Branch, act = onFork))
         if (text.isNotBlank()) add(FloatItem("Share", Ic.Share) {
-            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+            ctx.openIn(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
         })
         add(FloatItem("Delete message", Ic.Trash, danger = true, act = onDelete))
     }

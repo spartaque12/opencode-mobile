@@ -472,7 +472,7 @@ Tap, hold, pet or shake the phone	Toque, segure, faça carinho ou chacoalhe o ce
 Tap, hold, pet or shake: try it here.	Toque, segure, faça carinho ou chacoalhe: experimente aqui.
 Tap the ghost for a chat that leaves no trace.	Toque no fantasma para um chat que não deixa rastros.
 TASK INTERRUPTED	TAREFA INTERROMPIDA
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	As tarefas rodam enquanto o app e o servidor estiverem ativos. O app mantém o servidor rodando em segundo plano.
+At its time a task starts the server by itself. If it can't run, a notification says so.	Na hora marcada, a tarefa liga o servidor sozinha. Se não conseguir rodar, uma notificação avisa.
 Teal	Azul-petróleo
 Team	Equipe
 Terminal	Terminal
@@ -2257,3 +2257,89 @@ The agent asks before it reads your clipboard or opens a link	O agente pergunta 
 Fixed	Corrigido
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Leitura em voz alta que não parava, notificações que ficavam, passos do plano, cartões de ajudantes que não dava para esconder, o servidor reiniciando em alguns celulares, o nível de raciocínio voltando ao padrão, a dica de modelos com um provedor conectado
+Enter key	Tecla Enter
+Send on physical keyboard	Enviar no teclado físico
+Always send	Enviar sempre
+Always new line	Nova linha sempre
+Shift+Enter adds a new line with a physical keyboard.	Shift+Enter adiciona uma nova linha no teclado físico.
+Couldn't compact the chat	Não foi possível compactar o chat
+The request got too big. Shortening the chat and going on	A solicitação ficou grande demais. Encurtando o chat e continuando
+The server didn't answer, the reply may still be running	O servidor não respondeu, a resposta pode ainda estar em andamento
+restarted	reiniciado
+Save and restart	Salvar e reiniciar
+The request got too big for this provider	A solicitação ficou grande demais para este provedor
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Acontece com chats longos e muitas imagens. Compacte o chat e ele continua daqui.
+Compact and go on	Compactar e continuar
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	A chave não veio sozinha. Crie uma nesta página e ela será detectada, ou cole você mesmo.
+Creating a key for this phone…	Criando uma chave para este celular…
+Paste a key	Colar uma chave
+Copy paths	Copiar caminhos
+Select	Selecionar
+They go for good, they aren't moved to a bin.	Eles são excluídos de vez, não vão para uma lixeira.
+Long chats go on by themselves	Chats longos continuam sozinhos
+When a provider says a request is too big, the chat is shortened and the task continues	Quando o provedor diz que a solicitação é grande demais, o chat é encurtado e a tarefa continua
+Several files at once	Vários arquivos de uma vez
+Hold a file in Files, pick more, then delete or share them together	Segure um arquivo em Arquivos, escolha outros e exclua ou compartilhe todos juntos
+Restart a bot	Reiniciar um bot
+One button in Integrations, and the agent restarts it itself after changing its code	Um botão em Integrações, e o agente o reinicia sozinho depois de mudar o código
+Enter sends	Enter envia
+With a keyboard connected. Settings, Enter key changes it	Com um teclado conectado. Mude em Configurações, Tecla Enter
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	O servidor reiniciando enquanto estava ocupado, Parar que levava segundos, login no OpenCode que nunca terminava, comandos longos cortados após dois minutos, Armazenamento contando por minutos, uma falha no grafo da memória
+Attached	Anexo
+A scheduled task didn't run	Uma tarefa agendada não rodou
+Open cl0udly and try again	Abra o cl0udly e tente de novo
+Version	Versão
+No server in the middle	Sem servidor no meio
+Where to find us	Onde nos encontrar
+Website	Site
+Licences	Licenças
+Find in chat	Buscar no chat
+Nothing	Nada
+Couldn't save the chat	Não foi possível salvar o chat
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chats, arquivos e chaves ficam neste celular. A mensagem vai direto ao provedor do modelo que você escolheu. Não vemos nada disso.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. As fontes Inter, Red Hat Display e JetBrains Mono estão sob a SIL Open Font License.
+This phone can't open the picture	Este celular não consegue abrir a imagem
+OpenCode didn't start	O OpenCode não iniciou
+Nothing on this phone can open it	Nada neste celular consegue abrir isso
+Search inside the open chat and step between the places. It's in ⋯	Busque dentro do chat aberto e passe de um resultado a outro. Está em ⋯
+A chat as a file	Um chat em arquivo
+The whole chat in Markdown, to keep or to send	O chat inteiro em Markdown, para guardar ou enviar
+Softer to the touch	Mais macio ao toque
+Switches, choices and dialogs move and feel better, and About is new	Chaves, opções e janelas se movem e respondem melhor, e a tela Sobre é nova
+Weekly tasks on your day	Tarefas semanais no seu dia
+Pick the day, and a task starts the server itself if it sleeps	Escolha o dia, e a tarefa liga o servidor sozinha se ele estiver parado
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	Mensagens perdidas ao sair do chat, chat que ficava mudo após Parar, servidor reiniciando enquanto trabalhava, login no OpenCode que não terminava, comandos longos cortados após dois minutos, downloads que recomeçavam, fotos do iPhone, xadrez em tela larga, falhas em Artefatos e no grafo de memória
+Copy details for a bug report	Copiar dados para relatar um erro
+Couldn't fork the chat	Não foi possível copiar o chat
+Save as a file	Salvar como arquivo
+Couldn't archive the chat	Não foi possível arquivar o chat
+Previous	Anterior
+Git failed	O Git falhou
+Chat menu	Menu do chat
+Edits the agent makes after this can't be undone.	As alterações que o agente fizer depois disso não poderão ser desfeitas.
+You won't hear about new versions and their fixes.	Você não ficará sabendo de novas versões e suas correções.
+Change this setting?	Mudar esta configuração?
+The agent will save facts about you without asking each time.	O agente vai guardar fatos sobre você sem perguntar a cada vez.
+The agent will do more on its own, without asking you first.	O agente fará mais coisas sozinho, sem perguntar antes.
+A question you don't answer for 10 minutes, the agent decides itself.	Se você não responder em 10 minutos, o agente decide sozinho.
+Looking at the app's settings	Vendo as configurações do app
+Waiting for your OK	Aguardando seu OK
+Left as it was	Ficou como estava
+On the computer	No computador
+looked at the settings	viu as configurações
+Looked at the app's settings	Viu as configurações do app
+created a file	criou um arquivo
+Writing a file	Escrevendo um arquivo
+Editing a file	Editando um arquivo
+Don't wrap lines	Não quebrar linhas
+Ask for a setting	Peça uma configuração
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	"Aumente o texto", "ative o tema escuro": o cl0udly muda as próprias configurações, e o botão aparece no próprio chat
+Watch it write	Veja como ele escreve
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	O arquivo aparece linha por linha enquanto o agente escreve. O código tem cores claras, e as tabelas cabem na tela
+Loading the skill	Carregando a skill
+Loaded the skill	Carregou a skill
+loaded a skill	carregou uma skill
+Nothing printed	Nada foi exibido
+Show all	Mostrar tudo
+Show	Mostrar
+updated the plan	atualizou o plano

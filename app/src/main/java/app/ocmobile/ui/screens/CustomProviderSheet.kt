@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp).heightIn(max = 640.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (pollinations) {
                 Txt("Without a key Pollinations now takes only short prompts, shorter than OpenCode's own. With a key from enter.pollinations.ai it works again; requests are paid from your Pollinations balance.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-                SmallButton("Get a key", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://enter.pollinations.ai/keys")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
+                SmallButton("Get a key", { ctx.openIn(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://enter.pollinations.ai/keys")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
             } else {
                 Segmented(Kind.entries.map { it.name to it.title.substringBefore('-') }, kind.name, { kind = Kind.valueOf(it); looked = false; found.clear() })
                 Txt(kind.hint, size = 14.sp, color = c.textDim)

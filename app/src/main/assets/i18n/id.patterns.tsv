@@ -204,3 +204,11 @@ Connected, (\d+) tools	Terhubung, $1 alat
 Saved (.+) to Download/OpenCode	$1 disimpan ke Download/OpenCode
 Already saved: (.+)	Sudah disimpan: $1
 (\d+) models	$1 model
+(\d+) selected	$1 dipilih
+Delete (\d+) items\?	Hapus $1 item?
+created (\d+) files	membuat $1 file
+(\d+) s	$1 dtk
+loaded (\d+) skills	memuat $1 skill
+Thought for (\d+) s	Berpikir $1 dtk
+Exit code (-?\d+)	Kode keluar $1
+Preview (.+\..+)	Pratinjau $1

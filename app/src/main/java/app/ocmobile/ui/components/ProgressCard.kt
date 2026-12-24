@@ -42,10 +42,9 @@ import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 
 /**
- * The agent's plan over the input while it works, like Claude Code's task list: "Progress 2/4" and the step
- * it is on, and under it every step with an empty ring, a half ring for the current one and a check for the
- * done ones. A tap on the header folds it to one line. It comes from OpenCode's todo list, so it follows the
- * agent live. When the agent stops it folds to one line and stays until the next message asks for something else.
+ * The agent's plan over the input while it works: one line with the step it is on and "2/4". A tap opens every step,
+ * with an empty ring, a half ring for the current one and a check for the done ones. It comes from OpenCode's todo
+ * list, so it follows the agent live. A plan left unfinished stays; a finished one goes when the agent is done.
  * The cross puts this plan away; a new plan (other steps) shows again.
  */
 @Composable
@@ -55,10 +54,11 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
     val done = steps.count { it.status == "completed" }
     // a finished plan stays while it belongs to the last reply
     val key = "plan:$sessionId:" + steps.joinToString("\n") { it.content }.hashCode()
-    val show = steps.size >= 2 && (working || done < steps.size || fresh) && !Dismissed.has(key)
-    // open while the agent works, folded to one line when it stops; a tap decides for good
+    // a finished one has nothing more to say once the agent is done: it stays among the steps of the reply
+    val show = steps.size >= 2 && (done < steps.size || working && fresh) && !Dismissed.has(key)
+    // one line with the step in hand: the whole plan open took half the screen from the chat; a tap opens it
     var userOpen by rememberSaveable(sessionId) { mutableStateOf<Boolean?>(null) }
-    val open = userOpen ?: working
+    val open = userOpen == true
     AnimatedVisibility(show, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         val current = steps.firstOrNull { it.status == "in_progress" } ?: steps.firstOrNull { it.status == "pending" }
         val turn by animateFloatAsState(if (open) 0f else -90f, tween(Mo.SMALL, easing = Mo.Out), label = "progressChevron")
@@ -75,16 +75,13 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
                 // a finished plan gets the same check as its steps: a full ring read as an empty one ("3/3 and an empty circle?")
                 if (steps.isNotEmpty() && done == steps.size) StepMark("completed") else ProgressRing(done, steps.size)
                 Spacer(Modifier.width(10.dp))
-                Txt("Progress", size = 14.sp, weight = FontWeight.Medium)
-                Txt(" $done/${steps.size}", size = 14.sp, color = c.textDim, raw = true)
-                if (current != null && !open) {
-                    Spacer(Modifier.width(10.dp))
-                    Txt(current.content, Modifier.weight(1f), size = 14.sp, color = c.textDim, maxLines = 1, raw = true)
-                } else Spacer(Modifier.weight(1f))
+                if (current != null && !open) Txt(current.content, Modifier.weight(1f), size = 14.sp, maxLines = 1, raw = true)
+                else Txt("Progress", Modifier.weight(1f), size = 14.sp, weight = FontWeight.Medium)
+                Txt("$done/${steps.size}", Modifier.padding(start = 10.dp, end = 8.dp), size = 14.sp, color = c.textDim, raw = true)
                 Ico(Ic.ChevronDown, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(turn))
-                Box(Modifier.size(34.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add(key) }, contentAlignment = Alignment.Center) {
+                if (open) Box(Modifier.size(34.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add(key) }, contentAlignment = Alignment.Center) {
                     Ico(Ic.Close, tint = c.textDim, size = 15.dp)
-                }
+                } else Spacer(Modifier.size(10.dp, 32.dp))
             }
             if (open) Column(
                 Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp, top = 2.dp),

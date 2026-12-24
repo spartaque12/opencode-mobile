@@ -1,5 +1,6 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.openIn
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -135,7 +136,7 @@ object OutFiles {
 
     fun share(ctx: Context, f: File) {
         val i = Intent(Intent.ACTION_SEND).setType(mime(f)).putExtra(Intent.EXTRA_STREAM, uri(ctx, f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        ctx.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.openIn(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     enum class Saving { Busy, Done }

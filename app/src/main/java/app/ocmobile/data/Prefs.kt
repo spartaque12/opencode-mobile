@@ -169,6 +169,7 @@ class Prefs(ctx: Context) {
     var megaIds by str("mega_ids", "")                 // chats that ran one: id@start,…
     var limitWarned by str("limit_warned", "")       // the window already warned about, "5-hour@<reset>"
     var language by str("language", "system")         // system | en | ru: the app's own words
+    var enterKeyModeValue by str("enter_key_mode", "physical")  // physical | always | never: what Enter does in the chat input
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications
     // the cl0udly mascot: the "cl0udly" tab in settings
     var mascotOn by bool("mascot_on", true)
@@ -196,7 +197,7 @@ class Prefs(ctx: Context) {
     var brainStyle by bool("brain_style", true)         // brief replies, every step checked (cl0udly-brain plugin)
     var brainPrune by str("brain_prune", "8000")       // tool output cut to head and tail above this many characters; 0 keeps it
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
-    var autoResume by bool("auto_resume", false)          // a task cut off by a stopped server continues by itself
+    var autoResume by bool("auto_resume", true)           // a task cut off by a stopped server continues by itself
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
     var phoneToken by str("phone_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated

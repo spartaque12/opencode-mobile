@@ -27,6 +27,11 @@ object Toolbox {
 
     fun forget() { cached = null }
 
+    /** "Google Pixel 9a": the maker isn't said twice when the model starts with it. */
+    private fun phone(): String = android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }.let { m ->
+        if (android.os.Build.MODEL.startsWith(m, ignoreCase = true)) android.os.Build.MODEL else "$m ${android.os.Build.MODEL}"
+    }
+
     /** Dev tools (git, ripgrep, python3…) are in: the Server screen offers to update them instead. */
     fun devTools() = installed().let { "git" in it && "python3" in it }
     fun compilers() = installed().let { "gcc" in it && "make" in it }
@@ -37,6 +42,11 @@ object Toolbox {
         val have = installed()
         val missing = TOOLS.filter { it !in have && it in setOf("git", "rg", "curl", "python3", "node", "gcc", "make") }
         return buildString {
+            // where it runs, so it neither guesses nor asks (#37); nothing here changes between messages, or the
+            // provider's prompt cache would miss each time
+            append("You run inside cl0udly ${app.ocmobile.BuildConfig.VERSION_NAME}, an app on the user's phone: ${phone()}, Android ${android.os.Build.VERSION.RELEASE}. ") // i18n-ignore
+            append("They read you on a small screen. ") // i18n-ignore
+            if (Graph.paths.rootfs.usableSpace in 1..1_500_000_000L) append("The phone is almost out of storage: don't download or install anything big without asking. ") // i18n-ignore
             append("The phone's Ubuntu (24.04, arm64, proot, you are root) has these tools installed: ") // i18n-ignore
             append(have.ifEmpty { listOf("only the base system") }.joinToString(", ")) // i18n-ignore
             append(".")

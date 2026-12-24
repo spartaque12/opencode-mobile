@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- the newest photos in the "+" sheet, read straight from the media store (RecentPhotos) -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -373,7 +374,9 @@
             </intent-filter>
         </activity-alias>
 
-        <receiver android:name=".data.Scheduler$Receiver" android:exported="false" />
+        <receiver android:name=".data.Scheduler$Receiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <receiver android:name=".data.Updater$Receiver" android:exported="false" />
         <receiver android:name=".data.LiveNotify$Action" android:exported="false" />
 

@@ -54,9 +54,9 @@ import app.ocmobile.ui.theme.Mo
 import app.ocmobile.ui.theme.Oc
 
 /** A place in Settings: its name, where it lives, words people may look for it by, and the screen it opens. */
-private class Spot(val title: String, val where: String, val words: String, val icon: ImageVector, val route: Route)
+internal class Spot(val title: String, val where: String, val words: String, val icon: ImageVector, val route: Route)
 
-private val spots = listOf(
+internal val spots = listOf(
     Spot("Profile", "Account", "name photo avatar about me имя фото аватар обо мне профиль", Ic.User, Route.Profile), // i18n-ignore
     Spot("Usage", "Account", "limits billing tokens cost spend лимиты оплата токены расход", Ic.Chart, Route.Usage), // i18n-ignore
     Spot("GitHub", "Account", "repos repository git token репозиторий гит токен", Ic.GitHub, Route.GitHub), // i18n-ignore
@@ -79,6 +79,10 @@ private val spots = listOf(
     Spot("Side menu", "Appearance", "drawer sidebar recents pinned боковое меню панель недавние закреплённые", Ic.Menu, Route.SideMenu), // i18n-ignore
     Spot("The cloud", "Appearance", "mascot cloudy pet облачко маскот", Ic.Cloud, Route.MascotSettings), // i18n-ignore
     Spot("Layout", "Appearance", "tabs bottom bar вкладки нижняя панель", Ic.Sections, Route.Layout), // i18n-ignore
+    Spot("Winter", "Appearance", "snow frost new year countdown зима снег иней новый год", Ic.Sparkle, Route.Winter), // i18n-ignore
+    Spot("Team", "Capabilities", "sub-agents helpers brief replies команда помощники субагенты кратко", Ic.Users, Route.Team), // i18n-ignore
+    Spot("Mega search", "Capabilities", "research web internet мега поиск исследование интернет", Ic.Globe, Route.MegaSettings), // i18n-ignore
+    Spot("Settings", "Settings", "language enter key notifications voice vibration язык ввод уведомления голос вибрация настройки", Ic.Settings, Route.Settings), // i18n-ignore
     Spot("About", "Settings", "version licenses help версия лицензии помощь о приложении", Ic.Info, Route.About), // i18n-ignore
 )
 
@@ -118,6 +122,7 @@ private fun SettingsSearch(nav: Nav, close: () -> Unit) {
     androidx.activity.compose.BackHandler { close() }
     val words = q.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     val found = spots.filter { s ->
+        if (s.route == Route.Settings) return@filter false // we are in it
         val hay = (s.title + " " + I18n.t(s.title) + " " + I18n.t(s.where) + " " + s.words).lowercase()
         words.all { it in hay }
     }

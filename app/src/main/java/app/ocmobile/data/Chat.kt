@@ -91,10 +91,14 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     }
 
     suspend fun load() {
+        if (messages.isEmpty()) loading = true
         try {
             val asked = System.currentTimeMillis()
             val list = api.messages(id, directory, 400)
-            val fresh = list.map { m -> ChatMessage(m.info.id, m.info).also { it.parts.addAll(m.parts) } }
+            // what is on the screen now, read after the wait: replies went on growing while the list was on its way
+            flushDeltas()
+            val shown = messages.associateBy { it.id }
+            val fresh = list.map { m -> merged(m, shown[m.info.id]) }
             val locals = messages.filter { it.id.startsWith("zzzz-local-") }
             // messages the events brought while the list was on its way: the list may be older than them, and
             // dropping them lost a just-sent message's parts
@@ -108,12 +112,40 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
             live = true
             loadError = null
+            loading = false
             runCatching { api.todos(id, directory) }.getOrNull()?.let { todos = parseTodos(it) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // the screen closed before the answer: not an error, and nothing to show in red the next time it opens
+            throw e
         } catch (e: Exception) {
+            // the phone's own server is still starting: the chat loads by itself once it is up, no need for an error
+            if (e is java.io.IOException && e !is app.ocmobile.api.ApiException && serverStarting()) return
             loadError = e.message ?: "Could not load the chat"
-        } finally {
             loading = false
         }
+    }
+
+    private fun serverStarting() = !app.ocmobile.Graph.devices.isRemote &&
+        app.ocmobile.Graph.runtime.state.value.let { it is app.ocmobile.runtime.RuntimeState.Starting || it is app.ocmobile.runtime.RuntimeState.Crashed }
+
+    /**
+     * The server's copy of a message that is already on the screen. It keeps its place in the list and the live
+     * speed count, and the text that came in as events: the server writes a reply down only when a piece of it
+     * ends, so its copy of one still being written is older, and taking it cut the beginning off.
+     */
+    private fun merged(m: app.ocmobile.api.MessageWithParts, old: ChatMessage?): ChatMessage {
+        val n = ChatMessage(m.info.id, m.info, old?.key ?: m.info.id)
+        n.parts.addAll(m.parts)
+        if (old == null) return n
+        n.firstDelta = old.firstDelta; n.lastDelta = old.lastDelta; n.activeMs = old.activeMs
+        if (m.info.isUser || m.info.time.completed != null) return n
+        old.parts.forEach { p ->
+            val i = n.parts.indexOfFirst { it.id == p.id }
+            // part ids grow over time, like the messages' own
+            if (i < 0) { if (p.type == "text" || p.type == "reasoning") n.parts.add(n.parts.indexOfFirst { it.id > p.id }.let { if (it < 0) n.parts.size else it }, p) }
+            else if (p.text.length > n.parts[i].text.length && p.text.startsWith(n.parts[i].text)) n.parts[i] = p
+        }
+        return n
     }
 
     private val pending = LinkedHashMap<Pair<String, String>, StringBuilder>()

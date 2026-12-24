@@ -37,7 +37,8 @@ fun rememberMotionEnabled(): Boolean {
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) { saver = pm?.isPowerSaveMode == true }
         }
-        ctx.registerReceiver(r, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
+        // throws while the phone's system is going down (#38)
+        runCatching { ctx.registerReceiver(r, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)) }
         onDispose { runCatching { ctx.unregisterReceiver(r) } }
     }
     return scale > 0f && !saver

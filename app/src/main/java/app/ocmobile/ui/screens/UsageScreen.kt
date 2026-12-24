@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -204,7 +205,7 @@ fun UsageScreen(nav: Nav) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 SmallButton("Edit limits", { edit = true })
                 val ctx = androidx.compose.ui.platform.LocalContext.current
-                SmallButton("Billing", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(when (snap.provider) { // i18n-ignore
+                SmallButton("Billing", { ctx.openIn(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(when (snap.provider) { // i18n-ignore
                     "openai" -> "https://chatgpt.com/codex/settings/usage"; "anthropic" -> "https://claude.ai/settings/usage" // i18n-ignore
                     "github-copilot" -> "https://github.com/settings/copilot"; else -> "https://opencode.ai/console" })).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
                 SmallButton(if (refreshing) "Refreshing…" else "Refresh", { Graph.usage.refreshOfficial(force = true); scope.launch { Graph.usage.backfill() } })

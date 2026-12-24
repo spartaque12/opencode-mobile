@@ -57,7 +57,9 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
             // a slow phone's server can take long to open it after a start (#32): restarting it at 20 s cut its start off
             // again and again, so it waits 45 s (two minutes while health still answers), three minutes between restarts
             if (local && now - failingSince > 45_000 && now - restarted > 180_000 && runtime.state.value is RuntimeState.Running &&
-                (now - failingSince > 120_000 || runCatching { api.healthVersionOrThrow(patient = true) }.isFailure)) {
+                (now - failingSince > 120_000 || runCatching { api.healthVersionOrThrow(patient = true) }.isFailure) &&
+                // still loading or compacting: it opens the stream when it is through (the watchdog has the last word)
+                !(now - failingSince < 600_000 && runtime.isWorking())) {
                 restarted = now; failingSince = 0L
                 runtime.logLine("event stream never opened: restarting the server") // i18n-ignore
                 runtime.stopServer(); delay(1500); runtime.startServer()
@@ -90,10 +92,11 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         } finally { handle.dispose() }
     }
 
-    private fun dispatch(json: String) {
+    /** Waits when the app can't keep up (a long reply on a slow phone): dropped events left chats "working" for good. */
+    private suspend fun dispatch(json: String) {
         val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return
         val payload = o.obj("payload") ?: o
         val type = payload.str("type") ?: return
-        events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))
+        events.emit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))
     }
 }

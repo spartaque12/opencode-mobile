@@ -207,3 +207,11 @@ Connected, (\d+) tools	Conectado, $1 ferramentas
 Saved (.+) to Download/OpenCode	$1 salvo em Download/OpenCode
 Already saved: (.+)	Já salvo: $1
 (\d+) models	$1 modelos
+(\d+) selected	$1 selecionados
+Delete (\d+) items\?	Excluir $1 itens?
+created (\d+) files	criou $1 arquivos
+(\d+) s	$1 s
+loaded (\d+) skills	carregou $1 skills
+Thought for (\d+) s	Pensou por $1 s
+Exit code (-?\d+)	Código de saída $1
+Preview (.+\..+)	Prévia de $1

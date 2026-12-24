@@ -471,7 +471,7 @@ Tap, hold, pet or shake the phone	Тыкни, подержи, погладь и�
 Tap, hold, pet or shake: try it here.	Тыкни, подержи, погладь или потряси: попробуй здесь.
 Tap the ghost for a chat that leaves no trace.	Нажмите на привидение: чат, который не оставит следов.
 TASK INTERRUPTED	ЗАДАЧА ПРЕРВАНА
-Tasks run while the app and the server are alive. The app keeps its server running in the background.	Задачи идут, пока живы приложение и сервер. Приложение держит свой сервер в фоне.
+At its time a task starts the server by itself. If it can't run, a notification says so.	В своё время задача сама запустит сервер. Если не получится, придёт уведомление.
 Teal	Бирюзовый
 Team	Команда
 Terminal	Терминал
@@ -2257,3 +2257,89 @@ The agent asks before it reads your clipboard or opens a link	Агент спр�
 Fixed	Исправлено
 Mega Bug Fix	Mega Bug Fix
 Reading aloud that didn't stop, notifications that stayed, plan steps, helper cards you couldn't hide, the server restarting on some phones, the thinking level resetting, the models hint with a provider connected	Чтение вслух, которое не останавливалось, зависшие уведомления, шаги плана, карточки помощников, которые нельзя было скрыть, перезапуски сервера на некоторых телефонах, сброс уровня рассуждения, подсказка о моделях при подключённом провайдере
+Enter key	Клавиша Enter
+Send on physical keyboard	Отправлять с физической клавиатуры
+Always send	Всегда отправлять
+Always new line	Всегда новая строка
+Shift+Enter adds a new line with a physical keyboard.	Shift+Enter добавляет новую строку на физической клавиатуре.
+Couldn't compact the chat	Не получилось сжать чат
+The request got too big. Shortening the chat and going on	Запрос стал слишком большим. Сжимаю чат и продолжаю
+The server didn't answer, the reply may still be running	Сервер не ответил, ответ может ещё идти
+restarted	перезапущено
+Save and restart	Сохранить и перезапустить
+The request got too big for this provider	Запрос слишком большой для этого провайдера
+Long chats and many pictures do this. Compact the chat and it goes on from here.	Так бывает в длинных чатах и когда много картинок. Сожмите чат, и он продолжит с этого места.
+Compact and go on	Сжать и продолжить
+The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself.	Ключ не пришёл сам. Создайте его на этой странице, приложение его подхватит, или вставьте вручную.
+Creating a key for this phone…	Создаю ключ для этого телефона…
+Paste a key	Вставить ключ
+Copy paths	Копировать пути
+Select	Выбрать
+They go for good, they aren't moved to a bin.	Они удалятся насовсем, корзины нет.
+Long chats go on by themselves	Длинные чаты продолжаются сами
+When a provider says a request is too big, the chat is shortened and the task continues	Если провайдер говорит, что запрос слишком большой, чат сжимается и задача идёт дальше
+Several files at once	Несколько файлов сразу
+Hold a file in Files, pick more, then delete or share them together	Удерживайте файл в «Файлах», отметьте другие и удалите или отправьте всё вместе
+Restart a bot	Перезапуск бота
+One button in Integrations, and the agent restarts it itself after changing its code	Одна кнопка в «Интеграциях», а после правки кода агент перезапускает его сам
+Enter sends	Enter отправляет
+With a keyboard connected. Settings, Enter key changes it	Когда подключена клавиатура. Меняется в «Настройки», «Клавиша Enter»
+The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Перезапуск сервера, когда он занят, «Стоп» с задержкой, вход в OpenCode, который не заканчивался, долгие команды, обрывавшиеся через две минуты, подсчёт «Хранилища» по несколько минут, вылет в графе памяти
+Attached	Прикреплено
+A scheduled task didn't run	Задача по расписанию не запустилась
+Open cl0udly and try again	Открой cl0udly и попробуй ещё раз
+Version	Версия
+No server in the middle	Без сервера посередине
+Where to find us	Где нас найти
+Website	Сайт
+Licences	Лицензии
+Find in chat	Найти в чате
+Nothing	Нет
+Couldn't save the chat	Не удалось сохранить чат
+Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Чаты, файлы и ключи лежат на этом телефоне. Сообщение идёт прямо к провайдеру выбранной модели. Мы ничего из этого не видим.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts Inter, Red Hat Display and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Внутри proot и libtalloc из пакетов Termux (GPL-2.0, LGPL-3.0), при первом запуске скачивается Ubuntu Base 24.04. Шрифты Inter, Red Hat Display и JetBrains Mono под лицензией SIL Open Font License.
+This phone can't open the picture	Телефон не может открыть эту картинку
+OpenCode didn't start	OpenCode не запустился
+Nothing on this phone can open it	На телефоне нечем это открыть
+Search inside the open chat and step between the places. It's in ⋯	Поиск внутри открытого чата с переходом по найденным местам. Он в меню ⋯
+A chat as a file	Чат файлом
+The whole chat in Markdown, to keep or to send	Вся переписка в Markdown, чтобы сохранить или отправить
+Softer to the touch	Приятнее на ощупь
+Switches, choices and dialogs move and feel better, and About is new	Переключатели, выбор и окна движутся и ощущаются лучше, а «О приложении» новое
+Weekly tasks on your day	Еженедельные задачи в твой день
+Pick the day, and a task starts the server itself if it sleeps	Выбери день, а если сервер спит, задача сама его запустит
+Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph	Сообщения, которые терялись при выходе из чата, чат, замолкавший после «Стоп», перезапуск занятого сервера, вход в OpenCode, который не завершался, обрыв долгих команд через две минуты, загрузки с самого начала, фото с iPhone, шахматы на широком экране, вылеты в Артефактах и графе памяти
+Copy details for a bug report	Скопировать данные для отчёта
+Couldn't fork the chat	Не удалось сделать копию чата
+Save as a file	Сохранить файлом
+Couldn't archive the chat	Не удалось убрать чат в архив
+Previous	Предыдущее
+Git failed	Ошибка git
+Chat menu	Меню чата
+Edits the agent makes after this can't be undone.	Правки, которые агент сделает после этого, нельзя будет отменить.
+You won't hear about new versions and their fixes.	Ты не узнаешь о новых версиях и исправлениях в них.
+Change this setting?	Поменять настройку?
+The agent will save facts about you without asking each time.	Агент будет запоминать факты о тебе, не спрашивая каждый раз.
+The agent will do more on its own, without asking you first.	Агент будет делать больше сам, не спрашивая тебя заранее.
+A question you don't answer for 10 minutes, the agent decides itself.	Если не ответить на вопрос 10 минут, агент решит сам.
+Looking at the app's settings	Смотрит настройки приложения
+Waiting for your OK	Ждёт твоего согласия
+Left as it was	Осталось как было
+On the computer	На компьютере
+looked at the settings	посмотрел настройки
+Looked at the app's settings	Посмотрел настройки приложения
+created a file	создал файл
+Writing a file	Пишет файл
+Editing a file	Правит файл
+Don't wrap lines	Не переносить строки
+Ask for a setting	Попроси поменять настройку
+"Make the text bigger", "turn on the dark theme": cl0udly changes its own settings, and the switch is right in the chat	«Сделай текст крупнее», «включи тёмную тему»: cl0udly сам меняет свои настройки, а переключатель появляется прямо в чате
+Watch it write	Видно, как он пишет
+A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen	Файл появляется строка за строкой, пока агент его пишет. У кода понятные цвета, а таблицы помещаются на экран
+Loading the skill	Берёт скилл
+Loaded the skill	Взял скилл
+loaded a skill	взял скилл
+Nothing printed	Ничего не вывел
+Show all	Показать всё
+Show	Показать
+updated the plan	обновил план

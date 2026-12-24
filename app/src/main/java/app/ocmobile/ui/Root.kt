@@ -240,7 +240,9 @@ private fun Shell(rt: RuntimeState) {
                 "route:skills" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.Skills) }
                 "route:phone" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.PhoneTools) }
                 "route:intro" -> app.ocmobile.ui.components.Intro.replay.intValue++
-                else -> if (r.startsWith("route:connect:")) { drawer.slideClose(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
+                // a screen the agent put into the chat (AppControl): over the chat, so Back returns to it
+                else -> if (r.startsWith("route:place:")) app.ocmobile.ui.screens.spots.firstOrNull { it.title == r.removePrefix("route:place:") }?.let { drawer.slideClose(); nav.push(it.route) }
+                    else if (r.startsWith("route:connect:")) { drawer.slideClose(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
                     else if (r.startsWith("route:console:")) { drawer.slideClose(); nav.push(Route.ConsoleLogin(r.removePrefix("route:console:"))) }
                     else if (r.startsWith("route:preview:")) { drawer.slideClose(); nav.push(Route.Preview(r.removePrefix("route:preview:"), (nav.current as? Route.Chat)?.id)) }
                     else if (!r.startsWith("route:")) nav.openChat(r)
@@ -721,7 +723,7 @@ internal fun PhoneAskHost() {
     val ask by app.ocmobile.data.PhoneBridge.asking.collectAsState()
     val a = ask ?: return
     app.ocmobile.ui.components.OcDialog(a.what, { a.answer.complete(false) }, "Allow", { a.answer.complete(true) }, dismissText = "Deny") {
-        Txt(a.detail, size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp, raw = a.what == "Open a link")
+        Txt(a.detail, size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp, raw = a.raw)
     }
 }
 

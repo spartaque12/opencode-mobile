@@ -1,5 +1,6 @@
 package app.ocmobile.data
 
+import app.ocmobile.ui.openIn
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -46,7 +47,9 @@ object BugReport {
     fun recordCrashes(app: android.app.Application) {
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            runCatching {
+            // the phone's own system went down and took every app with it: nothing here to report (#38)
+            val system = generateSequence(e) { it.cause }.any { it is android.os.DeadSystemException }
+            if (!system) runCatching {
                 val trace = android.util.Log.getStackTraceString(e).lines().filter { it.isNotBlank() }.take(24)
                 java.io.File(app.filesDir, "last-crash.txt").writeText(
                     "${java.time.LocalDateTime.now().withNano(0)}, ${BuildConfig.VERSION_NAME}, thread ${t.name}\n" + trace.joinToString("\n"),
@@ -98,7 +101,7 @@ object BugReport {
             lines.removeAt(start); b = lines.joinToString("\n")
         }
         while (url().length > MAX_URL && b.length > 200) b = b.dropLast(maxOf(100, b.length / 10))
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(url())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     // ---- telling the agent instead of filling a form ----

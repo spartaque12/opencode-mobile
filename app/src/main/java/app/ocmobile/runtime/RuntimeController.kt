@@ -121,7 +121,7 @@ class RuntimeController(
      * OpenCode broke (a damaged binary, an update cut off): download it again over the old one. Only the program
      * is replaced; Ubuntu and everything under /root (chats, projects, sign-ins, memory) stay as they are.
      */
-    suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
+    suspend fun reinstallOpencode() = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
         if (installing || !paths.localSupported) return@withContext
         stopServer()
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
@@ -131,7 +131,8 @@ class RuntimeController(
     }
 
     /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
-    suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
+    // to the end even if the screen that asked for it closes: cut off in the middle, the server stayed stopped
+    suspend fun clearUndoHistory() = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
         val was = serverAlive
         stopServer()
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
@@ -233,6 +234,8 @@ class RuntimeController(
                     // the past-chats skill reads old chats through the server's own API
                     "OPENCODE_URL" to "http://127.0.0.1:${prefs.serverPort}",
                     "OPENCODE_DISABLE_AUTOUPDATE" to "true",
+                    // two minutes by default: on a phone unpacking an app or a build takes longer and was cut off midway
+                    "OPENCODE_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS" to "900000",
                 ),
             )
             val pb = ProcessBuilder(cmd).redirectErrorStream(true)
@@ -261,14 +264,26 @@ class RuntimeController(
                 // Watchdog: the process is alive but not answering (hung), so restart it instead of waiting forever.
                 val dog = launch {
                     var bad = 0
+                    var busySince = 0L
+                    val since = System.currentTimeMillis()
                     while (isActive && p.isAlive) {
+                        val cpu = cpuTicks()
                         delay(15_000)
                         val v = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }
                         val ok = v.isSuccess
                         // it came up after the start wait ran out: the app said "Starting…" forever over a working server (#35)
                         v.getOrNull()?.let { ver -> if (state.value !is RuntimeState.Running) { state.value = RuntimeState.Running(ver); prefs.opencodeVersion = ver; failures = 0 } }
-                        bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
+                        // not answering but computing: it is chewing on something big (compacting a long chat, a huge file),
+                        // and a restart would throw that away and start it over. Ten minutes of that is a hang after all
+                        val working = !ok && cpuTicks() - cpu > 100
+                        busySince = if (!working) 0L else if (busySince == 0L) System.currentTimeMillis() else busySince
+                        val patience = working && System.currentTimeMillis() - busySince < 600_000
+                        if (patience && bad == 0) logLine("Server is busy, waiting for it") // i18n-ignore
+                        bad = if (ok) 0 else if (patience) maxOf(bad, 1) else bad + 1
+                        // never answered since this start: a weak phone can take minutes over its first request (reading from
+                        // storage, little CPU), and killing it there started the same wait over and over (#43)
+                        val loading = state.value !is RuntimeState.Running && System.currentTimeMillis() - since < 360_000
+                        if (bad >= 4 && !loading) { logLine("Server stopped answering, restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -292,6 +307,24 @@ class RuntimeController(
         }
         state.value = RuntimeState.Stopped
     }
+
+    /**
+     * CPU time the server has used so far, in clock ticks (100 a second), 0 when it isn't found. Growing while the
+     * server doesn't answer means it is busy; standing still means it hangs.
+     */
+    fun cpuTicks(): Long {
+        val port = prefs.serverPort
+        return File("/proc").listFiles()?.sumOf { d ->
+            if (d.name.toIntOrNull() == null) return@sumOf 0L
+            val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@sumOf 0L
+            if ("serve" !in args || args.windowed(2).none { it[0] == "--port" && it[1] == port }) return@sumOf 0L
+            // after the name in brackets: state is field 3, utime and stime are 14 and 15
+            runCatching { File(d, "stat").readText().substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() } }.getOrDefault(0L)
+        } ?: 0L
+    }
+
+    /** It used the CPU over the next two seconds: busy, not hung. */
+    suspend fun isWorking(): Boolean = withContext(Dispatchers.IO) { val a = cpuTicks(); delay(2_000); cpuTicks() - a > 20 }
 
     /** Crashes in the last two minutes; several in a row on Android 12+ is usually Android killing proot's processes. */
     @Volatile var recentCrashes = 0
@@ -348,6 +381,7 @@ class RuntimeController(
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
+            if (isWorking()) return@launch
             if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) } // i18n-ignore
         }
     }
@@ -415,7 +449,7 @@ class RuntimeController(
     suspend fun installDevTools(compilers: Boolean = false, onLine: (String) -> Unit): Int {
         Storage.slimApt(paths)
         val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
-        val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
+        val script = "dpkg --configure -a; rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine).also {
             Toolbox.forget()
             if (it == 0) { if (compilers) prefs.compilersUpdated = System.currentTimeMillis() else prefs.devToolsUpdated = System.currentTimeMillis() }

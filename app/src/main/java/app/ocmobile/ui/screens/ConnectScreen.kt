@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.theme.screenBackdrop
@@ -94,7 +95,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
     var handled by remember { mutableStateOf(false) }
     val device = fp.keyRegex == null
 
-    fun open(url: String) = ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun open(url: String) = ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     fun done(method: String) {
         Graph.prefs.signedIn = method

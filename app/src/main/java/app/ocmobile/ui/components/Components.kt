@@ -16,6 +16,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -368,11 +369,16 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
         // cl0udly: an ink track with a paper knob when on, an outlined empty track when off
         val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "fill")
         val knob by animateColorAsState(if (checked) c.bg else c.textDim, tween(Mo.SMALL, easing = Mo.Out), label = "knob")
-        val kx by animateDpAsState(if (checked) 24.dp else 4.dp, tween(Mo.SMALL, easing = Mo.Out), label = "kx")
+        // under the finger the knob stretches toward the side it is about to go to, and runs there with a little give
+        val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val held by src.collectIsPressedAsState()
+        val wide by animateDpAsState(if (held) 28.dp else 22.dp, tween(Mo.TAP, easing = Mo.Out), label = "wide")
+        val at by androidx.compose.animation.core.animateFloatAsState(if (checked) 1f else 0f, androidx.compose.animation.core.spring(0.72f, 900f), label = "at")
         Box(
             Modifier.minimumInteractiveComponentSize().width(54.dp).height(32.dp).clip(CircleShape).background(fill)
-                .border(1.dp, if (checked) c.text else c.border, CircleShape).then(toggle),
-        ) { Box(Modifier.offset(kx, 5.dp).size(22.dp).clip(CircleShape).background(knob)) }
+                .border(1.dp, if (checked) c.text else c.border, CircleShape)
+                .toggleable(checked, src, null, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { app.ocmobile.data.Haptics.tick(); onChange(it) }),
+        ) { Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((5.dp + (44.dp - wide) * at).roundToPx(), 0) }.padding(top = 5.dp).width(wide).height(22.dp).clip(CircleShape).background(knob)) }
         return
     }
     Box(
@@ -453,6 +459,15 @@ fun SettingsRow(
         // in cl0udly every row that opens something says so with a chevron
         if (chevron && !almost) Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
     }
+}
+
+/** A card standing by itself in a list: a flat sheet with a thin edge; the classic look keeps its dim glass. */
+@Composable
+fun Modifier.sheetCard(): Modifier {
+    val c = Oc.c
+    val shape = if (Oc.almost) RoundedCornerShape(20.dp) else Oc.round(30.dp)
+    return if (Oc.almost) this.clip(shape).background(c.surface).border(1.dp, c.border, shape)
+    else this.clip(shape).background(Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), shape)
 }
 
 @Composable
@@ -601,17 +616,18 @@ fun OcDialog(
             Column(
                 Modifier.padding(horizontal = 24.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .graphicsLayer { alpha = open.value; val k = 0.94f + 0.06f * open.value; scaleX = k; scaleY = k }
-                    .clip(Oc.round(28.dp)).background(c.surface)
+                    .clip(Oc.round(28.dp)).background(c.surface).then(if (Oc.almost) Modifier.border(1.dp, c.border, Oc.round(28.dp)) else Modifier)
                     .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
-                    .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
+                    .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = if (Oc.almost) 20.dp else 12.dp),
             ) {
-                Txt(title, Modifier.padding(end = 12.dp), size = 20.sp, weight = FontWeight.Medium)
+                Txt(title, Modifier.padding(end = 12.dp), size = 20.sp, weight = if (Oc.almost) FontWeight.SemiBold else FontWeight.Medium, lineHeight = 26.sp)
                 Spacer(Modifier.height(14.dp))
                 Box(Modifier.padding(end = 12.dp)) {
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides c.textDim) { content() }
                 }
-                Spacer(Modifier.height(16.dp))
-                Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.height(if (Oc.almost) 22.dp else 16.dp))
+                if (Oc.almost) DialogButtons(if (onConfirm == null) "OK" else dismissText, { close(onDismiss) }, confirmText.takeIf { onConfirm != null }, { onConfirm?.let { close(it) } }, danger)
+                else Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).clickable { close(onDismiss) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Txt(if (onConfirm == null) "OK" else dismissText, size = 16.sp, color = c.textDim)
                     }
@@ -624,11 +640,36 @@ fun OcDialog(
     }
 }
 
+/**
+ * A dialog's answers in cl0udly: two pills of the same width, the action filled with ink (red when something is
+ * lost for good). Words too long to stand side by side go one under the other, the action first.
+ */
+@Composable
+private fun DialogButtons(no: String, onNo: () -> Unit, yes: String?, onYes: () -> Unit, danger: Boolean) {
+    val c = Oc.c
+    @Composable fun one(text: String, filled: Boolean, onClick: () -> Unit, m: Modifier) = Box(
+        m.height(46.dp).clip(Oc.pill)
+            .then(if (filled) Modifier.background(if (danger) c.danger else c.text) else Modifier.border(1.dp, c.border, Oc.pill))
+            .tap(onClick = onClick).semantics { role = androidx.compose.ui.semantics.Role.Button }.padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Txt(text, size = 15.sp, color = if (!filled) c.text else if (danger) Color.White else c.bg, weight = FontWeight.Medium, maxLines = 1) }
+    val m = Modifier.padding(end = 12.dp).fillMaxWidth()
+    if (yes == null) return one(no, false, onNo, m)
+    val long = maxOf(app.ocmobile.data.I18n.t(no).length, app.ocmobile.data.I18n.t(yes).length) > 15
+    if (long) Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        one(yes, true, onYes, Modifier.fillMaxWidth()); one(no, false, onNo, Modifier.fillMaxWidth())
+    } else Row(m, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        one(no, false, onNo, Modifier.weight(1f)); one(yes, true, onYes, Modifier.weight(1f))
+    }
+}
+
 /** Picker row in dialogs/sheets: blue highlight and a check on the selected one. */
 @Composable
 fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null, subtitle: String? = null, badge: String? = null) {
     val c = Oc.c
-    val col by animateColorAsState(if (selected) c.link else c.text, tween(Mo.SMALL, easing = Mo.Out), label = "choice")
+    // the picked one is the darkest ink, not a paler one: in cl0udly it read as switched off
+    val pick = if (Oc.almost) c.text else c.link
+    val col by animateColorAsState(if (selected) pick else c.text, tween(Mo.SMALL, easing = Mo.Out), label = "choice")
     Row(
         Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).semantics { this.selected = selected }.padding(horizontal = 24.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -636,7 +677,7 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
         if (icon != null) { Ico(icon, tint = col, size = 26.dp); Spacer(Modifier.width(20.dp)) }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt(label, size = 19.sp, color = col)
+                Txt(label, size = 19.sp, color = col, weight = if (selected && Oc.almost) FontWeight.Medium else null)
                 if (badge != null) { Spacer(Modifier.width(10.dp)); Chip(badge) }
             }
             if (subtitle != null) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
@@ -645,7 +686,24 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
             selected,
             enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.6f),
             exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)),
-        ) { Ico(Ic.Check, tint = c.link, size = 24.dp) }
+        ) { DrawnCheck(pick, 22.dp) }
+    }
+}
+
+/** A check that is written, not shown: the stroke runs from its short end to the long one as it appears. */
+@Composable
+fun DrawnCheck(color: Color, size: Dp = 22.dp) {
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    val p = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) { p.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
+    Canvas(Modifier.size(size)) {
+        val s = this.size.minDimension
+        val a = Offset(s * .18f, s * .53f); val b = Offset(s * .41f, s * .75f); val e = Offset(s * .83f, s * .27f)
+        // the two strokes share the run by their length
+        val cut = 0.34f; val k = p.value
+        val w = s * 0.085f
+        drawLine(color, a, a + (b - a) * (k / cut).coerceAtMost(1f), w, StrokeCap.Round)
+        if (k > cut) drawLine(color, b, b + (e - b) * ((k - cut) / (1f - cut)), w, StrokeCap.Round)
     }
 }
 
@@ -653,11 +711,16 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
 fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = Oc.c
     val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    // the plate slides from the old pick to the new one instead of jumping
-    val at by androidx.compose.animation.core.animateFloatAsState(idx.toFloat(), tween(Mo.MEDIUM, easing = Mo.Out), label = "seg")
+    // the plate slides from the old pick to the new one instead of jumping: the edge in front runs ahead and the
+    // one behind catches up, so it stretches on the way like something soft
+    var was by remember { mutableStateOf(idx) }
+    var right by remember { mutableStateOf(true) }
+    if (was != idx) { right = idx > was; was = idx }
+    val start by androidx.compose.animation.core.animateFloatAsState(idx.toFloat(), tween(if (right) Mo.MEDIUM else Mo.SMALL, easing = Mo.Out), label = "segStart")
+    val end by androidx.compose.animation.core.animateFloatAsState(idx + 1f, tween(if (right) Mo.SMALL else Mo.MEDIUM, easing = Mo.Out), label = "segEnd")
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.clip(Oc.pill).background(c.surfaceHigh).padding(3.dp)) {
         val w = maxWidth / options.size.coerceAtLeast(1)
-        Box(Modifier.offset(x = w * at).width(w).height(42.dp).clip(Oc.pill).background(c.bg))
+        Box(Modifier.offset(x = w * start).width(w * (end - start).coerceAtLeast(0.5f)).height(42.dp).clip(Oc.pill).background(c.bg))
         Row {
             options.forEach { (key, label) ->
                 val sel = key == selected

@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.theme.screenBackdrop
@@ -111,6 +112,8 @@ private const val INJECT = """
   }
   function els(){ return Array.prototype.slice.call(document.querySelectorAll('button,a,[role=button],[role=menuitem]')); }
   function byText(re){ return els().filter(function(e){ var t=(e.textContent||'').trim(); return re.test(t) && e.offsetParent !== null; })[0]; }
+  // by the console's own marks first: its words follow the phone's language, so on most phones "Create API key" isn't there
+  function mark(q){ return Array.prototype.slice.call(document.querySelectorAll(q)).filter(function(e){ return e.offsetParent !== null; })[0]; }
   var tries = { nav: 0, create: 0, confirm: 0 };
   function step(){
     var p = location.pathname;
@@ -118,7 +121,7 @@ private const val INJECT = """
       say('login');
       if (!window.__clicked && method) {
         var want = method === 'github' ? 'GitHub' : method === 'google' ? 'Google' : 'email';
-        var b = byText(new RegExp('continue with\\s*' + want, 'i'));
+        var b = byText(new RegExp('continue with\\s*' + want, 'i')) || (method === 'email' ? null : byText(new RegExp('(^|\\s)' + want + '(\\s|$)', 'i')));
         if (b) { window.__clicked = 1; b.click(); }
       }
       return;
@@ -126,25 +129,34 @@ private const val INJECT = """
     if (p.indexOf('/console') !== 0) return;
     // the key is already on the page: take it
     var t = (document.body ? document.body.innerText : '') + ' ' + Array.prototype.map.call(document.querySelectorAll('input,textarea,code'), function(e){ return (e.value||'') + ' ' + (e.textContent||''); }).join(' ');
-    var m = t.match(/(oc_)?sk[-_][A-Za-z0-9_-]{24,}/);
+    var m = t.match(/oc_sk_[0-9a-f]{12}_[A-Za-z0-9_-]{32}/) || t.match(/(oc_)?sk[-_][A-Za-z0-9_-]{24,}/);
     if (m) { found(m[0]); return; }
-    var onKeys = /key/i.test(p) || !!byText(/^create (an? )?(api )?key/i);
-    if (!onKeys) {
-      say('console');
-      if (tries.nav < 6) { var l = byText(/^api keys?$/i) || byText(/^keys$/i); if (l) { tries.nav++; l.click(); } }
-      return;
-    }
-    say('keys');
     // the create dialog is open: name and confirm
-    var input = Array.prototype.slice.call(document.querySelectorAll('input[type=text],input:not([type])')).filter(function(e){ return e.offsetParent !== null && !e.value; })[0];
-    if (input && tries.confirm < 3) {
-      var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(input, 'OpenCode mobile'); input.dispatchEvent(new Event('input', { bubbles: true }));
-      var ok = byText(/^(create|save|confirm|add)( key)?$/i);
-      if (ok) { tries.confirm++; setTimeout(function(){ ok.click(); }, 300); }
+    var input = mark('#service-api-key-name');
+    if (input) {
+      say('keys');
+      if (tries.confirm < 3) {
+        tries.confirm++;
+        if (!input.value) {
+          var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(input, 'cl0udly'); input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        setTimeout(function(){
+          var form = input.closest('form');
+          var ok = mark('[data-funnel="create-api-key:create"]') || (form && (form.querySelector('button[type=submit]') || (form.id && mark('button[type=submit][form="' + form.id + '"]')))) || byText(/^(create|save|confirm|add)( key)?$/i);
+          if (ok && !ok.disabled) ok.click();
+        }, 300);
+      }
       return;
     }
-    if (tries.create < 2) { var c = byText(/^create (an? )?(api )?key/i) || byText(/^(\+\s*)?new key$/i); if (c) { tries.create++; c.click(); } }
+    var add = mark('[data-funnel="account:add-api-key"],[data-funnel="keys:create-key"]') || byText(/^(\+\s*)?(create|add|new) (an? )?(api )?key$/i);
+    if (add) { say('keys'); if (tries.create < 2) { tries.create++; add.click(); } return; }
+    say('console');
+    // personal keys live on the account page; older consoles had them behind a link in the menu
+    if (++tries.nav === 4 && p.indexOf('/console/account') !== 0 && !sessionStorage.getItem('__ocmKeys')) {
+      sessionStorage.setItem('__ocmKeys', '1'); location.href = '/console/account#api-keys'; return;
+    }
+    if (tries.nav > 8 && tries.nav < 14) { var l = byText(/^api keys?$/i) || byText(/^keys$/i); if (l) l.click(); }
   }
   setInterval(step, 900);
 })();
@@ -163,6 +175,9 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
     var webStage by rememberSaveable { mutableStateOf("login") }   // login | console | keys
     // seen: the first-launch sign-in offer must not come back on top of this screen
     LaunchedEffect(Unit) { Graph.prefs.loginSeen = true }
+    // the console didn't give a key in half a minute: say so and offer the two ways that always work
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(stage, webStage) { slow = false; if (stage == "web" && webStage != "login") { delay(30_000); slow = true } }
     var error by remember { mutableStateOf<String?>(null) }
     var handled by remember { mutableStateOf(false) }
 
@@ -174,7 +189,7 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
             catch (e: Exception) { error = e.message ?: "Could not save the key"; stage = "error"; handled = false }
         }
     }
-    fun openBrowser() = ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE_LOGIN)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun openBrowser() = ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE_LOGIN)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     // Google doesn't allow embedded windows: use the browser, and catch the key from the clipboard when the person comes back
     if (stage == "browser") {
@@ -237,20 +252,26 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                         },
                     )
                     // hint at the bottom: what's happening now
-                    Row(
+                    Column(
                         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(14.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surfaceHigh)
                             .border(1.dp, c.border, Oc.round(22.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (webStage != "login") { Spinner(18.dp, stroke = 2.dp); Spacer(Modifier.width(12.dp)) }
-                        Txt(
-                            when (webStage) {
-                                "console" -> "Signed in. Opening your API keys…"
-                                "keys" -> "Creating a key for this phone… If nothing happens, tap “Create API Key”."
-                                else -> "Sign in to OpenCode. The app takes it from there."
-                            },
-                            Modifier.weight(1f), size = 14.sp, lineHeight = 20.sp,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (webStage != "login" && !slow) { Spinner(18.dp, stroke = 2.dp); Spacer(Modifier.width(12.dp)) }
+                            Txt(
+                                when {
+                                    slow -> "The key didn't come by itself. Create one on this page and it is picked up, or paste it yourself."
+                                    webStage == "console" -> "Signed in. Opening your API keys…"
+                                    webStage == "keys" -> "Creating a key for this phone…"
+                                    else -> "Sign in to OpenCode. The app takes it from there."
+                                },
+                                Modifier.weight(1f), size = 14.sp, lineHeight = 20.sp,
+                            )
+                        }
+                        if (slow) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            app.ocmobile.ui.components.SmallButton("Paste a key", { stage = "paste" })
+                            app.ocmobile.ui.components.SmallButton("Open in browser", { openBrowser(); stage = "browser" })
+                        }
                     }
                 }
                 "browser" -> Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
@@ -403,7 +424,7 @@ private fun PasteKey(onKey: (String) -> Unit) {
         BigButton("Connect", enabled = valid) { onKey(key.trim()) }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().clip(Oc.pill).tap(scale = 0.98f) {
-            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) { Txt("Open the console", size = 15.sp, color = c.textDim) }
         Spacer(Modifier.height(8.dp))
     }
@@ -439,7 +460,7 @@ private fun Done(onStart: () -> Unit) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Ico(Ic.Zap, tint = c.accent, size = 20.dp); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) { Txt("Go", size = 16.sp, weight = FontWeight.Medium); Txt(if (go > 0) "$go models, with the Go plan" else "Works with the Go plan", size = 13.sp, color = c.textDim) }
-                Txt("Plan", Modifier.clip(Oc.pill).tap { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/go")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 14.sp, color = c.accent)
+                Txt("Plan", Modifier.clip(Oc.pill).tap { ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse("https://opencode.ai/go")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 14.sp, color = c.accent)
             }
         }
         Spacer(Modifier.height(10.dp))

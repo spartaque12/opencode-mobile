@@ -62,7 +62,7 @@ fun BackupScreen(nav: Nav) {
             )
             SettingsGroup {
                 SettingsRow("Back up everything", subtitle = "Saved to Downloads/OpenCode", icon = Ic.Download,
-                    onClick = { if (!busy && !Graph.devices.isRemote) { exporting = true; scope.launch { try { Backup.export(ctx) } finally { exporting = false } } } })
+                    onClick = { if (!busy && !Graph.devices.isRemote) { exporting = true; Graph.scope.launch { try { Backup.export(ctx) } finally { exporting = false } } } })
                 SettingsRow("Restore from a backup", subtitle = "Replaces what is here now", icon = Ic.Undo,
                     onClick = { if (!busy) picker.launch(arrayOf("*/*")) })
             }
@@ -87,7 +87,7 @@ fun BackupScreen(nav: Nav) {
     }
     pending?.let { uri ->
         OcDialog("Restore this backup?", { pending = null }, confirmText = "Restore", danger = true, onConfirm = {
-            pending = null; scope.launch { Backup.restore(ctx, uri) }
+            pending = null; Graph.scope.launch { Backup.restore(ctx, uri) }
         }) { Txt("Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.", size = 15.sp, color = c.textDim, lineHeight = 21.sp) }
     }
 }

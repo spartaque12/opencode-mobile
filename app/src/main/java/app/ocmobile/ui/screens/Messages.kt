@@ -1,5 +1,6 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import androidx.compose.animation.animateContentSize
@@ -144,13 +145,13 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 // like in the TUI: a full-width dark block with a blue bar on the left
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).background(c.userBubble).longPressAnchored(onLong)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(c.link))
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
                 }
             } else when (Oc.look.user) {
                 // Messenger: a bubble with a tail and the time inside
                 "tail" -> Box(Modifier.widthIn85().clip(TailShape(right = true)).background(c.userBubble).longPressAnchored(onLong).padding(start = 14.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
+                        Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
                         Txt(hhmm(m.info.time.created), size = 11.sp, color = c.text.copy(alpha = 0.55f))
                     }
                 }
@@ -159,7 +160,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     Txt("YOU, " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                        Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                     }
                 }
                 // Cards: a card with a header
@@ -168,14 +169,14 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
                         Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
                     }
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
                 }
                 // Hairline: a 1px frame, no fill
                 "line" -> Box(Modifier.widthIn85().clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
                 else -> Box(Modifier.widthIn85().clip(Oc.round(22.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
+                    Text(app.ocmobile.ui.components.marked(AnnotatedString(text)), style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
             }
             // the same floating card as the reply's ⋯, right at the bubble
@@ -232,7 +233,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                     app.ocmobile.ui.components.CopyButton(textAll, size = 40.dp, iconSize = 20.dp)
                     IconBtn(Ic.Share, {
                         val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, textAll)
-                        ctx.startActivity(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        ctx.openIn(android.content.Intent.createChooser(i, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                     IconBtn(if (Speaker.playing == textAll) Ic.Stop else Ic.Volume, { Speaker.toggle(ctx, textAll) }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
@@ -277,13 +278,14 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         segments.forEachIndexed { si, seg ->
           // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
           androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
+            if (app.ocmobile.ui.components.isAppRow(seg[0])) { app.ocmobile.ui.components.AppSettingsCard(seg); return@SoftIn }
             if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
             when (p.type) {
                 "text" -> if (p.text.isNotBlank()) androidx.compose.runtime.key(p.id) {
                     // while it's typed, the block grows smoothly instead of jumping a line at a time; also in the last
                     // reply after it ends, since the typing finishes a moment later than the reply
-                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Markdown(smoothText(p.text, running), cards = Graph.prefs.replyCards) }
+                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Typed(p.text, running) { Markdown(it, cards = Graph.prefs.replyCards) } }
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
@@ -402,6 +404,8 @@ private fun troubleOf(name: String?, message: String): Trouble {
             Trouble("Your key can't use this model", "The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.", retry = false, hide = true)
         name == "ProviderAuthError" || m.contains("unauthorized") || m.contains("api key") || m.contains("didn't accept the sign-in") || m.contains("401") ->
             Trouble("The model's service didn't accept the sign-in", "Sign in again, or pick a model that needs no account.", retry = false, signIn = true)
+        Graph.chats.isTooBig(message) && m.contains("json") ->
+            Trouble("The request got too big for this provider", "Long chats and many pictures do this. Compact the chat and it goes on from here.", compact = true)
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->
             Trouble("This chat got too long for the model", "Compact it to free up room, or switch to a model with a bigger memory.", retry = false, compact = true)
         m.contains("function.name") || m.contains("expected '") || m.contains("tool call") || m.contains("invalid json") ->
@@ -450,9 +454,7 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
         Ic.Warning, t.title, t.hint, app.ocmobile.ui.components.Tone.Bad, details = message,
         actions = {
             if (t.retry) app.ocmobile.ui.components.NoticeButton("Try again", { again() }, primary = true)
-            if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact chat", {
-                Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
-            }, primary = true)
+            if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact and go on", { Graph.scope.launch { Graph.chats.compact(sessionId, goOn = true) } }, primary = true)
             if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
             if (t.hide && provider != null && model != null) app.ocmobile.ui.components.NoticeButton("Hide this model", {
                 Graph.prefs.setModelHidden(provider, model, true)
@@ -502,10 +504,10 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
     Box(Modifier.graphicsLayer { alpha = a.value }) { content() }
 }
 
-/** A step is a thought or a tool call (except questions and todo lists: those are shown separately). */
+/** A step is a thought or a tool call (except questions: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "todowrite", "todoread", "remember")
+    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p)
     else -> false
 }
 
@@ -519,13 +521,23 @@ private fun lastPlanOnly(parts: List<Part>): List<Part> {
 private fun segment(parts: List<Part>): List<List<Part>> {
     val out = ArrayList<List<Part>>()
     var cur = ArrayList<Part>()
+    var rows: ArrayList<Part>? = null // settings the agent changed one after another share a card
     for (p in parts) {
         // service parts (step start/end, snapshots, patch summary) are invisible and must not break a group
         if (p.type in setOf("step-start", "step-finish", "snapshot", "patch") || (p.type == "text" && p.text.isBlank())) continue
+        if (app.ocmobile.ui.components.isAppRow(p)) {
+            if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
+            rows?.add(p) ?: ArrayList<Part>().also { it.add(p); rows = it; out.add(it) }
+            continue
+        }
+        // the empty thoughts some models put between two calls don't part them
+        if (p.type == "reasoning" && p.text.isBlank()) continue
+        // looking at the plan, or writing an empty one, is nothing to show
+        if (p.type == "tool" && (p.raw.str("tool") == "todoread" || p.raw.str("tool") == "todowrite" && p.raw.obj("state")?.obj("input")?.arr("todos").isNullOrEmpty())) continue
+        rows = null
         if (isStep(p)) cur.add(p)
         else {
             if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
-            if (p.type == "reasoning" && p.text.isBlank()) continue
             out.add(listOf(p))
         }
     }
@@ -534,9 +546,9 @@ private fun segment(parts: List<Part>): List<List<Part>> {
 }
 
 internal fun stepsSummary(parts: List<Part>): String {
-    var thought = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
+    var thought = false; var prefsSeen = false; var skills = 0; var planned = false; var team = 0; var cmd = 0; var search = 0; var web = 0; var other = 0; var failed = 0
     // count distinct files: two edits of one file are "edited a file"
-    val reads = HashSet<String>(); val edits = HashSet<String>()
+    val reads = HashSet<String>(); val edits = HashSet<String>(); val made = HashSet<String>()
     parts.forEach { p ->
         if (p.type == "reasoning") { thought = true; return@forEach }
         val t = p.raw.str("tool").orEmpty()
@@ -544,22 +556,30 @@ internal fun stepsSummary(parts: List<Part>): String {
         when {
             t == "bash" -> cmd++
             t == "task" -> team++
+            t == "skill" -> skills++
+            t == "todowrite" -> planned = true
             t == "read" -> reads += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
+            t == "write" && p.raw.obj("state")?.obj("metadata")?.str("exists") != "true" -> made += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("edit", "write", "patch", "multiedit", "apply_patch") -> edits += p.raw.obj("state")?.obj("input")?.firstStr("filePath", "path") ?: p.id
             t in setOf("grep", "glob", "list", "codesearch") -> search++
             t.startsWith("web") -> web++
+            app.ocmobile.ui.components.appTool(t) != null -> prefsSeen = true
             else -> other++
         }
     }
     // each piece is translated on its own (the whole line has too many combinations for the dictionary), then joined
     val bits = buildList {
         if (thought) add("thought")
+        if (skills > 0) add(if (skills == 1) "loaded a skill" else "loaded $skills skills")
         if (team > 0) add(if (team == 1) "asked a helper" else "asked $team helpers")
         if (cmd > 0) add(if (cmd == 1) "ran a command" else "ran $cmd commands")
         if (reads.isNotEmpty()) add(if (reads.size == 1) "read a file" else "read ${reads.size} files")
-        if (edits.isNotEmpty()) add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files")
+        if (made.isNotEmpty()) add(if (made.size == 1) "created a file" else "created ${made.size} files")
+        if ((edits - made).isNotEmpty()) (edits - made).let { edits -> add(if (edits.size == 1) "edited a file" else "edited ${edits.size} files") }
         if (search > 0) add(if (search == 1) "searched once" else "searched $search times")
         if (web > 0) add(if (web == 1) "browsed a page" else "browsed $web pages")
+        if (planned) add("updated the plan")
+        if (prefsSeen) add("looked at the settings")
         if (other > 0) add(if (other == 1) "used a tool" else "used $other tools")
         if (failed > 0) add("$failed failed")
     }.map { app.ocmobile.data.I18n.t(it) }
@@ -576,6 +596,7 @@ internal fun toolIcon(name: String): ImageVector = when {
     name.startsWith("web") -> Ic.Globe
     name == "task" -> Ic.Bot
     name.startsWith("todo") -> Ic.ListCheck
+    app.ocmobile.ui.components.appTool(name) != null -> Ic.Sliders
     else -> Ic.Wrench
 }
 
@@ -838,21 +859,25 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
  * within ~0.6 s, however much came at once, so a big chunk flows in instead of landing at once. Finished text (history) is shown at once,
  * a new reply ([live]) is typed from the first letter.
  * Words come out whole: a half-typed word never jumps to the next line, and the reply is laid out
- * once per word instead of on every frame.
+ * once per word instead of on every frame. The newest ones are pale and gain colour as the next come ([Typing]).
  */
 @Composable
-private fun smoothText(target: String, live: Boolean): String {
+private fun Typed(target: String, live: Boolean, content: @Composable (String) -> Unit) {
     val latest = androidx.compose.runtime.rememberUpdatedState(target)
     var shown by remember { androidx.compose.runtime.mutableIntStateOf(if (live) 0 else target.length) }
+    var flowing by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         var acc = 0f
         var lastT = 0L
         while (true) {
             if (shown >= latest.value.length) {
                 if (shown > latest.value.length) shown = latest.value.length   // the text was replaced entirely
-                androidx.compose.runtime.snapshotFlow { latest.value.length }.first { it > shown }
+                val more = androidx.compose.runtime.snapshotFlow { latest.value.length }
+                // a short wait for the next words: with none the last ones get their full colour
+                if (kotlinx.coroutines.withTimeoutOrNull(220) { more.first { it > shown } } == null) { flowing = false; more.first { it > shown } }
                 lastT = 0L; acc = 0f
             }
+            flowing = true
             val t = androidx.compose.runtime.withFrameNanos { it }
             val dt = if (lastT == 0L) 1f / 60 else ((t - lastT) / 1e9f).coerceAtMost(0.05f)
             lastT = t
@@ -872,7 +897,11 @@ private fun smoothText(target: String, live: Boolean): String {
             }
         }
     }
-    return words
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    val fresh = androidx.compose.animation.core.animateFloatAsState(if (flowing && motion) 1f else 0f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out), label = "fresh")
+    val going = live || words.length < target.length
+    val typing = remember(going, fresh) { app.ocmobile.ui.components.Typing(going, fresh) }
+    androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalTyping provides typing) { content(words) }
 }
 
 /** A file the agent put into its reply (not a picture): its name; a tap opens it in the app's viewer. */

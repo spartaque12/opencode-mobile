@@ -91,12 +91,13 @@ import java.io.File
 fun StorageScreen(nav: Nav) {
     val c = Oc.c
     val scope = rememberCoroutineScope()
-    var map by remember { mutableStateOf<SpaceMap?>(null) }
+    // the last count right away, corrected when the new one is ready
+    var map by remember { mutableStateOf<SpaceMap?>(Storage.last) }
     var busy by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf<app.ocmobile.runtime.SpacePart?>(null) }
     fun count() = scope.launch { map = withContext(Dispatchers.IO) { Storage.map(Graph.runtime.paths) } }
     LaunchedEffect(Unit) { count() }
-    fun clear(key: String) = scope.launch {
+    fun clear(key: String) = Graph.scope.launch {
         busy = key
         runCatching {
             if (key == "undo") Graph.runtime.clearUndoHistory()
@@ -250,7 +251,7 @@ fun StorageOffer(nav: Nav) {
     fun close() { app.ocmobile.runtime.StorageCheck.offer.value = null }
     // a tap per part, right here: no second screen and no second question (files sent into chats stay, old
     // chats would lose them)
-    fun clear(key: String) = scope.launch {
+    fun clear(key: String) = Graph.scope.launch {
         busy = key
         runCatching {
             if (key == "undo") Graph.runtime.clearUndoHistory()
@@ -303,6 +304,9 @@ fun FilesScreen(start: String, nav: Nav) {
     var menuFor by remember { mutableStateOf<File?>(null) }
     var deleting by remember { mutableStateOf<File?>(null) }
     var reload by remember { mutableStateOf(0) }
+    // names picked by holding a row: then a tap adds or removes, and the bar below acts on all of them
+    var picked by remember(dir) { mutableStateOf(emptySet<String>()) }
+    var deletingAll by remember { mutableStateOf(false) }
     LaunchedEffect(dir, reload) {
         items = withContext(Dispatchers.IO) {
             Graph.paths.host(dir).listFiles()?.sortedWith(compareBy<File>({ !it.isRealDir() }, { it.name.startsWith(".") }, { it.name.lowercase() })) ?: emptyList()
@@ -310,9 +314,14 @@ fun FilesScreen(start: String, nav: Nav) {
     }
     fun guest(f: File) = (dir.trimEnd('/') + "/" + f.name)
     BackHandler(dir != "/" && dir != start) { dir = dir.trimEnd('/').substringBeforeLast('/').ifBlank { "/" } }
+    BackHandler(picked.isNotEmpty()) { picked = emptySet() }
+    fun toggle(f: File) { picked = if (f.name in picked) picked - f.name else picked + f.name }
 
     Column(Modifier.fillMaxSize().screenBackdrop("Files")) {
-        TopBar(dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, left = { IconBtn(Ic.Back, { if (dir != "/" && dir != start) dir = dir.trimEnd('/').substringBeforeLast('/').ifBlank { "/" } else nav.pop() }) })
+        if (picked.isNotEmpty()) TopBar("${picked.size} selected", left = { IconBtn(Ic.Close, { picked = emptySet() }) }, right = {
+            IconBtn(Ic.ListCheck, { items?.let { l -> picked = if (picked.size == l.size) emptySet() else l.map { it.name }.toSet() } }, contentDescription = app.ocmobile.data.I18n.t("Select all"))
+        })
+        else TopBar(dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, left = { IconBtn(Ic.Back, { if (dir != "/" && dir != start) dir = dir.trimEnd('/').substringBeforeLast('/').ifBlank { "/" } else nav.pop() }) })
         Txt(dir, Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp), size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = true)
         val list = items
         if (list == null) { Skeleton(Modifier.padding(24.dp), lines = 6, height = 18.dp); return@Column }
@@ -322,8 +331,9 @@ fun FilesScreen(start: String, nav: Nav) {
                 val folder = f.isRealDir()
                 Row(
                     Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(14.dp)).riseIn(i)
-                        .tap(scale = 1f, onLongClick = { menuFor = f }) {
-                            if (folder) dir = guest(f) else if (f.isFile) FileView.open(ViewSrc.Local(f))
+                        .background(if (f.name in picked) c.surface else androidx.compose.ui.graphics.Color.Transparent)
+                        .tap(scale = 1f, onLongClick = { toggle(f) }) {
+                            if (picked.isNotEmpty()) toggle(f) else if (folder) dir = guest(f) else if (f.isFile) FileView.open(ViewSrc.Local(f))
                         }
                         .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -334,23 +344,26 @@ fun FilesScreen(start: String, nav: Nav) {
                         Txt(f.name, size = 16.sp, maxLines = 1, raw = true, color = if (f.name.startsWith(".")) c.textDim else c.text)
                         Txt(if (folder) "${f.list()?.size ?: 0} " + app.ocmobile.data.I18n.t("items") else if (java.nio.file.Files.isSymbolicLink(f.toPath())) "link" else size(f.length()), size = 13.sp, color = c.textDim, raw = true)
                     }
-                    IconBtn(Ic.More, { menuFor = f }, tint = c.textDim, iconSize = 20.dp)
+                    if (picked.isEmpty()) IconBtn(Ic.More, { menuFor = f }, tint = c.textDim, iconSize = 20.dp)
+                    else Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { if (f.name in picked) Ico(Ic.Check, tint = c.text, size = 20.dp) }
                 }
             }
+        }
+        if (picked.isNotEmpty()) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val chosen = list.filter { it.name in picked }
+            SmallButton("Delete", { deletingAll = true }, danger = true)
+            if (chosen.all { it.isFile }) SmallButton("Share", { shareFiles(ctx, chosen); picked = emptySet() })
+            SmallButton(if (chosen.size == 1) "Copy path" else "Copy paths", {
+                (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("paths", chosen.joinToString("\n") { guest(it) }))
+                picked = emptySet()
+            })
         }
     }
     menuFor?.let { f ->
         OcDialog(f.name, { menuFor = null }, "Close", null, dismissText = "Close") {
             Column {
-                if (f.isFile) SettingsRow("Share", icon = Ic.Share, onClick = {
-                    menuFor = null
-                    runCatching {
-                        val u = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
-                        ctx.startActivity(android.content.Intent.createChooser(
-                            android.content.Intent(android.content.Intent.ACTION_SEND).setType("*/*").putExtra(android.content.Intent.EXTRA_STREAM, u).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), null,
-                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }.onFailure { Graph.chats.toasts.tryEmit("Couldn't share it") }
-                })
+                if (f.isFile) SettingsRow("Share", icon = Ic.Share, onClick = { menuFor = null; shareFiles(ctx, listOf(f)) })
+                SettingsRow("Select", icon = Ic.ListCheck, onClick = { menuFor = null; toggle(f) })
                 SettingsRow("Copy path", icon = Ic.Copy, onClick = {
                     menuFor = null
                     (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("path", guest(f)))
@@ -359,14 +372,35 @@ fun FilesScreen(start: String, nav: Nav) {
             }
         }
     }
+    if (deletingAll) {
+        val chosen = items.orEmpty().filter { it.name in picked }
+        OcDialog("Delete ${chosen.size} items?", { deletingAll = false }, "Delete", {
+            deletingAll = false; picked = emptySet()
+            // off the list at once: a big folder takes a while to go
+            items = items?.minus(chosen.toSet())
+            Graph.scope.launch { withContext(Dispatchers.IO) { chosen.forEach { Storage.deleteTree(it) } }; reload++ }
+        }, danger = true) {
+            Txt(chosen.take(6).joinToString("\n") { it.name } + if (chosen.size > 6) "\n…" else "", size = 15.sp, lineHeight = 21.sp, raw = true)
+            Txt("They go for good, they aren't moved to a bin.", Modifier.padding(top = 10.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+        }
+    }
     deleting?.let { f ->
         OcDialog(app.ocmobile.data.I18n.t("Delete") + " " + f.name + "?", { deleting = null }, "Delete", {
             deleting = null
-            scope.launch { withContext(Dispatchers.IO) { Storage.deleteTree(f) }; reload++ }
+            Graph.scope.launch { withContext(Dispatchers.IO) { Storage.deleteTree(f) }; reload++ }
         }, danger = true) {
             Txt("It goes for good, it isn't moved to a bin.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
         }
     }
+}
+
+private fun shareFiles(ctx: android.content.Context, files: List<File>) {
+    runCatching {
+        val uris = ArrayList(files.map { androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", it) })
+        val send = if (uris.size == 1) android.content.Intent(android.content.Intent.ACTION_SEND).putExtra(android.content.Intent.EXTRA_STREAM, uris[0])
+            else android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
+        ctx.startActivity(android.content.Intent.createChooser(send.setType("*/*").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.onFailure { Graph.chats.toasts.tryEmit("Couldn't share it") }
 }
 
 /** A folder to walk into: links inside the rootfs point at Ubuntu paths, which on the phone lead elsewhere. */
