@@ -106,6 +106,26 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
     }
 }
 
+/** The plan in the chat while the agent works: done steps checked and dim, the cloud at the one in hand, the rest waiting. */
+@Composable
+internal fun PlanList(todos: List<Todo>, work: Work, modifier: Modifier = Modifier) {
+    val c = Oc.c
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        todos.filter { it.status != "cancelled" }.forEach { t ->
+            val now = t.status == "in_progress"
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(28.dp, 20.dp), contentAlignment = Alignment.CenterStart) {
+                    if (now && Oc.look.id == "cloud") CloudWorkGlyph(work, 20.dp)
+                    else if (now) StepMark(t.status)
+                    else if (t.status == "completed") Ico(Ic.Check, tint = c.textDim, size = 18.dp)
+                }
+                Spacer(Modifier.width(12.dp))
+                Txt(t.content, Modifier.weight(1f), size = 16.sp, maxLines = 2, raw = true, color = if (now) c.text else c.textDim, weight = if (now) FontWeight.SemiBold else null)
+            }
+        }
+    }
+}
+
 /** The header's mark: a thin ring that fills up as steps get done. */
 @Composable
 private fun ProgressRing(done: Int, total: Int) {

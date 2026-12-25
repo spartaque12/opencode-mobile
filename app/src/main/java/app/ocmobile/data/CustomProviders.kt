@@ -204,15 +204,9 @@ object CustomProviders {
             }
         }
         if (patch.isEmpty()) return
-        Graph.api.patchGlobalConfig(buildJsonObject { put("provider", patch) })
         // the reload cuts off a reply in progress ("All fibers interrupted without error"), and this runs as the
-        // server comes up, right when a chat may be resuming: wait until every chat is idle, up to ten minutes,
-        // else the patch is read on the next server start
-        Graph.scope.launch {
-            kotlinx.coroutines.withTimeoutOrNull(600_000) { Graph.chats.statuses.first { s -> s.values.none { it == "busy" || it == "retry" } } } ?: return@launch
-            runCatching { Graph.api.disposeAll() }
-            runCatching { Graph.catalog.refresh() }
-        }
+        // server comes up, right when a chat may be resuming: it waits until every chat is idle
+        Graph.scope.launch { if (Graph.api.patchWhenQuiet(buildJsonObject { put("provider", patch) })) runCatching { Graph.catalog.refresh() } }
     }
 
     /** The address a provider was given in the config, null when it uses its own default one. */

@@ -2343,3 +2343,77 @@ Nothing printed	Tidak ada keluaran
 Show all	Tampilkan semua
 Show	Tampilkan
 updated the plan	memperbarui rencana
+Empty answer from the server	Jawaban kosong dari server
+The server is taking too long to answer	Server terlalu lama menjawab
+Suggest what to do next	Sarankan langkah berikutnya
+In the input, when a piece of work is done	Di kolom ketik, saat pekerjaan selesai
+Turn on Autostart for cl0udly, or this phone stops it in the background	Aktifkan Mulai otomatis untuk cl0udly, atau ponsel ini menghentikannya di latar belakang
+Autostart	Mulai otomatis
+This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	Ponsel ini punya sakelar sendiri yang menghentikan aplikasi di latar belakang. Aktifkan untuk cl0udly
+This phone stops apps by itself. Turn the switch on for cl0udly	Ponsel ini menghentikan aplikasi sendiri. Aktifkan sakelar untuk cl0udly
+Reload	Muat ulang
+Publish on the web	Terbitkan di web
+Something broke on this page	Ada yang rusak di halaman ini
+The page shows an error, fix it:	Halaman menampilkan kesalahan, perbaiki:
+This week	Minggu ini
+Game	Game
+Page	Halaman
+Select words	Pilih teks
+Listen	Dengarkan
+Everything	Semua
+What to do next	Langkah berikutnya
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	Saat pekerjaan selesai, awan duduk di kolom ketik dan menawarkan langkah berikutnya. Panah mengirimnya, ketuk awan untuk yang lain, atau tulis sendiri
+Games and pages in the chat	Game dan halaman di chat
+A picture, the name and one button: Play or Open	Gambar, nama, dan satu tombol: Main atau Buka
+A new preview	Pratinjau baru
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	Halaman memenuhi layar. Jika ada yang rusak, satu ketukan meminta agen memperbaikinya
+Replies start on more phones	Balasan jalan di lebih banyak ponsel
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	Pemuatan pertama yang terputus pulih sendiri, dan Xiaomi, Infinix, serta lainnya mendapat tombol ke halaman Autostart
+The plan in the chat	Rencana di chat
+While the agent works you see what is done, what it is on and what is left	Selama agen bekerja, terlihat apa yang selesai, sedang dikerjakan, dan tersisa
+Shorter menus	Menu lebih ringkas
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Salin, pilih, dan bagikan berdampingan pada pesan, yang jarang di Lainnya. Chat menampilkan waktu dan dikelompokkan per hari
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Balasan yang tak pernah mulai, layar hitam alih-alih game, bilah di atas teks terpilih yang menutupi separuh layar, Balas dan Baca menghapus salinan Anda, awal pertama menunggu unduhan 30 MB
+OpenCode's settings had a mistake. It's fixed, the server starts again	Ada kesalahan di pengaturan OpenCode. Sudah diperbaiki, server dimulai lagi
+A helper's file was broken. It's set aside, the server starts again	Berkas sebuah pembantu rusak. Sudah disisihkan, server dimulai lagi
+The chat database was damaged. The server starts with a new one, the old one is kept	Basis data obrolan rusak. Server mulai dengan yang baru, yang lama disimpan
+The phone ran out of space. Download caches are cleared, the server starts again	Ruang ponsel habis. Cache unduhan dibersihkan, server dimulai lagi
+There is a newer version, and it may already have the fix.	Ada versi yang lebih baru, dan mungkin sudah berisi perbaikannya.
+The model isn't answering, switched to GitHub Copilot	Model tidak menjawab, beralih ke GitHub Copilot
+It fixes itself	Memperbaiki diri sendiri
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Saat kesalahan pengaturan, berkas rusak, atau ruang penuh menghentikan server, cl0udly menemukan penyebabnya, memperbaikinya, dan mulai lagi. Obrolan dan berkas tetap ada
+Free models step in for each other	Model gratis saling menggantikan
+When one runs out or doesn't answer, the next one goes on from the same place	Saat satu model habis batasnya atau tidak menjawab, model berikutnya melanjutkan dari tempat yang sama
+Ask it to add things	Minta untuk menambahkan
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	"Tambahkan konektor ini", "buatkan perintah untuk ini", "modelnya tidak ada": agen mengaturnya di obrolan, dan langsung berfungsi mulai pesan berikutnya
+OpenCode Go in one sign-in	OpenCode Go dengan sekali masuk
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go dan Zen di Penyedia membuka proses masuk terpandu, dan satu kunci mengaktifkan keduanya
+A crash while the server was still starting. If the app does close, it opens again by itself	Aplikasi tertutup saat server masih dimulai. Jika tetap tertutup, aplikasi terbuka lagi sendiri
+Starts faster	Mulai lebih cepat
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Obrolan dan model sudah ada begitu aplikasi dibuka, dan server siap lebih cepat. Proses mulai yang macet diketahui dalam satu menit
+Add to home screen	Pasang di layar utama
+Ask cl0udly for a widget	Minta widget ke cl0udly
+Ask for a widget	Minta widget
+Change my widget	Ubah widget saya
+Delete this widget?	Hapus widget ini?
+Hold an empty spot on your home screen, tap Widgets and pick cl0udly there	Tahan ruang kosong di layar utama, ketuk Widget, lalu pilih cl0udly
+Home screen widget	Widget layar utama
+If it is on your home screen, its spot there becomes empty.	Jika ada di layar utama, tempatnya di sana menjadi kosong.
+Make me a home screen widget: 	Buatkan widget layar utama: 
+Making the widget	Membuat widget
+No widgets yet	Belum ada widget
+On the home screen	Di layar utama
+Say what you want on your home screen: the weather, a habit to tick off, days until something. The agent makes it.	Katakan apa yang Anda inginkan di layar utama: cuaca, kebiasaan untuk dicentang, hitung mundur hari. Agen membuatnya.
+The agent makes them for your home screen	Agen membuatnya untuk layar utama Anda
+This widget was deleted	Widget ini sudah dihapus
+Widgets	Widget
+Widgets for your home screen	Widget untuk layar utama
+Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen. They have settings, and come in packs	Katakan apa yang ingin Anda lihat, dan agen membuatnya: kebiasaan untuk dicentang, cuaca, hitung mundur hari. Satu ketukan memasangnya di layar utama. Widget punya pengaturan dan bisa dibuat dalam paket
+Add all	Tambahkan semua
+Change it in a chat	Ubah di obrolan
+Ask for a pack	Minta satu paket
+Make me a pack of home screen widgets in one style: 	Buatkan paket widget layar utama dengan satu gaya: 
+Show another widget here	Tampilkan widget lain di sini
+Widget	Widget
+Open cl0udly	Buka cl0udly
+Your widgets	Widget Anda

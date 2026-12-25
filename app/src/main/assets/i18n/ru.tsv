@@ -2343,3 +2343,77 @@ Nothing printed	Ничего не вывел
 Show all	Показать всё
 Show	Показать
 updated the plan	обновил план
+Empty answer from the server	Сервер прислал пустой ответ
+The server is taking too long to answer	Сервер слишком долго не отвечает
+Suggest what to do next	Подсказывать, что дальше
+In the input, when a piece of work is done	В поле ввода, когда работа готова
+Turn on Autostart for cl0udly, or this phone stops it in the background	Включи автозапуск для cl0udly, иначе телефон остановит его в фоне
+Autostart	Автозапуск
+This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	У этого телефона свой переключатель, который останавливает приложения в фоне. Включи его для cl0udly
+This phone stops apps by itself. Turn the switch on for cl0udly	Этот телефон сам останавливает приложения. Включи переключатель для cl0udly
+Reload	Обновить
+Publish on the web	Опубликовать в интернете
+Something broke on this page	На странице что-то сломалось
+The page shows an error, fix it:	На странице ошибка, исправь её:
+This week	На этой неделе
+Game	Игра
+Page	Страница
+Select words	Выделить
+Listen	Озвучить
+Everything	Всё
+What to do next	Что делать дальше
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	Когда работа готова, облачко садится на поле ввода и предлагает следующий шаг. Стрелка отправляет его, нажатие на облачко показывает другой, или просто пиши своё
+Games and pages in the chat	Игры и страницы в чате
+A picture, the name and one button: Play or Open	Картинка, название и одна кнопка: «Играть» или «Открыть»
+A new preview	Новое превью
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	Страница на весь экран. Если на ней что-то сломалось, одно нажатие просит агента починить
+Replies start on more phones	Ответы идут на большем числе телефонов
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	Оборванная первая загрузка чинится сама, а на Xiaomi, Infinix и других есть кнопка к странице «Автозапуск»
+The plan in the chat	План в чате
+While the agent works you see what is done, what it is on and what is left	Пока агент работает, видно, что сделано, чем он занят и что осталось
+Shorter menus	Меню короче
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	У сообщения «Копировать», «Выделить» и «Поделиться» в ряд, редкое в «Ещё». Чаты идут по дням и со временем
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Ответы, которые не начинались, чёрный экран вместо игры, панель над выделенным текстом на пол-экрана, «Ответить» и «Прочитать вслух» стирали скопированное, первый запуск ждал загрузку 30 МБ
+OpenCode's settings had a mistake. It's fixed, the server starts again	В настройках OpenCode была ошибка. Она исправлена, сервер запускается снова
+A helper's file was broken. It's set aside, the server starts again	Файл помощника был испорчен. Он отложен в сторону, сервер запускается снова
+The chat database was damaged. The server starts with a new one, the old one is kept	База чатов повреждена. Сервер запускается с новой, старая сохранена
+The phone ran out of space. Download caches are cleared, the server starts again	На телефоне кончилось место. Кеш загрузок очищен, сервер запускается снова
+There is a newer version, and it may already have the fix.	Есть версия новее, и эта ошибка в ней, возможно, уже исправлена.
+The model isn't answering, switched to GitHub Copilot	Модель не отвечает, переключаюсь на GitHub Copilot
+It fixes itself	Чинит себя сам
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Если сервер остановила ошибка в настройках, испорченный файл или нехватка места, cl0udly находит причину, исправляет её и запускается снова. Чаты и файлы остаются
+Free models step in for each other	Бесплатные модели подменяют друг друга
+When one runs out or doesn't answer, the next one goes on from the same place	Когда у одной кончился лимит или она не отвечает, следующая продолжает с того же места
+Ask it to add things	Попроси добавить
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	«Добавь этот коннектор», «сделай мне команду для этого», «нет модели»: агент настроит всё в чате, и со следующего сообщения это работает
+OpenCode Go in one sign-in	OpenCode Go за один вход
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go и Zen в Провайдерах открывают вход с подсказками, и один ключ включает оба
+A crash while the server was still starting. If the app does close, it opens again by itself	Вылет, пока сервер ещё запускался. А если приложение всё же закроется, оно откроется снова само
+Starts faster	Запускается быстрее
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Чаты и модели на месте, как только открылось приложение, а сервер готов раньше. Зависший запуск ловится за минуту
+Add to home screen	На рабочий стол
+Ask cl0udly for a widget	Попросите виджет у cl0udly
+Ask for a widget	Попросить виджет
+Change my widget	Измени мой виджет
+Delete this widget?	Удалить этот виджет?
+Hold an empty spot on your home screen, tap Widgets and pick cl0udly there	Зажмите пустое место на рабочем столе, откройте «Виджеты» и выберите cl0udly
+Home screen widget	Виджет на рабочий стол
+If it is on your home screen, its spot there becomes empty.	Если он стоит на рабочем столе, его место там станет пустым.
+Make me a home screen widget: 	Сделай мне виджет на рабочий стол: 
+Making the widget	Делаю виджет
+No widgets yet	Виджетов пока нет
+On the home screen	На рабочем столе
+Say what you want on your home screen: the weather, a habit to tick off, days until something. The agent makes it.	Скажите, что хотите видеть на рабочем столе: погоду, привычку с отметками, дни до события. Агент сделает.
+The agent makes them for your home screen	Агент делает их для рабочего стола
+This widget was deleted	Этот виджет удалён
+Widgets	Виджеты
+Widgets for your home screen	Виджеты на рабочий стол
+Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen. They have settings, and come in packs	Скажите, что хотите там видеть, и агент сделает: привычку с отметками, погоду, дни до события. Одно нажатие, и виджет на рабочем столе. У них есть настройки, и можно попросить целый пак
+Add all	Добавить все
+Change it in a chat	Изменить в чате
+Ask for a pack	Попросить пак
+Make me a pack of home screen widgets in one style: 	Сделай мне пак виджетов на рабочий стол в одном стиле: 
+Show another widget here	Показать здесь другой виджет
+Widget	Виджет
+Open cl0udly	Открыть cl0udly
+Your widgets	Ваши виджеты

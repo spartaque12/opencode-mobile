@@ -215,3 +215,8 @@ loaded (\d+) skills	carregou $1 skills
 Thought for (\d+) s	Pensou por $1 s
 Exit code (-?\d+)	Código de saída $1
 Preview (.+\..+)	Prévia de $1
+Open (localhost:\d+)	Abrir $1
+The model isn't answering, switched to (.+)	O modelo não está respondendo, mudei para $1
+Updates every (\d+) h	Atualiza a cada $1 h
+Updates every (\d+) min	Atualiza a cada $1 min
+Widgets in the pack: (\d+)	Widgets no pacote: $1

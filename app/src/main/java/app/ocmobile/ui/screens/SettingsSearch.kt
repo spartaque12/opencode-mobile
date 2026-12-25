@@ -64,6 +64,7 @@ internal val spots = listOf(
     Spot("Capabilities", "App", "memory model default effort thinking память модель по умолчанию размышление", Ic.Sliders, Route.Capabilities), // i18n-ignore
     Spot("Instructions", "Capabilities", "custom instructions system prompt character persona инструкции промпт характер", Ic.Edit, Route.Instructions), // i18n-ignore
     Spot("Skills", "Capabilities", "skill 3d website animation slash скиллы навыки 3д сайт анимация", Ic.Sparkle, Route.Skills), // i18n-ignore
+    Spot("Widgets", "Capabilities", "widget home screen desktop виджет виджеты рабочий стол главный экран", Ic.Sections, Route.Widgets), // i18n-ignore
     Spot("Models", "Capabilities", "model list hide pin модели список скрыть закрепить", Ic.Cpu, Route.Models), // i18n-ignore
     Spot("Agents", "Capabilities", "agent build plan helpers sub-agents агенты помощники план", Ic.Users, Route.Agents), // i18n-ignore
     Spot("Permissions", "App", "ask auto edit allow approve разрешения спрашивать авто", Ic.Shield, Route.PermissionsCfg), // i18n-ignore

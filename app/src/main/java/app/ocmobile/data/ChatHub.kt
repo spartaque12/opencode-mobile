@@ -202,6 +202,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 permissions.value = emptyList(); questions.value = emptyList(); retries.value = emptyMap(); loaded.value = false
             }
         }
+        // the chats of the last time are there at once, before the server is up
+        Graph.scope.launch {
+            val l = StartCache.sessions() ?: return@launch
+            if (all.value.isEmpty() && !loaded.value && !Graph.devices.isRemote) { all.value = l.associateBy { it.id }; publish(); loaded.value = true }
+        }
         Graph.scope.launch { events.events.collect(::handle) }
         Graph.scope.launch {
             events.generation.collect { g ->
@@ -265,6 +270,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             all.value = list.associateBy { it.id }
             publish()
             loaded.value = true
+            if (!Graph.devices.isRemote) StartCache.keep(list.filterNot { isIncognito(it.id) || it.id in leaving })
             // fetch what's waiting for an answer in every project that has sessions
             val dirs = list.map { it.directory }.distinct().take(12)
             val perms = ArrayList<PermissionReq>()
@@ -386,7 +392,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
                     retries.update { it + (id to RetryInfo(st.str("message") ?: "Retrying…", a?.str("label"), a?.str("link"), a?.str("title"), st.str("next")?.toLongOrNull())) }
-                    if (st.str("message")?.contains("Free usage", ignoreCase = true) == true) fallToFree(id, prefs.providerId, "Zen") // i18n-ignore
+                    if (Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) hop(id)
                     // a 429 from Copilot is retried by OpenCode rather than failed
                     if (st.str("message")?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
                         fallToFree(id, FreeModels.COPILOT_ID, "Copilot") // i18n-ignore
@@ -502,7 +508,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun send(ctx: Context, sessionId: String, text: String, atts: List<Attachment>, keepParts: List<JsonObject> = emptyList(), internal: Boolean = false) {
         // a new message makes an undo final (OpenCode drops the reverted messages then)
         Rewind.undone.remove(sessionId)
-        if (!internal) { ChatModels.sent(sessionId); continued.remove(sessionId); shrunk.remove(sessionId); resumed.remove(sessionId) }
+        if (!internal) { resent.remove(sessionId); ChatModels.sent(sessionId); continued.remove(sessionId); shrunk.remove(sessionId); resumed.remove(sessionId); hopped.remove(sessionId) }
         val typed = text
         stalled.update { it - sessionId }
         lastError.remove(sessionId)
@@ -558,11 +564,12 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), AppControl.INSTRUCTION.takeIf { PhoneBridge.appTools() }, team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), AppControl.INSTRUCTION.takeIf { PhoneBridge.appTools() }, team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, app.ocmobile.ui.components.NextSteps.INSTRUCTION.takeIf { prefs.nextSteps && !internal }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
-            if (!internal) {
+            if (!internal || sessionId in resent || hopped.containsKey(sessionId)) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
                 Graph.scope.launch { watchStart(sessionId, dir, replies, typed, atts) }
+                Graph.scope.launch { watchSilence(sessionId, replies) }
             }
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
@@ -587,7 +594,26 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             runCatching { chat(id).load() }
             if (started()) return
         }
+        if (resend(id, dir, typed, atts)) return
         stalled.update { it + (id to Stall(typed, atts, lastError[id])) }
+    }
+
+    /** Chats whose last message was already sent a second time by the app. */
+    private val resent = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /**
+     * The server was reloading or its first load was cut off, and the message died in it: that is nobody's fault but
+     * ours, so it is loaded again and the message goes out once more by itself. Only a second failure is shown.
+     */
+    private suspend fun resend(id: String, dir: String?, typed: String, atts: List<Attachment>): Boolean {
+        if (lastError[id]?.contains("fibers interrupted", ignoreCase = true) != true || Graph.devices.isRemote || !resent.add(id)) return false // i18n-ignore
+        return runCatching {
+            // a reload ends the replies of the other chats in this folder: with one running, only ask again
+            if (statuses.value.keys.none { it != id && session(it)?.directory == dir }) api.disposeInstance(dir)
+            api.messages(id, dir, 2).lastOrNull()?.takeIf { it.info.isUser }?.let { api.deleteMessage(id, dir, it.info.id) }
+            chat(id).load()
+            send(Graph.app, id, typed, atts, internal = true)
+        }.isSuccess
     }
 
     /**
@@ -641,7 +667,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     }
 
     /** [drop]: ids of the message's files the user took off while editing; the rest go with the new text. */
-    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>, drop: Set<String> = emptySet()) {
+    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>, drop: Set<String> = emptySet(), internal: Boolean = false) {
         val dir = session(sessionId)?.directory
         abortAndWait(sessionId, dir)
         api.revert(sessionId, dir, m.id)
@@ -657,7 +683,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         } + m.parts.filter { it.type == "text" && it.id !in drop && Attachments.parseAttached(it.text) != null }.map { p ->
             buildJsonObject { put("type", "text"); put("text", p.text); put("synthetic", true) }
         }
-        send(ctx, sessionId, text, atts, keep)
+        send(ctx, sessionId, text, atts, keep, internal)
     }
 
     /**
@@ -725,6 +751,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val stopping = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun finished(id: String) {
+        if (!Graph.devices.isRemote) Graph.scope.launch { Widgets.catchUp() }
         if (stoppedByHand(id)) { stoppedAt.remove(id); return }
         // a failed reply also ends with "idle": don't let it turn the sad reaction into a happy one
         val was = app.ocmobile.ui.components.MascotSignals.outcome
@@ -769,9 +796,66 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     }
 
     private var switching = false
+    /** Free models already tried for the last message of a chat ("provider/model"). */
+    private val hopped = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /**
-     * Zen or Copilot answered with a limit: go on with a free model of another provider (Copilot when signed in)
+     * The model took the message and says nothing at all: no error, no retry, only the dots. A minute and a half
+     * without a single word, thought or step from a free one, and the next gets its turn.
+     */
+    private suspend fun watchSilence(id: String, repliesBefore: Int) {
+        val sent = chat(id).messages.lastOrNull { it.info.isUser }?.info?.time?.created
+        delay(SILENCE)
+        val c = chats[id] ?: return
+        if (statuses.value[id] != "busy" || stoppedByHand(id) || permissions.value.any { it.sessionID == id } || questions.value.any { it.sessionID == id }) return
+        // another message went out since: that one has a watch of its own
+        if (sent != null && (c.messages.lastOrNull { it.info.isUser }?.info?.time?.created ?: 0) > sent + 5_000) return
+        val said = c.messages.filter { !it.info.isUser }.drop(repliesBefore).any { m -> m.parts.any { it.type == "tool" || it.text.isNotBlank() } }
+        if (!said) hop(id)
+    }
+
+    /**
+     * A free OpenCode model hit its limit or doesn't answer: the task goes on with another free one, four at most
+     * per message of yours. What the agent has already done stays: then it is told to continue, and only a message
+     * nothing was done for is sent again. A model you pay for is never swapped, that is your choice to make.
+     */
+    private fun hop(id: String) {
+        val cur = prefs.providerId + "/" + prefs.modelId
+        if (switching || prefs.providerId != "opencode" || Team.cost(cur) != "free") return
+        if (all.value[id]?.parentID?.isNotBlank() == true || MegaSearch.isMega(id)) return
+        val tried = hopped[id].orEmpty() + cur
+        if (tried.size > 4) return
+        switching = true
+        Graph.scope.launch {
+            try {
+                val list = chats[id]?.messages ?: return@launch
+                val at = list.indexOfLast { it.info.isUser }
+                val last = list.getOrNull(at) ?: return@launch
+                // the chat still runs on a model you have already switched away from: your choice wins
+                last.info.modelName?.let { if (it != prefs.modelId) return@launch }
+                val text = last.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
+                val worked = list.drop(at + 1).any { m -> m.parts.any { it.type == "tool" || it.type == "text" && it.text.isNotBlank() } }
+                val next = Limits.nextFree(tried = tried)
+                if (next == null) {
+                    if (!(FreeModels.copilotAvailable() && FreeModels.enableCopilot())) return@launch
+                    toasts.tryEmit("The model isn't answering, switched to GitHub Copilot")
+                } else {
+                    prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""
+                    toasts.tryEmit("The model isn't answering, switched to ${next.third}")
+                }
+                hopped[id] = tried
+                if (worked || text.isBlank()) {
+                    abortAndWait(id, session(id)?.directory)
+                    send(Graph.app, id, I18n.t("Continue from where you stopped."), emptyList(), internal = true)
+                } else edit(Graph.app, id, last, text, emptyList(), internal = true)
+            } catch (e: Exception) {
+                toasts.tryEmit(e.message ?: "Could not switch the model")
+            } finally { switching = false }
+        }
+    }
+
+    /**
+     * Copilot answered with a limit: go on with a free model of another provider (Copilot when signed in)
      * and resend the last message. With none, the retry card stays and offers the free options.
      */
     private fun fallToFree(id: String, capped: String, name: String) {
@@ -814,6 +898,9 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
+
+/** How long a free model may stay silent before the next one is asked. */
+private const val SILENCE = 90_000L
 
 private val APP_TOOLS = AppControl.TOOLS.map { "${PhoneBridge.NAME}_$it" }
 

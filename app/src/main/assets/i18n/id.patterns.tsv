@@ -212,3 +212,8 @@ loaded (\d+) skills	memuat $1 skill
 Thought for (\d+) s	Berpikir $1 dtk
 Exit code (-?\d+)	Kode keluar $1
 Preview (.+\..+)	Pratinjau $1
+Open (localhost:\d+)	Buka $1
+The model isn't answering, switched to (.+)	Model tidak menjawab, beralih ke $1
+Updates every (\d+) h	Diperbarui tiap $1 jam
+Updates every (\d+) min	Diperbarui tiap $1 menit
+Widgets in the pack: (\d+)	Widget dalam paket: $1

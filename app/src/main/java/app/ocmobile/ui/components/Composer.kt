@@ -80,6 +80,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -163,6 +164,9 @@ fun ComposerHost(
     onVoice: (() -> Unit)? = null,
     /** Over the chat, which shows a little through it. */
     floating: Boolean = false,
+    /** What the cloud on the input offers to send next, dim in the empty field; a tap on the cloud shows the next one. */
+    suggestions: List<String> = emptyList(),
+    onSuggest: (String) -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -296,8 +300,11 @@ fun ComposerHost(
         }
     }
 
+    var offer by remember(suggestions) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val offered = suggestions.getOrNull(offer)?.takeIf { look == "cloud" && !busy && !dashed && !dict.active && state.text.isEmpty() && state.attachments.isEmpty() }
     Column(modifier) {
     SlashMenu(state, nav)
+    if (look == "cloud") Perch(offered != null && !busy && !dict.active && !dashed) { if (suggestions.size > 1) { haptic(); offer = (offer + 1) % suggestions.size } }
     // skills and commands in the text in the accent color (dim blue in cl0udly)
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
@@ -341,7 +348,7 @@ fun ComposerHost(
             }
         }
         if (look == "cloud" && !dict.active) {
-            val ready = busy || state.canSend
+            val ready = busy || state.canSend || offered != null
             // the call lives in + → Call; here the button only sends or stops
             val stopping = busy && !state.canSend
             CloudInput(
@@ -356,7 +363,10 @@ fun ComposerHost(
                         detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
                     }, contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) {
-                            if (stopping && !focused) WorkingFor(sessionId) else Txt(placeholder, size = CLOUD_TEXT, color = c.textDim, maxLines = 1)
+                            if (stopping && !focused) WorkingFor(sessionId)
+                            else androidx.compose.animation.Crossfade(offered ?: "", animationSpec = tween(Mo.SMALL, easing = Mo.Out), label = "offer") { o -> // i18n-ignore
+                                if (o.isEmpty()) Txt(placeholder, size = CLOUD_TEXT, color = c.textDim, maxLines = 1) else Txt(o, size = CLOUD_TEXT, color = c.textDim, maxLines = 1, raw = true)
+                            }
                         }
                         BasicTextField(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
@@ -376,7 +386,7 @@ fun ComposerHost(
                 },
                 plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f)) },
                 mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f), c.text) },
-                send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); onSend() } }) },
+                send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); if (offered != null) onSuggest(offered) else onSend() } }) },
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else if (look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
@@ -920,6 +930,23 @@ private fun CloudSend(ready: Boolean, stopping: Boolean, readyCol: androidx.comp
             }
         }
     }
+}
+
+/** The cloud sitting on the input's top edge. It takes no room of its own, so nothing moves when it comes and goes. */
+@Composable
+private fun Perch(shown: Boolean, onTap: () -> Unit) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    // whole pixels a cell, else a gap shows between the cloud and the edge it sits on
+    val side = with(d) { (kotlin.math.floor(42.dp.toPx() / 12f) * 12f).toDp() }
+    val seen by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "perch")
+    if (seen == 0f && !shown) return
+    Box(
+        Modifier.layout { m, cons ->
+            val p = m.measure(cons.copy(minWidth = 0, minHeight = 0))
+            // the input starts 8dp lower; it comes up from behind the edge
+            layout(0, 0) { p.placeWithLayer(40.dp.roundToPx(), 8.dp.roundToPx() - p.height) { alpha = seen; translationY = (1f - seen) * 6.dp.toPx() } }
+        }.tap(scale = 1f, onClick = onTap),
+    ) { MiniCloudIcon(side, MiniMood.Idle) }
 }
 
 /** In the empty input while the agent works: how long it has been at it, so the wait has a shape. */

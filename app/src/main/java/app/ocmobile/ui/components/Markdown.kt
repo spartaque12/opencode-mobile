@@ -407,6 +407,7 @@ private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.fo
             fontSize = when (b.level) { 1 -> if (chat) 26.sp else 24.sp; 2 -> if (chat) 23.sp else 21.sp; else -> if (chat) 20.sp else 18.sp }, fontWeight = FontWeight.SemiBold, fontFamily = family, end = end,
         )
         is Block.Code -> when (b.lang.lowercase()) {
+            "next" -> Unit // offered as buttons at the end of the chat (NextSteps)
             "plot" -> PlotBlock(b.code)
             "chart" -> ChartBlock(b.code, b.closed)
             "svg" -> SvgBlock(b.code, b.closed && b.code.contains("</svg>"))

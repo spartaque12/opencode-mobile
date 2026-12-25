@@ -205,6 +205,7 @@ private fun ArtifactSheet(a: Artifact, nav: Nav, onDismiss: () -> Unit) {
                 androidx.compose.ui.viewinterop.AndroidView(
                     factory = { cx ->
                         android.webkit.WebView(cx).apply {
+                            layoutParams = android.view.ViewGroup.LayoutParams(-1, -1) // else a page sized by its window gets a zero height
                             @android.annotation.SuppressLint("SetJavaScriptEnabled")
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true

@@ -276,6 +276,7 @@ private fun HtmlPage(html: String) {
         modifier = Modifier.fillMaxSize(),
         factory = { cx ->
             WebView(cx).apply {
+                layoutParams = android.view.ViewGroup.LayoutParams(-1, -1) // else a page sized by its window gets a zero height
                 settings.javaScriptEnabled = true
                 settings.allowFileAccess = false
                 settings.loadWithOverviewMode = true

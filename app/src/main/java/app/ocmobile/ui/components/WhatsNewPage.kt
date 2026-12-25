@@ -50,6 +50,24 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.4 beta-6" to listOf(
+                Feature(Ic.Sections, "Widgets for your home screen", "Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen. They have settings, and come in packs"),
+                Feature(Ic.Wrench, "It fixes itself", "When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay"),
+                Feature(Ic.Zap, "Starts faster", "Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute"),
+                Feature(Ic.Refresh, "Free models step in for each other", "When one runs out or doesn't answer, the next one goes on from the same place"),
+                Feature(Ic.Plus, "Ask it to add things", "\"Add this connector\", \"make me a command for this\", \"the model is missing\": the agent sets it up in the chat, and it works from the next message"),
+                Feature(Ic.Key, "OpenCode Go in one sign-in", "Go and Zen in Providers open the guided sign-in, and one key turns on both"),
+                Feature(Ic.Check, "Fixed", "A crash while the server was still starting. If the app does close, it opens again by itself"),
+            ),
+            "0.0.4 beta-4" to listOf(
+                Feature(Ic.Sparkle, "What to do next", "When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own"),
+                Feature(Ic.Image, "Games and pages in the chat", "A picture, the name and one button: Play or Open"),
+                Feature(Ic.Eye, "A new preview", "The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it"),
+                Feature(Ic.Shield, "Replies start on more phones", "A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page"),
+                Feature(Ic.Check, "The plan in the chat", "While the agent works you see what is done, what it is on and what is left"),
+                Feature(Ic.Menu, "Shorter menus", "Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days"),
+                Feature(Ic.Wrench, "Fixed", "Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download"),
+            ),
             "0.0.4 beta-3" to listOf(
                 Feature(Ic.Sliders, "Ask for a setting", "\"Make the text bigger\", \"turn on the dark theme\": cl0udly changes its own settings, and the switch is right in the chat"),
                 Feature(Ic.Code, "Watch it write", "A file appears line by line while the agent writes it. Code has clear colors, and tables fit the screen"),

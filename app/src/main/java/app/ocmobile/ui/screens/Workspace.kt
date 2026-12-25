@@ -166,7 +166,7 @@ fun StorageScreen(nav: Nav) {
                     var on by remember { mutableStateOf(Graph.prefs.undoHistory) }
                     app.ocmobile.ui.components.OcSwitch(on) { v ->
                         on = v; Graph.prefs.undoHistory = v
-                        scope.launch { runCatching { Graph.api.patchGlobalConfig(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
+                        scope.launch { runCatching { Graph.api.patchWhenQuiet(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
                     }
                 })
             }

@@ -49,11 +49,20 @@ object BugReport {
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             // the phone's own system went down and took every app with it: nothing here to report (#38)
             val system = generateSequence(e) { it.cause }.any { it is android.os.DeadSystemException }
+            val again = System.currentTimeMillis() - java.io.File(app.filesDir, "last-crash.txt").lastModified() < 60_000
             if (!system) runCatching {
                 val trace = android.util.Log.getStackTraceString(e).lines().filter { it.isNotBlank() }.take(24)
                 java.io.File(app.filesDir, "last-crash.txt").writeText(
                     "${java.time.LocalDateTime.now().withNano(0)}, ${BuildConfig.VERSION_NAME}, thread ${t.name}\n" + trace.joinToString("\n"),
                 )
+            }
+            // open in front of the user: it comes back by itself, on the home screen. Twice within a minute means
+            // that doesn't help, and Android's own message is better than a loop
+            if (!system && !again && runCatching { Graph.chats.foreground }.getOrDefault(false)) {
+                val back = runCatching {
+                    app.startActivity(Intent().setClassName(app, "app.ocmobile.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+                }.isSuccess
+                if (back) { android.os.Process.killProcess(android.os.Process.myPid()); kotlin.system.exitProcess(10) }
             }
             prev?.uncaughtException(t, e)
         }

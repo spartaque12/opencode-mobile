@@ -62,6 +62,12 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import org.robolectric.RuntimeEnvironment
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -212,7 +218,7 @@ class ScreensShotsTest {
         Graph.chats.statuses.value = if (live) mapOf("ses_1" to "busy") else emptyMap()
     }
     private fun openSteps(vararg rows: String) {
-        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("взял скилл", substring = true))[0].performClick(); compose.mainClock.advanceTimeBy(800)
+        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText("взял скилл", substring = true))[0].performClick(); androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeBy(800)
         rows.forEach { r -> compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasText(r, substring = true)).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick(); compose.mainClock.advanceTimeBy(700) }
     }
     @Test @Config(qualifiers = "ru-w411dp-h1000dp-xxhdpi") fun stepsDark() = shot("steps-dark", before = { steps() }, then = { openSteps() }) { ChatScreen("ses_1", Nav(), {}) }
@@ -301,4 +307,96 @@ class ScreensShotsTest {
     }
     @Test fun partsDark() = shot("parts-dark") { Parts() }
     @Test fun partsLight() = shot("parts-light", "light") { Parts() }
+
+    /** The calm look: home with the last work, a finished game with the cloud's offer, settings by places. */
+    private fun game() {
+        chat()
+        val f = File(Graph.paths.rootfs, "root/chats/snake.html").apply { parentFile!!.mkdirs(); writeText("<title>Snake</title><canvas></canvas><script>addEventListener('keydown',go);requestAnimationFrame(go)</script>") }
+        val b = Bitmap.createBitmap(720, 1000, Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); val p = android.graphics.Paint()
+        k.drawColor(0xFF10261A.toInt()); p.color = 0xFF6FCF7C.toInt(); for (i in 0..6) k.drawRect(120f + i * 44, 240f, 160f + i * 44, 280f, p)
+        p.color = 0xFFE5604D.toInt(); k.drawRect(560f, 340f, 600f, 380f, p)
+        val shots = app.ocmobile.ui.components.PageShots::class.java.getDeclaredField("shots").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") (shots.get(app.ocmobile.ui.components.PageShots) as MutableMap<String, androidx.compose.ui.graphics.ImageBitmap>)[Integer.toHexString(f.path.hashCode()) + "-" + f.lastModified()] = b.asImageBitmap()
+        val sess = ChatHub::class.java.getDeclaredField("sessions").apply { isAccessible = true }
+        runCatching { @Suppress("UNCHECKED_CAST") (sess.get(Graph.chats) as MutableStateFlow<List<Session>>).value = Graph.chats.allSessions.value.values.toList() }
+        val c = Graph.chats.chat("ses_1"); c.messages.clear()
+        fun msg(id: String, role: String, vararg parts: String) = c.messages.add(ChatMessage(id, MessageInfo(id = id, sessionID = "ses_1", role = role, modelID = "big-pickle", time = TimeInfo(created = 1_766_000_000_000, completed = 1_766_000_060_000))).also { m -> parts.forEach { m.parts.add(Part(OcJson.parseToJsonElement(it) as JsonObject)) } })
+        msg("m1", "user", """{"id":"u","type":"text","text":"Сделай игру змейка"}""")
+        msg("m2", "assistant", """{"id":"w","type":"tool","tool":"write","callID":"w","state":{"status":"completed","input":{"filePath":"/root/chats/snake.html","content":"x"},"output":"ok","time":{"start":1,"end":2}}}""",
+            """{"id":"t","type":"text","text":"Готово. Змейка ускоряется с каждым яблоком.\n\n```next\nДобавь звуки\nСохраняй рекорд\n```"}""")
+    }
+    @Test fun calmHome() = shot("calm-home", before = ::game) { HomeScreen(Nav(), {}) }
+    @Test fun calmHomeLight() = shot("calm-home-light", "light", ::game) { HomeScreen(Nav(), {}) }
+    @Test fun calmGame() = shot("calm-game", before = ::game) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun calmMenu() = shot("calm-menu", before = ::game) { app.ocmobile.ui.screens.AlmostDrawer(Nav(), true) {} }
+
+    /** The menu of a message: what is done to the text on top, the rare things one step in. */
+    private fun menu(name: String, mode: String = "dark", user: Boolean = false, more: Boolean = false) {
+        wire(mode); game()
+        val m = Graph.chats.chat("ses_1").messages.first { it.info.isUser == user }
+        app.ocmobile.ui.components.MenuAnchor.rect = androidx.compose.ui.geometry.Rect(500f, 900f, 620f, 1000f)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { OcTheme { Box(Modifier.fillMaxSize().background(Oc.c.bg)) {
+            app.ocmobile.ui.screens.MessageActionsSheet(m, {}, {}, if (user) ({}) else null, if (user) null else ({}), {}, {}, "ses_1", {}, if (user) null else ({}), if (user) null else ({}))
+        } } }
+        compose.mainClock.advanceTimeBy(1_000)
+        if (more) { compose.onNodeWithText("Ещё").performClick(); compose.mainClock.advanceTimeBy(600); compose.onNodeWithText("Ответвить отсюда").assertExists() }
+        else compose.onNodeWithText("Копировать").assertExists()
+        val roots = compose.onAllNodes(androidx.compose.ui.test.isRoot()); val last = roots.fetchSemanticsNodes().size - 1
+        File("build/shots").mkdirs()
+        // a popup is a window of its own: its view is drawn straight
+        val v = (roots.fetchSemanticsNodes()[last].root as androidx.compose.ui.platform.ViewRootForTest).view
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); compose.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
+        File("build/shots/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun menuReply() = menu("menu-reply")
+    @Test fun menuReplyLight() = menu("menu-reply-light", "light")
+    @Test fun menuUser() = menu("menu-user", user = true)
+    @Test fun menuMore() = menu("menu-more", more = true)
+
+    /** A word held down gets the bar; Reply hands over the text and leaves what was copied before alone. */
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    private fun select(name: String, mode: String) {
+        wire(mode)
+        androidx.compose.foundation.ComposeFoundationFlags.isNewContextMenuEnabled = false // as OcApp does
+        val cm = RuntimeEnvironment.getApplication().getSystemService("clipboard") as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("", "раньше"))
+        val bar = app.ocmobile.ui.components.ChatTextToolbar(); var got = ""
+        val text = "Главное — сохранить твой авторский почерк. Ты три года представляешь этот мир, и было бы обидно заменить его случайной генерацией."
+        compose.setContent { OcTheme { Box(Modifier.fillMaxSize().background(Oc.c.bg)) {
+            Box(Modifier.align(androidx.compose.ui.Alignment.Center).padding(20.dp)) { app.ocmobile.ui.components.SelectionArea(bar) { androidx.compose.foundation.text.selection.SelectionContainer { app.ocmobile.ui.components.Markdown(text) } } }
+            app.ocmobile.ui.components.SelectionBarHost(bar, onReply = { got = it }, onRead = {})
+        } } }
+        compose.onNodeWithText("Главное", substring = true).performTouchInput { longClick(center) }
+        compose.waitForIdle()
+        val words = listOf("Копировать", "Ответить", "Озвучить", "Всё")
+        val tops = words.map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+        assertTrue("$tops", tops.all { it.top == tops[0].top && it.height == tops[0].height && it.height <= 72 * compose.density.density })
+        val roots = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes()
+        File("build/shots").mkdirs()
+        roots.forEachIndexed { n, r ->
+            val v = (r.root as androidx.compose.ui.platform.ViewRootForTest).view
+            val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); compose.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
+            File("build/shots/$name-$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        compose.onNodeWithText("Ответить").performClick(); compose.waitForIdle()
+        assertTrue("got=$got", got.isNotBlank() && got in text)
+        assertEquals("раньше", cm.primaryClip!!.getItemAt(0).text.toString())
+        // Copy still goes to the clipboard
+        compose.onNodeWithText("Главное", substring = true).performTouchInput { longClick(center) }
+        compose.waitForIdle(); compose.onNodeWithText("Копировать").performClick(); compose.waitForIdle()
+        assertEquals(got, cm.primaryClip!!.getItemAt(0).text.toString().trim())
+    }
+    @Test @Config(shadows = [NoMagnifier::class]) fun selectDark() = select("select-dark", "dark")
+    @Test @Config(qualifiers = "ru-w320dp-h640dp-xhdpi", shadows = [NoMagnifier::class])
+    fun selectNarrow() = select("select-light", "light")
+}
+
+/** The loupe over a selection handle has no surface to draw on in tests. */
+@org.robolectric.annotation.Implements(android.widget.Magnifier::class)
+class NoMagnifier {
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float) {}
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float, a: Float, b: Float) {}
+    @org.robolectric.annotation.Implementation fun update() {}
+    @org.robolectric.annotation.Implementation fun dismiss() {}
 }

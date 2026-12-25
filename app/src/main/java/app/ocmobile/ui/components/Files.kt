@@ -108,9 +108,12 @@ object OutFiles {
 
     /** Files the agent made with its write tool (handouts only), as `path` lines for [find]. */
     fun written(parts: List<kotlinx.serialization.json.JsonObject>): String = parts.mapNotNull { p ->
-        if ((p["tool"] as? kotlinx.serialization.json.JsonPrimitive)?.content != "write") return@mapNotNull null
+        val tool = (p["tool"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        if (tool != "write" && tool != "edit" && tool != "multiedit") return@mapNotNull null
         val path = ((p["state"] as? kotlinx.serialization.json.JsonObject)?.get("input") as? kotlinx.serialization.json.JsonObject)
             ?.get("filePath")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: return@mapNotNull null
+        // a page is worth showing again after every change to it, other files only when they are new
+        if (tool != "write" && !path.endsWith(".html", true)) return@mapNotNull null
         path.takeIf { it.startsWith("/") && it.substringAfterLast('.').lowercase() in handout && !it.substringAfterLast('/').startsWith("README", true) }
     }.distinct().joinToString("\n") { "`$it`" }
 
@@ -204,13 +207,13 @@ private object Player {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun FileCards(files: List<File>) {
+fun FileCards(files: List<File>, sessionId: String? = null, ready: Boolean = true) {
     val (media, rest) = files.partition { OutFiles.mime(it).let { m -> m.startsWith("image/") || m.startsWith("video/") || m.startsWith("audio/") } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (media.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             media.forEach { MediaTile(it) }
         }
-        rest.forEach { FileCard(it) }
+        rest.forEach { if (it.extension.lowercase() in setOf("html", "htm")) SiteCard(it, sessionId, ready) else FileCard(it) }
     }
 }
 

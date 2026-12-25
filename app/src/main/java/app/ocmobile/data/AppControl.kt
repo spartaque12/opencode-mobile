@@ -77,6 +77,7 @@ object AppControl {
             choice("group_chats", "Group chats", "Layout", GROUPS, { p.group() }) { p.listGroup = it },
             switch("bottom_tabs", "Show tabs", "Layout", { p.tabBar }) { p.tabBar = it },
             switch("hold_mic", "Hold the mic to dictate", "Layout", { p.micHold }) { p.micHold = it },
+            switch("next_steps", "Suggest what to do next", "Layout", { p.nextSteps }) { p.nextSteps = it },
             switch("changed_files", "Changed files under a reply", "Layout", { p.replyFiles }) { p.replyFiles = it },
             switch("reply_speed", "Reply speed", "Layout", { p.speedShow }) { p.speedShow = it },
             switch("compact_menu", "Compact rows", "Side menu", { p.drawerCompact }) { p.drawerCompact = it },
@@ -103,7 +104,7 @@ object AppControl {
             switch("continue_tasks", "Continue cut-off tasks", "OpenCode", { p.autoResume }) { p.autoResume = it },
             switch("undo_history", "Keep undo history", "OpenCode", { p.undoHistory }, { if (!it) "Edits the agent makes after this can't be undone." else null }) { v ->
                 p.undoHistory = v
-                Graph.scope.launch { runCatching { Graph.api.patchGlobalConfig(buildJsonObject { put("snapshot", JsonPrimitive(v)) }) } }
+                Graph.scope.launch { runCatching { Graph.api.patchWhenQuiet(buildJsonObject { put("snapshot", JsonPrimitive(v)) }) } }
             },
             switch("check_updates", "Check automatically", "About", { p.updateAuto }, { if (!it) "You won't hear about new versions and their fixes." else null }) { p.updateAuto = it },
         )

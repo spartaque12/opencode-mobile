@@ -396,6 +396,7 @@ private fun AccessStep() {
                 @Suppress("BatteryLife")
                 ctx.openIn(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
+            if (remember { app.ocmobile.runtime.Vendor.has(ctx) }) Access(Ic.Refresh, "Autostart", "This phone stops apps by itself. Turn the switch on for cl0udly", prefs.autostartAsked) { prefs.autostartAsked = true; app.ocmobile.runtime.Vendor.open(ctx) }
             Access(Ic.Mic, "Microphone", "Dictation", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
             Row(
                 Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),

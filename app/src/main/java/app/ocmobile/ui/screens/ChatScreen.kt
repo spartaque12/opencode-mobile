@@ -295,6 +295,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
         }
     }
+    val quoteIt = { t: String -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text }
     val selBar = remember { app.ocmobile.ui.components.ChatTextToolbar() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides uris) {
     // the messages run under the top bar and the input, which float over them half see-through:
@@ -377,6 +378,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 val dens = androidx.compose.ui.platform.LocalDensity.current
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalTextToolbar provides selBar,
+                    androidx.compose.ui.platform.LocalClipboard provides app.ocmobile.ui.components.rememberSelectionClipboard(selBar),
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, dens.fontScale * CHAT_TEXT),
                     app.ocmobile.ui.components.LocalChatText provides true,
                 ) {
@@ -453,8 +455,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 Spacer(Modifier.width(10.dp))
                                 Txt(if (outcome.ok) "Done" else "That didn't work", size = 15.sp, color = c.textDim)
                             }
-                            if (busy) app.ocmobile.ui.components.ThinkingIndicator(
-                                if (statuses[id] == "retry") app.ocmobile.ui.components.Work.Wait else workKind(chat.messages.lastOrNull()),
+                            // at work with a plan: the plan itself says what is going on, the cloud stands at the step in hand
+                            val work = if (statuses[id] == "retry") app.ocmobile.ui.components.Work.Wait else workKind(chat.messages.lastOrNull())
+                            val planning = busy && planFresh(chat) && chat.todos.count { it.status != "cancelled" } >= 2
+                            if (planning) app.ocmobile.ui.components.PlanList(chat.todos, work, Modifier.padding(top = 6.dp, bottom = 10.dp))
+                            else if (busy) app.ocmobile.ui.components.ThinkingIndicator(
+                                work,
                                 Modifier.padding(vertical = 4.dp),
                             )
                             // while the agent works you can go play with the mascot
@@ -639,10 +645,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 ComposerChips(dir, git = !Graph.devices.isRemote) { showGit = true }
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not
-            val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
+            val fresh = planFresh(chat)
             // OpenCode keeps the todo list when you go back to an earlier message: a plan no shown message wrote is gone
             val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            if (myQuestion == null && myPerm == null && planned) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // while it works the plan stands in the chat itself (PlanList): not twice
+            if (myQuestion == null && myPerm == null && planned && !(busy && fresh)) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
             // the "report a bug" chat: once the agent has written the issue, one tap opens it on GitHub
             if (myQuestion == null && myPerm == null && dir?.trimEnd('/') == app.ocmobile.data.BugReport.CHAT_DIR) {
                 val written by androidx.compose.runtime.produceState<Pair<String, String>?>(null) {
@@ -689,8 +696,21 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     }
                 }
             } else Box(Modifier.bottomBarPadding()) {
+                // the work is done: the cloud offers what could come next, one tap sends it
+                val lastReply = chat.messages.lastOrNull()?.takeIf { !it.info.isUser && it.info.time.completed != null && it.info.error == null }
+                val steps = remember(lastReply?.id, lastReply?.parts?.size, lastReply?.info?.time?.completed) {
+                    lastReply?.let { r -> app.ocmobile.ui.components.NextSteps.of(r.parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }) }.orEmpty()
+                }
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
+                    suggestions = if (Graph.prefs.nextSteps && editing == null) steps else emptyList(),
+                    onSuggest = { t ->
+                        stick = true; sendingNow = true
+                        Graph.scope.launch {
+                            runCatching { hub.send(ctx, id, t, emptyList()) }.onFailure { if (it !is app.ocmobile.data.MegaSearch.Cancelled) hub.toasts.tryEmit(it.message ?: "Send failed") }
+                            sendingNow = false
+                        }
+                    },
                     placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else if (Oc.look.id == "claude") "Reply or hold to talk" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
                     dashed = incognito, floating = true,
                     onSend = {
@@ -722,8 +742,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
 
     app.ocmobile.ui.components.SelectionBarHost(
-        selBar,
-        onReply = { t -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text },
+        selBar, roof = 76.dp, floor = 96.dp,
+        onReply = quoteIt,
         onRead = { t -> Speaker.toggle(ctx, t) },
     )
     }
@@ -749,7 +769,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             onQuote = { t -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text },
         )
     }
-    selectText?.let { SelectTextSheet(it) { selectText = null } }
+    selectText?.let { SelectTextSheet(it, onReply = { t -> selectText = null; quoteIt(t) }, onRead = { t -> Speaker.toggle(ctx, t) }) { selectText = null } }
     rewindAsk?.let { (m, isEdit) ->
         val lines = remember(m.id) { app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), isEdit) }
         app.ocmobile.ui.components.OcDialog(if (isEdit) "Edit an earlier message?" else "Undo from here?", { rewindAsk = null }, if (isEdit) "Edit" else "Undo", {
@@ -895,6 +915,7 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
             if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = !vpn)
             else app.ocmobile.ui.components.NoticeButton("Connect provider", { nav.push(app.ocmobile.ui.Route.Providers) }, primary = true)
             r.link?.let { l -> app.ocmobile.ui.components.NoticeButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.openIn(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
+            app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
             app.ocmobile.ui.components.NoticeButton("Stop", onStop, danger = true)
         },
     )
@@ -1053,3 +1074,7 @@ private class LivePadding(private val top: androidx.compose.ui.unit.Dp, private 
     override fun calculateLeftPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
     override fun calculateRightPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
 }
+
+/** The plan was written after the last message of yours: it is this reply's, done or not. */
+private fun planFresh(chat: app.ocmobile.data.Chat): Boolean =
+    chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }

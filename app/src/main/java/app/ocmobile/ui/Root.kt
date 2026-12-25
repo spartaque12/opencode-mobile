@@ -595,6 +595,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Connectors -> ConnectorsScreen(nav)
         Route.Agents -> AgentsScreen(nav)
         Route.Skills -> SkillsScreen(nav)
+        Route.Widgets -> app.ocmobile.ui.screens.WidgetsScreen(nav)
         is Route.SkillEdit -> app.ocmobile.ui.screens.SkillEditScreen(r.name, nav)
         Route.Server -> ServerScreen(nav)
         Route.ConfigEditor -> ConfigEditorScreen(nav)
@@ -677,7 +678,10 @@ private fun ServerBanner(rt: RuntimeState) {
     // For a remote device the local server's state doesn't matter; what matters is whether we can reach it.
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val phantom = rt is RuntimeState.Crashed && Graph.runtime.recentCrashes >= 2 && Graph.runtime.androidKillsChildren()
-    val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
+    // a normal start is over in a moment and nothing waits for it: the banner is for a long one
+    var long by remember { mutableStateOf(false) }
+    LaunchedEffect(rt is RuntimeState.Starting) { long = false; if (rt is RuntimeState.Starting) { delay(4_000); long = true } }
+    val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting && long || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
         // drops in from under the top bar and goes back up there
         AnimatedVisibility(
@@ -734,6 +738,14 @@ private fun CrashOfferHost() {
     var error by remember { mutableStateOf(app.ocmobile.data.BugReport.unseenCrash()) }
     val e = error ?: return
     val close = { app.ocmobile.data.BugReport.crashOffered(); error = null }
+    // a newer version may already have the fix: that helps now, a report about the old one doesn't
+    val upd by app.ocmobile.data.Updater.state.collectAsState()
+    if (upd is app.ocmobile.data.Updater.State.Available) {
+        app.ocmobile.ui.components.OcDialog("cl0udly closed unexpectedly", { close() }, "Update", { app.ocmobile.ui.components.UpdateUi.open.value = true; close() }, dismissText = "Not now") {
+            Txt("There is a newer version, and it may already have the fix.", size = 15.sp, color = Oc.c.textDim, lineHeight = 21.sp)
+        }
+        return
+    }
     app.ocmobile.ui.components.OcDialog("cl0udly closed unexpectedly", { close() }, "Send report", {
         // "java.lang.IllegalStateException: text" → "Crash: IllegalStateException: text"
         val title = (e.substringBefore(':').substringAfterLast('.') + e.substringAfter(':', "").let { if (it.isBlank()) "" else ":$it" }).take(90)

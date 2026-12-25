@@ -2343,3 +2343,77 @@ Nothing printed	没有输出
 Show all	显示全部
 Show	显示
 updated the plan	更新了计划
+Empty answer from the server	服务器返回了空响应
+The server is taking too long to answer	服务器响应时间过长
+Suggest what to do next	建议下一步
+In the input, when a piece of work is done	一项工作完成后，显示在输入框里
+Turn on Autostart for cl0udly, or this phone stops it in the background	请为 cl0udly 开启自启动，否则手机会在后台将其停止
+Autostart	自启动
+This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	这款手机有自己的后台限制开关，请为 cl0udly 打开它
+This phone stops apps by itself. Turn the switch on for cl0udly	这款手机会自行停止应用，请为 cl0udly 打开开关
+Reload	重新加载
+Publish on the web	发布到网上
+Something broke on this page	此页面出错了
+The page shows an error, fix it:	页面出现错误，请修复：
+This week	本周
+Game	游戏
+Page	网页
+Select words	选择
+Listen	朗读
+Everything	全选
+What to do next	下一步做什么
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	完成后，小云会坐在输入框上，提出下一步。点箭头发送，点小云换一个，也可以自己输入
+Games and pages in the chat	聊天里的游戏和网页
+A picture, the name and one button: Play or Open	一张图、名称和一个按钮：开始玩或打开
+A new preview	全新预览
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	网页占满整个屏幕。出错时点一下，就让智能体修复
+Replies start on more phones	更多手机能正常回复
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	首次加载中断后会自行恢复，小米、Infinix 等手机有按钮直达自启动页面
+The plan in the chat	聊天里的计划
+While the agent works you see what is done, what it is on and what is left	智能体工作时，能看到已完成、正在做和剩下的步骤
+Shorter menus	更短的菜单
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	消息上复制、选择、分享并排，少用的放在更多里。聊天按天分组并显示时间
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	回复一直不开始、游戏显示黑屏、选中文字的工具栏盖住半个屏幕、回复和朗读会清掉已复制的内容、首次启动要等 30 MB 下载
+OpenCode's settings had a mistake. It's fixed, the server starts again	OpenCode 的设置有误，已修复，服务器正在重新启动
+A helper's file was broken. It's set aside, the server starts again	某个助手的文件已损坏，已移到一旁，服务器正在重新启动
+The chat database was damaged. The server starts with a new one, the old one is kept	聊天数据库已损坏。服务器将使用新的数据库启动，旧的已保留
+The phone ran out of space. Download caches are cleared, the server starts again	手机空间已满。下载缓存已清理，服务器正在重新启动
+There is a newer version, and it may already have the fix.	有更新的版本，其中可能已经修复了这个问题。
+The model isn't answering, switched to GitHub Copilot	模型没有响应，已切换到 GitHub Copilot
+It fixes itself	自动修复
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	设置出错、文件损坏或空间不足导致服务器停止时，cl0udly 会找出原因、修复并重新启动。聊天和文件都会保留
+Free models step in for each other	免费模型互相接替
+When one runs out or doesn't answer, the next one goes on from the same place	当一个模型额度用完或没有响应时，下一个会从同一处继续
+Ask it to add things	让它添加功能
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	“添加这个连接器”、“为此做一个命令”、“缺少模型”：智能体会在聊天中设置好，从下一条消息起即可使用
+OpenCode Go in one sign-in	一次登录 OpenCode Go
+Go and Zen in Providers open the guided sign-in, and one key turns on both	在提供商中点击 Go 或 Zen 会打开引导登录，一个密钥同时启用两者
+A crash while the server was still starting. If the app does close, it opens again by itself	服务器启动过程中的崩溃。如果应用仍然关闭，它会自动重新打开
+Starts faster	启动更快
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	打开应用即可看到聊天和模型，服务器也更快就绪。启动卡住会在一分钟内被发现
+Add to home screen	添加到主屏幕
+Ask cl0udly for a widget	向 cl0udly 要一个小组件
+Ask for a widget	要一个小组件
+Change my widget	修改我的小组件
+Delete this widget?	删除这个小组件？
+Hold an empty spot on your home screen, tap Widgets and pick cl0udly there	长按主屏幕空白处，点“小组件”，然后选择 cl0udly
+Home screen widget	主屏幕小组件
+If it is on your home screen, its spot there becomes empty.	如果它在主屏幕上，那里的位置会变空。
+Make me a home screen widget: 	给我做一个主屏幕小组件：
+Making the widget	正在制作小组件
+No widgets yet	还没有小组件
+On the home screen	已在主屏幕
+Say what you want on your home screen: the weather, a habit to tick off, days until something. The agent makes it.	说说你想在主屏幕上看到什么：天气、打卡习惯、倒数日。智能体来做。
+The agent makes them for your home screen	智能体为你的主屏幕制作
+This widget was deleted	这个小组件已删除
+Widgets	小组件
+Widgets for your home screen	主屏幕小组件
+Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen. They have settings, and come in packs	说出你想看到的内容，智能体就会做出来：打卡习惯、天气、倒数日。点一下就能放到主屏幕。它们有设置，还可以成套制作
+Add all	全部添加
+Change it in a chat	在聊天中修改
+Ask for a pack	要一套小组件
+Make me a pack of home screen widgets in one style: 	给我做一套风格统一的主屏幕小组件：
+Show another widget here	在这里显示另一个小组件
+Widget	小组件
+Open cl0udly	打开 cl0udly
+Your widgets	你的小组件

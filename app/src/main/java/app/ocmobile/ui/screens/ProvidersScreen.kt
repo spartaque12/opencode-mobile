@@ -122,7 +122,14 @@ fun ProvidersScreen(nav: Nav) {
         }
     }
 
-    suspend fun load() { all = runCatching { Graph.api.allProviders().all }.getOrDefault(emptyList()); loading = false }
+    // a server still starting refuses the first tries: an empty list here read as "no providers at all" (#43)
+    suspend fun load() {
+        while (true) {
+            runCatching { Graph.api.allProviders().all }.onSuccess { all = it; loading = false; return }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            kotlinx.coroutines.delay(2_000)
+        }
+    }
     LaunchedEffect(Unit) { load() }
 
     val shown = connected.filter { it.id !in gone }
@@ -165,7 +172,10 @@ fun ProvidersScreen(nav: Nav) {
             item {
                 SettingsGroup {
                     available.take(60).forEach { p ->
-                        SettingsRow(p.name.ifBlank { p.id }, subtitle = p.id, leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, chevron = true, onClick = { connect = p })
+                        SettingsRow(p.name.ifBlank { p.id }, subtitle = p.id, leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, chevron = true, onClick = {
+                            // one console key opens both, and the guided sign-in saves it for both (#47)
+                            if ((p.id == "opencode" || p.id == "opencode-go") && !Graph.devices.isRemote) nav.push(app.ocmobile.ui.Route.ConsoleLogin("")) else connect = p
+                        })
                     }
                 }
             }

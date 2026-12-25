@@ -212,3 +212,8 @@ loaded (\d+) skills	взял скиллы: $1
 Thought for (\d+) s	Думал $1 с
 Exit code (-?\d+)	Код выхода $1
 Preview (.+\..+)	Просмотр $1
+Open (localhost:\d+)	Открыть $1
+The model isn't answering, switched to (.+)	Модель не отвечает, переключил на $1
+Updates every (\d+) h	Обновляется раз в $1 ч
+Updates every (\d+) min	Обновляется раз в $1 мин
+Widgets in the pack: (\d+)	Виджетов в паке: $1

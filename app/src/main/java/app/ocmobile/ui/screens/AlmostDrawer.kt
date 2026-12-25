@@ -249,7 +249,10 @@ private fun ChatLine(s: Session, status: String?, nav: Nav, close: () -> Unit, m
             }
         }
         val done = s.id in Graph.chats.doneUnseen.collectAsState().value
-        if (Graph.prefs.drawerStatus && (needs || status != null || done)) {
+        if (!(Graph.prefs.drawerStatus && (needs || status != null || done))) {
+            Spacer(Modifier.width(12.dp))
+            Txt(app.ocmobile.ui.components.whenShort(s.time.updated.takeIf { it > 0 } ?: s.time.created), size = 13.sp, color = c.textDim, maxLines = 1, raw = true)
+        } else {
             Spacer(Modifier.width(12.dp))
             if (needs) Box(Modifier.size(9.dp).clip(CircleShape).background(c.text))
             else WorkDot(working = status != null && !done, size = 9.dp)

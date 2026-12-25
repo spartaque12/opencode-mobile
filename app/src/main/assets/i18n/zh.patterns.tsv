@@ -214,3 +214,8 @@ loaded (\d+) skills	加载了 $1 个技能
 Thought for (\d+) s	思考了 $1 秒
 Exit code (-?\d+)	退出码 $1
 Preview (.+\..+)	预览 $1
+Open (localhost:\d+)	打开 $1
+The model isn't answering, switched to (.+)	模型没有响应，已切换到 $1
+Updates every (\d+) h	每 $1 小时更新
+Updates every (\d+) min	每 $1 分钟更新
+Widgets in the pack: (\d+)	套装中的小组件：$1

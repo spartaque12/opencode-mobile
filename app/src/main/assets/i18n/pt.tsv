@@ -2343,3 +2343,77 @@ Nothing printed	Nada foi exibido
 Show all	Mostrar tudo
 Show	Mostrar
 updated the plan	atualizou o plano
+Empty answer from the server	Resposta vazia do servidor
+The server is taking too long to answer	O servidor está demorando demais para responder
+Suggest what to do next	Sugerir o próximo passo
+In the input, when a piece of work is done	No campo de texto, quando um trabalho termina
+Turn on Autostart for cl0udly, or this phone stops it in the background	Ative o início automático do cl0udly, ou o celular vai pará-lo em segundo plano
+Autostart	Início automático
+This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly	Este celular tem uma chave própria que para apps em segundo plano. Ative-a para o cl0udly
+This phone stops apps by itself. Turn the switch on for cl0udly	Este celular para apps sozinho. Ative a chave para o cl0udly
+Reload	Recarregar
+Publish on the web	Publicar na web
+Something broke on this page	Algo quebrou nesta página
+The page shows an error, fix it:	A página mostra um erro, corrija:
+This week	Esta semana
+Game	Jogo
+Page	Página
+Select words	Selecionar
+Listen	Ouvir
+Everything	Tudo
+What to do next	O que fazer agora
+When the work is done, the cloud sits on the input and offers the next step. The arrow sends it, a tap on the cloud shows another, or just type your own	Quando o trabalho termina, a nuvem senta no campo de texto e sugere o próximo passo. A seta envia, um toque na nuvem mostra outro, ou escreva o seu
+Games and pages in the chat	Jogos e páginas no chat
+A picture, the name and one button: Play or Open	Uma imagem, o nome e um botão: Jogar ou Abrir
+A new preview	Nova prévia
+The page takes the whole screen. When something breaks on it, one tap asks the agent to fix it	A página ocupa a tela inteira. Se algo quebrar nela, um toque pede ao agente para corrigir
+Replies start on more phones	Respostas em mais celulares
+A first load that was cut off heals itself, and Xiaomi, Infinix and others get a button to their Autostart page	Um primeiro carregamento interrompido se recupera sozinho, e Xiaomi, Infinix e outros ganham um botão para a página de início automático
+The plan in the chat	O plano no chat
+While the agent works you see what is done, what it is on and what is left	Enquanto o agente trabalha, você vê o que está pronto, o que ele faz agora e o que falta
+Shorter menus	Menus mais curtos
+Copy, select and share side by side on a message, the rare things under More. Chats show their time and go by days	Copiar, selecionar e compartilhar lado a lado na mensagem, o resto em Mais. Os chats mostram a hora e vão por dias
+Replies that never started, a black screen instead of a game, a bar over selected text that covered half the screen, Reply and Read aloud wiping what you had copied, the first start waiting for a 30 MB download	Respostas que nunca começavam, tela preta no lugar de um jogo, uma barra sobre o texto selecionado que cobria meia tela, Responder e Ler em voz alta apagando o que você copiou, o primeiro início esperando um download de 30 MB
+OpenCode's settings had a mistake. It's fixed, the server starts again	As configurações do OpenCode tinham um erro. Foi corrigido, o servidor está reiniciando
+A helper's file was broken. It's set aside, the server starts again	O arquivo de um ajudante estava com defeito. Foi separado, o servidor está reiniciando
+The chat database was damaged. The server starts with a new one, the old one is kept	O banco de dados das conversas estava danificado. O servidor começa com um novo, o antigo foi guardado
+The phone ran out of space. Download caches are cleared, the server starts again	O celular ficou sem espaço. O cache de downloads foi limpo, o servidor está reiniciando
+There is a newer version, and it may already have the fix.	Há uma versão mais nova, e ela talvez já tenha a correção.
+The model isn't answering, switched to GitHub Copilot	O modelo não está respondendo, mudei para o GitHub Copilot
+It fixes itself	Ele se conserta sozinho
+When a mistake in the settings, a broken file or a full phone stops the server, cl0udly finds the cause, repairs it and starts again. Your chats and files stay	Quando um erro nas configurações, um arquivo com defeito ou a falta de espaço para o servidor, o cl0udly acha a causa, conserta e inicia de novo. Suas conversas e arquivos ficam
+Free models step in for each other	Modelos gratuitos se revezam
+When one runs out or doesn't answer, the next one goes on from the same place	Quando um chega ao limite ou não responde, o próximo continua do mesmo ponto
+Ask it to add things	Peça para adicionar
+"Add this connector", "make me a command for this", "the model is missing": the agent sets it up in the chat, and it works from the next message	"Adicione este conector", "crie um comando para isso", "falta o modelo": o agente configura na conversa, e já funciona na próxima mensagem
+OpenCode Go in one sign-in	OpenCode Go em um só login
+Go and Zen in Providers open the guided sign-in, and one key turns on both	Go e Zen em Provedores abrem o login guiado, e uma chave ativa os dois
+A crash while the server was still starting. If the app does close, it opens again by itself	Uma falha enquanto o servidor ainda iniciava. Se o app fechar mesmo assim, ele abre de novo sozinho
+Starts faster	Inicia mais rápido
+Your chats and models are there as soon as the app opens, and the server is ready sooner. A start that hangs is caught within a minute	Suas conversas e modelos aparecem assim que o app abre, e o servidor fica pronto antes. Um início travado é percebido em um minuto
+Add to home screen	Pôr na tela inicial
+Ask cl0udly for a widget	Peça um widget ao cl0udly
+Ask for a widget	Pedir um widget
+Change my widget	Mude meu widget
+Delete this widget?	Excluir este widget?
+Hold an empty spot on your home screen, tap Widgets and pick cl0udly there	Segure um espaço vazio na tela inicial, toque em Widgets e escolha o cl0udly
+Home screen widget	Widget da tela inicial
+If it is on your home screen, its spot there becomes empty.	Se ele estiver na tela inicial, o lugar dele lá fica vazio.
+Make me a home screen widget: 	Faça um widget para minha tela inicial: 
+Making the widget	Fazendo o widget
+No widgets yet	Nenhum widget ainda
+On the home screen	Na tela inicial
+Say what you want on your home screen: the weather, a habit to tick off, days until something. The agent makes it.	Diga o que quer na tela inicial: o tempo, um hábito para marcar, dias até uma data. O agente faz.
+The agent makes them for your home screen	O agente faz widgets para sua tela inicial
+This widget was deleted	Este widget foi excluído
+Widgets	Widgets
+Widgets for your home screen	Widgets para a tela inicial
+Say what you want to see there, and the agent makes it: a habit to tick off, the weather, days until something. One tap puts it on the home screen. They have settings, and come in packs	Diga o que quer ver lá e o agente faz: um hábito para marcar, o tempo, dias até uma data. Um toque coloca na tela inicial. Eles têm ajustes e vêm em pacotes
+Add all	Adicionar todos
+Change it in a chat	Mudar em uma conversa
+Ask for a pack	Pedir um pacote
+Make me a pack of home screen widgets in one style: 	Faça um pacote de widgets para a tela inicial no mesmo estilo: 
+Show another widget here	Mostrar outro widget aqui
+Widget	Widget
+Open cl0udly	Abrir o cl0udly
+Your widgets	Seus widgets

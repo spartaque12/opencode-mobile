@@ -60,7 +60,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.layout.onSizeChanged
 
-class FloatItem(val label: String, val icon: ImageVector? = null, val danger: Boolean = false, val selected: Boolean = false, val dividerAbove: Boolean = false, val act: () -> Unit)
+/** [more]: tapping the row shows these in its place instead of doing something. */
+class FloatItem(val label: String, val icon: ImageVector? = null, val danger: Boolean = false, val selected: Boolean = false, val dividerAbove: Boolean = false, val more: List<FloatItem>? = null, val act: () -> Unit = {})
 
 /** Where the last menu was opened from (window coordinates), so it can float right next to it. */
 object MenuAnchor {
@@ -109,10 +110,12 @@ fun Modifier.longPressAnchored(onLong: () -> Unit): Modifier = composed {
 /**
  * A card floating next to what opened it, like the chat's ⋯ menu: the chat shows a little through it.
  * Opens below the anchor, or above when there's no room below; [alignEnd] lines it up with the anchor's right edge.
+ * [quick]: up to three things done most often, side by side on top.
  */
 @Composable
-fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = null, anchor: Rect? = null, alignEnd: Boolean = false) {
+fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = null, anchor: Rect? = null, alignEnd: Boolean = false, quick: List<FloatItem> = emptyList()) {
     val c = Oc.c
+    var inside by remember { mutableStateOf<FloatItem?>(null) }
     val at = remember { anchor ?: MenuAnchor.take() }
     val gap = with(LocalDensity.current) { 6.dp.roundToPx() }
     val edge = with(LocalDensity.current) { 10.dp.roundToPx() }
@@ -148,24 +151,47 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
         ) {
             Column(
-                Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(min = 240.dp, max = 320.dp)
+                Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(min = if (items.any { it.more != null }) 304.dp else 240.dp, max = 320.dp)
                     // as wide as the longest item needs ("Копировать как Markdown" was cut at a fixed 260 dp)
                     .clip(shape).background(c.surface)
                     .border(1.dp, c.border, shape).padding(vertical = 8.dp),
             ) {
-                if (header != null) {
+                if (header != null && inside == null) {
                     Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 18.sp)
-                    Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
+                    if (quick.isEmpty()) Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
                 }
-                items.forEach { item ->
+                if (quick.isNotEmpty() && inside == null) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                        quick.forEach { q ->
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { close(); q.act() }.padding(horizontal = 6.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                q.icon?.let { Ico(it, tint = c.text, size = 22.dp) }
+                                Spacer(Modifier.height(8.dp))
+                                Txt(q.label, size = 13.sp, color = c.text, maxLines = 1)
+                            }
+                        }
+                    }
+                    Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
+                }
+                inside?.let { from ->
+                    Row(Modifier.fillMaxWidth().clickable { inside = null }.padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Ico(app.ocmobile.ui.theme.Ic.Back, tint = c.textDim, size = 22.dp)
+                        Spacer(Modifier.width(20.dp))
+                        Txt(from.label, size = 17.sp, color = c.textDim, maxLines = 1)
+                    }
+                }
+                (inside?.more ?: items).forEach { item ->
                     val col = if (item.danger) c.danger else c.text
                     if (item.dividerAbove) Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     Row(
-                        Modifier.fillMaxWidth().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().clickable { if (item.more != null) inside = item else { close(); item.act() } }.padding(horizontal = 22.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         item.icon?.let { Ico(it, tint = col, size = 22.dp); Spacer(Modifier.width(20.dp)) }
                         Txt(item.label, Modifier.weight(1f), size = 17.sp, color = col, maxLines = 1)
+                        if (item.more != null) Ico(app.ocmobile.ui.theme.Ic.ChevronRight, tint = c.textDim, size = 18.dp)
                         if (item.selected) Ico(app.ocmobile.ui.theme.Ic.Check, tint = c.text, size = 20.dp)
                     }
                 }

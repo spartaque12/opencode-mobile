@@ -121,8 +121,23 @@ object PhoneBridge {
             put("type", "remote"); put("url", url); put("enabled", on)
             putJsonObject("headers") { put("Authorization", "Bearer $token") }
         }
-        runCatching { Graph.api.patchGlobalConfig(buildJsonObject { putJsonObject("mcp") { put(NAME, block) } }) }
+        if (!Graph.api.patchWhenQuiet(buildJsonObject { putJsonObject("mcp") { put(NAME, block) } })) return
         runCatching { if (on) Graph.api.mcpConnect(NAME) else Graph.api.mcpDisconnect(NAME) }
+    }
+
+    /**
+     * A fresh install: the phone tools are in the config before the server first reads it. Added after, they made it
+     * reload in its first seconds, right when the first message goes out.
+     */
+    fun seedConfig() {
+        runCatching {
+            val f = Graph.paths.host("/root/.config/opencode/opencode.jsonc")
+            if (f.exists() || File(f.parentFile, "opencode.json").exists() || !Graph.prefs.phoneTools) return
+            f.parentFile?.mkdirs()
+            f.writeText(org.json.JSONObject().put("\$schema", "https://opencode.ai/config.json").put("mcp", org.json.JSONObject().put(NAME,
+                org.json.JSONObject().put("type", "remote").put("url", "http://127.0.0.1:$PORT/mcp").put("enabled", true)
+                    .put("headers", org.json.JSONObject().put("Authorization", "Bearer $token")))).toString(2))
+        }
     }
 
     // ---------- HTTP ----------
@@ -218,7 +233,7 @@ object PhoneBridge {
                 put("protocolVersion", params["protocolVersion"] ?: JsonPrimitive("2025-03-26"))
                 putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
                 putJsonObject("serverInfo") { put("name", "opencode-mobile-phone"); put("version", "1.0") }
-                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site; and for the settings of cl0udly, the app they talk to you in.")
+                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site; to put a widget on the home screen; and for the settings of cl0udly, the app they talk to you in.")
             })
             "ping" -> rpcResult(id, JsonObject(emptyMap()))
             "tools/list" -> rpcResult(id, buildJsonObject {
@@ -308,6 +323,13 @@ object PhoneBridge {
                 Graph.chats.openRequest.value = "route:preview:$url"
                 "The preview is open in the app."
             },
+            Tool(Widgets.TOOL, Widgets.TITLE, "Make or update a widget for the phone's home screen: any idea, drawn by a web page you write. Read the home-widget skill first. Write the page to /root/widgets/<name>/index.html, then call this. The user gets it in the chat with a button that puts it on the home screen. To change a widget, edit its file and call this again with the same path: it changes on the home screen by itself. Find widgets from other chats with home_widgets.",
+                schema(listOf("path", "title"), "path" to ("string" to "Absolute path of the .html file"), "title" to ("string" to "Its name for the user, two or three words"),
+                    "size" to ("string" to "small (2x2 cells), wide (4x2, the default) or large (4x4)"), "refresh_minutes" to ("integer" to "Draw it again this often, 15 at least; 0 (the default) when nothing on it changes by itself"),
+                    "pack" to ("string" to "Only for a set of widgets made together: the set's name, the same for each"))) { a ->
+                Widgets.make(a.s("path") ?: error("path is required"), a.s("title").orEmpty(), a.s("size"), a.i("refresh_minutes"), a.s("pack"))
+            },
+            Tool(Widgets.LIST, "Your widgets", "List the home screen widgets made so far: name, path of the page, size, pack, settings. Call it first when the user wants a widget changed.", schema()) { Widgets.describe() },
             Tool("share", "Share", "Open Android's share sheet with text so the user can send it to any app (Telegram, mail…).",
                 schema(listOf("text"), "text" to ("string" to "Text to share"))) { a ->
                 needOpen()

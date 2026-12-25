@@ -56,4 +56,16 @@ class DownloaderTest {
         Downloader.fetch(url, f, sha) { _, _ -> }
         assertArrayEquals(data, f.readBytes())
     }
+
+    @Test fun aClosedSourceGivesWayToTheNext() = serve(drops = 0, cut = 0) { url, _ ->
+        val f = target()
+        val sum = "sha512-" + java.util.Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512").digest(data))
+        Downloader.fetchAny(listOf(Downloader.Source(url.replace("/f", "/closed"), sha), Downloader.Source("http://127.0.0.1:1/f", sha), Downloader.Source(url, sum)), f) { _, _ -> }
+        assertArrayEquals(data, f.readBytes())
+        assertEquals("no pieces left", emptyList<String>(), f.parentFile!!.list()!!.filter { it.startsWith(f.name + ".") })
+    }
+
+    @Test(expected = Exception::class) fun aWrongFileIsRefusedFromEverySource() = serve(drops = 0, cut = 0) { url, _ ->
+        Downloader.fetchAny(listOf(Downloader.Source(url, "00"), Downloader.Source(url, "sha512-AA==")), target()) { _, _ -> }
+    }
 }

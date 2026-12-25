@@ -218,7 +218,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(14.dp)
         else -> Modifier.fillMaxWidth().padding(horizontal = 20.dp)
     }
-    val textAll = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
+    val textAll = app.ocmobile.ui.components.NextSteps.strip(parts.filter { it.type == "text" }.joinToString("\n\n") { it.text })
     val boxed = look.reply != "plain"
     @Composable fun Actions() {
         // the buttons under a reply slide out smoothly instead of jerking the chat when the reply ends
@@ -251,7 +251,9 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             }
             if (Graph.prefs.replyFiles) {
                 val files = remember(m.parts.size, info.time.completed) { changedFiles(m.parts) }
-                if (files.isNotEmpty()) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
+                // one page made: its card in the reply says it all, a button with the same file under it repeats it
+                val carded = files.size == 1 && files[0].endsWith(".html", true) && remember(files) { app.ocmobile.ui.components.OutFiles.host(files[0])?.isFile == true }
+                if (files.isNotEmpty() && !carded) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
             }
             if (last) Txt((if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode") + " can make mistakes. Check important changes.", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
         } }
@@ -278,6 +280,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         segments.forEachIndexed { si, seg ->
           // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
           androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
+            if (app.ocmobile.ui.components.isWidget(seg[0])) { app.ocmobile.ui.components.WidgetPart(seg); return@SoftIn }
             if (app.ocmobile.ui.components.isAppRow(seg[0])) { app.ocmobile.ui.components.AppSettingsCard(seg); return@SoftIn }
             if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
@@ -302,7 +305,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         val outFiles = remember(parts.size, parts.lastOrNull()?.text?.length, info.time.completed) {
             app.ocmobile.ui.components.OutFiles.find(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
-        if (outFiles.isNotEmpty()) app.ocmobile.ui.components.FileCards(outFiles)
+        if (outFiles.isNotEmpty()) app.ocmobile.ui.components.FileCards(outFiles, info.sessionID, ready = info.time.completed != null)
         val remoteFiles = remember(parts.size, info.time.completed) {
             if (info.time.completed == null) emptyList() else app.ocmobile.ui.components.OutFiles.findRemote(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
@@ -507,7 +510,7 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
 /** A step is a thought or a tool call (except questions: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p)
+    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p) && !app.ocmobile.ui.components.isWidget(p)
     else -> false
 }
 
@@ -522,7 +525,17 @@ private fun segment(parts: List<Part>): List<List<Part>> {
     val out = ArrayList<List<Part>>()
     var cur = ArrayList<Part>()
     var rows: ArrayList<Part>? = null // settings the agent changed one after another share a card
+    // a widget made again in the same reply (the agent put something right) is one card, the last
+    val widgets = parts.filter { app.ocmobile.ui.components.isWidget(it) }.associateBy { app.ocmobile.ui.components.widgetPath(it) }.values
     for (p in parts) {
+        if (app.ocmobile.ui.components.isWidget(p)) {
+            if (p !in widgets) continue
+            if (cur.isNotEmpty()) { out.add(cur); cur = ArrayList() }
+            // a pack is one card, where its last widget was made
+            val set = app.ocmobile.ui.components.widgetPack(p).takeIf { it.isNotBlank() }?.let { n -> widgets.filter { app.ocmobile.ui.components.widgetPack(it) == n } } ?: listOf(p)
+            if (set.last() === p) out.add(set)
+            continue
+        }
         // service parts (step start/end, snapshots, patch summary) are invisible and must not break a group
         if (p.type in setOf("step-start", "step-finish", "snapshot", "patch") || (p.type == "text" && p.text.isBlank())) continue
         if (app.ocmobile.ui.components.isAppRow(p)) {

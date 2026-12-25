@@ -260,7 +260,7 @@ fun ServerScreen(nav: Nav) {
                     var on by remember { mutableStateOf(prefs.undoHistory) }
                     OcSwitch(on) { v ->
                         on = v; prefs.undoHistory = v
-                        scope.launch { runCatching { Graph.api.patchGlobalConfig(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
+                        scope.launch { runCatching { Graph.api.patchWhenQuiet(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
                     }
                 })
                 SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
@@ -288,6 +288,7 @@ fun ServerScreen(nav: Nav) {
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
                     ctx.openIn(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
+                if (remember { app.ocmobile.runtime.Vendor.has(ctx) }) SettingsRow("Autostart", subtitle = "This phone has a switch of its own that stops apps in the background. Turn it on for cl0udly", icon = Ic.Zap, onClick = { prefs.autostartAsked = true; app.ocmobile.runtime.Vendor.open(ctx) })
                 SettingsRow("Reset environment", subtitle = "Deletes Ubuntu and everything inside it", icon = Ic.Trash, titleColor = c.danger, onClick = { reset = true })
             }
             Txt(

@@ -88,6 +88,8 @@ class Prefs(ctx: Context) {
     var tabsInChat by bool("tabs_in_chat", false)         // false: a chat takes the whole screen
     var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
     var plusStyle by str("plus_style", "popover")         // popover | sheet
+    var autostartAsked by bool("autostart_asked", false)  // the maker's own Autostart page was opened (Vendor)
+    var nextSteps by bool("next_steps", true)             // the cloud offers what to do next after finished work
     var replyFiles by bool("reply_files", true)           // "Files, 3" under a reply that changed files
     var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat
     var micHold by bool("mic_hold", true)                 // hold the mic to dictate, let go to insert

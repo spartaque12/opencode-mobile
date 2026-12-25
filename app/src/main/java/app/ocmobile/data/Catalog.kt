@@ -6,6 +6,7 @@ import app.ocmobile.api.EventHub
 import app.ocmobile.api.ModelInfo
 import app.ocmobile.api.OpenCodeApi
 import app.ocmobile.api.ProviderInfo
+import app.ocmobile.api.ProvidersResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -19,6 +20,11 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     private var defaults: Map<String, String> = emptyMap()
 
     fun start() {
+        // the models of the last time are there at once; the server's own list replaces them when it is up
+        Graph.scope.launch {
+            val r = StartCache.providers() ?: return@launch
+            if (providers.value.isEmpty() && !Graph.devices.isRemote) { providers.value = r.providers; defaults = r.default; loaded.value = true }
+        }
         Graph.scope.launch { events.generation.collect { if (it > 0) refresh() } }
     }
 
@@ -32,6 +38,7 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
                 providers.value = list
                 defaults = r.default
                 loaded.value = true
+                if (!Graph.devices.isRemote) StartCache.keep(ProvidersResponse(list, r.default))
             }
         }.onFailure { retryEmpty() } // the server not answering yet: same, try again shortly
         runCatching { agents.value = api.agents().filter { !it.hidden && it.mode != "subagent" } }

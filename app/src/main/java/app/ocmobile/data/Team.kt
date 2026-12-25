@@ -164,6 +164,8 @@ object Team {
             })
         }
         // shared config: chats and projects live in different folders, helpers are needed in all of them
+        // another chat is answering: a reload would cut it off, the lineup goes in with the next message
+        if (!force && Graph.chats.statuses.value.isNotEmpty()) return
         if (runCatching { Graph.api.patchGlobalConfig(patch) }.isSuccess) synced = key
     }
 
