@@ -6,7 +6,7 @@ on:
       ref:
         description: "Branch or tag to build"
         required: true
-        default: "v0.0.4-beta-3-root"
+        default: "v0.0.4-beta-6-root"
 
 permissions:
   contents: write
