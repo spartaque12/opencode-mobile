@@ -31,7 +31,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,6 +84,9 @@ import app.ocmobile.ui.components.longPressAnchored
 import app.ocmobile.ui.components.anchorTo
 import app.ocmobile.ui.components.Spinner
 import app.ocmobile.ui.components.Txt
+import app.ocmobile.ui.EnterKeyMode
+import app.ocmobile.ui.enterKeyModeFromPref
+import app.ocmobile.ui.enterShouldSend
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.launch
@@ -750,6 +762,17 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     val (dict, startDict) = app.ocmobile.ui.components.rememberDictation()
     fun takeDictation() { val t = dict.finish(); if (t.isNotBlank()) custom[page].value = listOf(custom[page].value.trim(), t).filter { it.isNotEmpty() }.joinToString(" ") }
     var writing by remember(q.id) { mutableStateOf(false) }
+    val enterMode = enterKeyModeFromPref(Graph.prefs.enterKeyModeValue)
+    val imeView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(enterMode, writing) {
+        if (writing) runCatching { imeView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).restartInput(imeView) }
+    }
+    val answerKbOptions = if (enterMode == EnterKeyMode.Always) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default
+    fun answerReady() = custom[page].value.isNotBlank() || (item.multiple && picked[page].isNotEmpty())
+    fun answerEnter() { if (answerReady()) next() }
+    val answerKbActions = if (enterMode == EnterKeyMode.Always) KeyboardActions(onSend = {
+        if (enterKeyModeFromPref(Graph.prefs.enterKeyModeValue) == EnterKeyMode.Always) answerEnter()
+    }) else KeyboardActions.Default
 
     // like the Claude app: a big question, numbered answers with their hints under them, then "Something else", a mic and Skip
     Column(
@@ -804,7 +827,17 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
                     custom[page].value, { custom[page].value = it },
                     textStyle = androidx.compose.ui.text.TextStyle(color = c.text, fontSize = 18.sp, fontFamily = Oc.body),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(c.text), maxLines = 4,
-                    modifier = Modifier.weight(1f).onFocusChanged { writing = it.isFocused },
+                    keyboardOptions = answerKbOptions, keyboardActions = answerKbActions,
+                    modifier = Modifier.weight(1f).onFocusChanged { writing = it.isFocused }.onPreviewKeyEvent { event ->
+                        val ne = event.nativeKeyEvent
+                        val software = (ne.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || ne.deviceId == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD
+                        val mode = enterKeyModeFromPref(Graph.prefs.enterKeyModeValue)
+                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter) &&
+                            enterShouldSend(mode, !software, event.isShiftPressed)) {
+                            if (ne.repeatCount == 0) answerEnter()
+                            true
+                        } else false
+                    },
                     decorationBox = { inner -> Box { if (custom[page].value.isEmpty()) Txt(if (live) dict.text.ifBlank { "Listening…" } else "Something else", size = 18.sp, color = c.textDim, maxLines = 2); inner() } },
                 )
                 Spacer(Modifier.width(8.dp))
