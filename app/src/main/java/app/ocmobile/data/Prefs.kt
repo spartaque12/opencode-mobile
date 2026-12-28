@@ -93,6 +93,8 @@ class Prefs(ctx: Context) {
     var nextSteps by bool("next_steps", true)             // the cloud offers what to do next after finished work
     var replyFiles by bool("reply_files", true)           // "Files, 3" under a reply that changed files
     var planPlace by str("plan_place", "chat")            // chat: the whole plan in the chat | line: one line above the input
+    var busySend by str("busy_send", "steer")             // a message sent while it works: steer | queue | stop (BusySend)
+    var queuedTexts by str("queued_texts", "")            // messages waiting for their turn, kept over a restart
     var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat
     var micHold by bool("mic_hold", true)                 // hold the mic to dictate, let go to insert
     var searchProjects by bool("search_projects", true)   // search finds projects too

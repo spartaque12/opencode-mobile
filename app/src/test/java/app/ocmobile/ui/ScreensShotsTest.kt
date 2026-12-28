@@ -60,6 +60,7 @@ import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.OcTheme
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import androidx.compose.ui.graphics.asImageBitmap
@@ -257,6 +258,15 @@ class ScreensShotsTest {
     private fun atWorkLine() { Graph.prefs.planPlace = "line"; atWork() }
     @Test fun atWorkLineDark() = shot("at-work-line-dark", before = ::atWorkLine, then = { compose.onNodeWithText("2/4").assertExists(); compose.onNodeWithText("Оживить диагностику и протокол на JS").assertExists() }) { ChatScreen("ses_1", Nav(), {}) }
     @Test fun atWorkLineLight() = shot("at-work-line-light", "light", ::atWorkLine) { ChatScreen("ses_1", Nav(), {}) }
+    /** Issue #58: typed while it works, with a message already waiting. */
+    private fun atWorkQueue() { Graph.prefs.busySend = "queue"; atWork(); Graph.chats.enqueue("ses_1", "Потом собери всё в один файл и проверь на узком экране телефона", emptyList()) }
+    private fun typeMore() {
+        compose.onNode(hasSetTextAction()).performTextInput("и добавь тёмную тему"); compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Когда закончит").assertExists(); compose.onNodeWithText("Потом собери", substring = true).assertExists()
+    }
+    @Test fun atWorkQueueDark() = shot("at-work-queue-dark", before = ::atWorkQueue, then = ::typeMore) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun atWorkQueueLight() = shot("at-work-queue-light", "light", ::atWorkQueue, ::typeMore) { ChatScreen("ses_1", Nav(), {}) }
+    @Test fun atWorkQueueHeld() = shot("at-work-queue-held", "light", { atWorkQueue(); Graph.scope.launch { Graph.chats.stop("ses_1") } }, { compose.onNodeWithText("Отправить сейчас").assertExists() }) { ChatScreen("ses_1", Nav(), {}) }
     @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun layoutLight() = shot("layout-light", "light") { app.ocmobile.ui.screens.LayoutScreen(Nav()) }
     @Test @Config(qualifiers = "ru-w411dp-h1900dp-xxhdpi") fun layoutDark() = shot("layout-dark") { app.ocmobile.ui.screens.LayoutScreen(Nav()) }
     @Test fun atWorkOpen() = shot("at-work-open", "light", ::atWork, then = { compose.onNodeWithText("Оживить диагностику и протокол на JS").performClick(); compose.mainClock.advanceTimeBy(800) }) { ChatScreen("ses_1", Nav(), {}) }

@@ -75,6 +75,7 @@ fun LayoutScreen(nav: Nav) {
             SettingsGroup {
                 SettingsRow("The + button", subtitle = if (prefs.plusStyle == "popover") "A small menu, the rest under More" else "The full sheet", icon = Ic.Plus, onClick = { dialog = "plus" })
                 SettingsRow("Folder and branch above it", subtitle = "In code chats; a tap opens Git", icon = Ic.Branch, trailing = { OcSwitch(prefs.composerChips) { prefs.composerChips = it } })
+                SettingsRow("A message sent while it works", subtitle = app.ocmobile.data.BUSY_SEND_LONG.firstOrNull { it.first == prefs.busySend }?.second, icon = Ic.ArrowUp, onClick = { dialog = "busySend" })
                 SettingsRow("Hold the mic to dictate", subtitle = "Let go and the words go into the field", icon = Ic.Mic, trailing = { OcSwitch(prefs.micHold) { prefs.micHold = it } })
             }
             Label("Replies and search")
@@ -99,6 +100,7 @@ fun LayoutScreen(nav: Nav) {
         "group" -> ChoiceDialog("Group chats", GROUPS.map { Triple(it.first, it.second, null) }, prefs.group(), { prefs.listGroup = it }) { dialog = null }
         "plus" -> ChoiceDialog("The + button", listOf(Triple("popover", "Small menu", null), Triple("sheet", "Full sheet", null)), prefs.plusStyle, { prefs.plusStyle = it }) { dialog = null }
         "plan" -> ChoiceDialog("Steps while it works", PLAN_PLACES.map { Triple(it.first, it.second, null) }, prefs.planPlace, { prefs.planPlace = it }) { dialog = null }
+        "busySend" -> ChoiceDialog("A message sent while it works", app.ocmobile.data.BUSY_SEND_LONG.map { Triple(it.first, it.second, null) }, prefs.busySend, { prefs.busySend = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
     }
 }

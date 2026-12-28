@@ -2474,3 +2474,17 @@ It starts again after Force Stop	Bisa mulai lagi setelah Paksa berhenti
 What was left from before is cleared away, and a taken port is no longer a dead end	Sisa dari sebelumnya dibersihkan, dan port yang terpakai tidak lagi menghalangi
 Choose where the steps are	Pilih letak langkah-langkah
 The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	Seluruh daftar di obrolan, atau satu baris di atas kolom input: Pengaturan, Tampilan, Menu samping dan tata letak
+Add now	Tambahkan
+When done	Setelah selesai
+Stop and send	Hentikan & kirim
+A message sent while it works	Pesan saat sedang bekerja
+Goes in while it works	Masuk saat sedang bekerja
+Waits until it is done	Menunggu sampai selesai
+Stops it and goes in	Menghentikan lalu dikirim
+Send while it works	Kirim saat sedang bekerja
+Type a message and choose: add it now, send it when the task is done, or stop the task and send it	Ketik pesan lalu pilih: tambahkan sekarang, kirim setelah selesai, atau hentikan tugas dan kirim
+Gemini no longer stops midway	Gemini tidak lagi berhenti di tengah
+A step that ended without an answer broke the whole task. The agent now carries on	Langkah tanpa jawaban merusak seluruh tugas. Sekarang agen melanjutkan
+A shorter OpenCode sign-in	Masuk OpenCode lebih singkat
+After you sign in, the page with the keys opens at once	Setelah masuk, halaman kunci langsung terbuka
+Send now	Kirim sekarang

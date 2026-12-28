@@ -2474,3 +2474,17 @@ It starts again after Force Stop	强行停止后可以重新启动
 What was left from before is cleared away, and a taken port is no longer a dead end	上次遗留的进程会被清理，端口被占用也不再影响启动
 Choose where the steps are	选择步骤显示的位置
 The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	在聊天中显示完整列表，或在输入框上方显示一行：设置、外观、侧边菜单与布局
+Add now	立即加入
+When done	完成后
+Stop and send	停止并发送
+A message sent while it works	工作时发送的消息
+Goes in while it works	在工作过程中加入
+Waits until it is done	等待工作完成
+Stops it and goes in	停止工作并发送
+Send while it works	工作时也能发送
+Type a message and choose: add it now, send it when the task is done, or stop the task and send it	输入消息后选择：立即加入、任务完成后发送，或停止任务并发送
+Gemini no longer stops midway	Gemini 不再中途停止
+A step that ended without an answer broke the whole task. The agent now carries on	没有回答的步骤会让整个任务失败。现在智能体会继续
+A shorter OpenCode sign-in	更快的 OpenCode 登录
+After you sign in, the page with the keys opens at once	登录后直接打开密钥页面
+Send now	立即发送

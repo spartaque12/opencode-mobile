@@ -2474,3 +2474,17 @@ It starts again after Force Stop	Volta a iniciar após a parada forçada
 What was left from before is cleared away, and a taken port is no longer a dead end	O que sobrou de antes é removido, e uma porta ocupada não trava mais o início
 Choose where the steps are	Escolha onde ficam as etapas
 The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	A lista inteira no chat ou uma linha acima do campo: Configurações, Aparência, Menu lateral e layout
+Add now	Adicionar já
+When done	Ao terminar
+Stop and send	Parar e enviar
+A message sent while it works	Mensagem enviada durante o trabalho
+Goes in while it works	Entra durante o trabalho
+Waits until it is done	Espera até terminar
+Stops it and goes in	Interrompe e é enviada
+Send while it works	Envie enquanto ele trabalha
+Type a message and choose: add it now, send it when the task is done, or stop the task and send it	Digite uma mensagem e escolha: adicionar já, enviar ao terminar ou parar a tarefa e enviar
+Gemini no longer stops midway	O Gemini não para mais no meio
+A step that ended without an answer broke the whole task. The agent now carries on	Uma etapa sem resposta quebrava a tarefa inteira. Agora o agente continua
+A shorter OpenCode sign-in	Login do OpenCode mais curto
+After you sign in, the page with the keys opens at once	Depois de entrar, a página das chaves abre direto
+Send now	Enviar agora

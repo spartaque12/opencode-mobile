@@ -16,6 +16,8 @@
 //  - pictures the agent looked at don't pile up in the request (the newest stay), and text cut through the middle
 //    of an emoji is repaired: strict providers refuse such a request as "invalid JSON";
 //  - a file link only the phone can open (content://) becomes a note: with it every request of that chat failed;
+//  - a step that ended in thoughts only (Gemini after a rate limit) is followed by a short "go on": Google refuses a
+//    request whose last turn is the model's own;
 //  - after a provider refused a request as too big, the next ones of that chat are made smaller, so compacting it works;
 //  - a helper starts knowing the conversation: before each task call its brief gets what the user
 //    wrote, what the lead answered and what the other helpers reported (newest first, cut to a size),
@@ -161,6 +163,26 @@ function dropDeadLinks(msgs) {
   }
 }
 
+/**
+ * A step that ended without an answer and without a tool call: OpenCode goes on to the next one, and the request then
+ * ends with the model's own turn. Google refuses that ("Requests ending with a model turn are not supported") and
+ * others answer nothing. A line from the user's side closes it; three such steps in a row and it is left to fail,
+ * or a model that only ever thinks would go round forever.
+ */
+function closeModelTurn(msgs) {
+  const bare = (m) => m?.info?.role === "assistant" && Array.isArray(m.parts) && !m.parts.some((p) => p?.type === "tool")
+  let n = 0
+  while (n < msgs.length && bare(msgs[msgs.length - 1 - n])) n++
+  if (n === 0 || n > 3) return
+  const user = msgs.findLast((m) => m?.info?.role === "user")
+  if (!user) return
+  const id = msgs[msgs.length - 1].info.id + "-go"
+  msgs.push({
+    info: { ...user.info, id },
+    parts: [{ id: id + "-text", messageID: id, sessionID: user.info.sessionID, type: "text", synthetic: true, text: "Your last step ended without an answer or an action. Carry on with the task from there; if it is done, give the final answer." }],
+  })
+}
+
 const textSize = (msgs) => {
   let n = 0
   for (const m of msgs) for (const p of m?.parts ?? []) {
@@ -298,8 +320,9 @@ export const Cl0udlyBrain = async ({ client } = {}) => {
       if (!dropped.has(id)) dropped.set(id, new Set())
       const hard = cap ? 2 ** (cap.step * 2) : 1 // a quarter of the pictures after each refusal
       trimPictures(msgs, dropped.get(id), Math.floor(Number(s.images ?? IMAGES) / hard), Number(s.imageChars ?? IMAGE_CHARS) / hard)
-      if (cap) squeeze(msgs, cap.chars, summing.delete(id))
-      else summing.delete(id)
+      const summary = summing.delete(id) // OpenCode adds its own request for the summary after these
+      if (cap) squeeze(msgs, cap.chars, summary)
+      if (!summary) closeModelTurn(msgs)
       for (const m of msgs) {
         if (!Array.isArray(m?.parts)) continue
         m.parts = m.parts.map((p) => {

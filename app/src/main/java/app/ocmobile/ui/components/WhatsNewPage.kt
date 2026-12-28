@@ -50,6 +50,11 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.5 beta-1 fix-4" to listOf(
+                Feature(Ic.Clock, "Send while it works", "Type a message and choose: add it now, send it when the task is done, or stop the task and send it"),
+                Feature(Ic.Check, "Gemini no longer stops midway", "A step that ended without an answer broke the whole task. The agent now carries on"),
+                Feature(Ic.Key, "A shorter OpenCode sign-in", "After you sign in, the page with the keys opens at once"),
+            ),
             "0.0.5 beta-1 fix-3" to listOf(
                 Feature(Ic.Moon, "The server rests when you leave", "Swipe the app away with nothing running and the server stops. Work in progress is finished first"),
                 Feature(Ic.Refresh, "It starts again after Force Stop", "What was left from before is cleared away, and a taken port is no longer a dead end"),

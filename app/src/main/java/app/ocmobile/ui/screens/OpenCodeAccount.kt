@@ -84,7 +84,9 @@ import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val CONSOLE_LOGIN = "https://opencode.ai/console/login"
+// after the sign-in straight to the page with the keys: the console opened its whole workspace first, and on a slow
+// phone that page alone took a minute, thrown away right after (#50)
+private const val CONSOLE_LOGIN = "https://opencode.ai/console/login?next=%2Faccount%23api-keys"
 private const val CONSOLE = "https://opencode.ai/console"
 // new keys are oc_sk_…, old ones sk-…; picked out of the clipboard and the console page
 private val KEY_RE = Regex("(?:oc_)?sk[-_][A-Za-z0-9_-]{24,}")
@@ -111,8 +113,9 @@ private const val INJECT = """
   function byText(re){ return els().filter(function(e){ var t=(e.textContent||'').trim(); return re.test(t) && e.offsetParent !== null; })[0]; }
   // by the console's own marks first: its words follow the phone's language, so on most phones "Create API key" isn't there
   function mark(q){ return Array.prototype.slice.call(document.querySelectorAll(q)).filter(function(e){ return e.offsetParent !== null; })[0]; }
-  var tries = { nav: 0, create: 0, confirm: 0 };
+  var tries = { nav: 0, create: 0, confirm: 0, empty: 0 }, wait = 0;
   function step(){
+    if (Date.now() < wait) return;
     var p = location.pathname;
     if (p.indexOf('/login') >= 0 || p.indexOf('/signup') >= 0 || p.indexOf('/auth') === 0) {
       say('login');
@@ -133,7 +136,7 @@ private const val INJECT = """
     if (input) {
       say('keys');
       if (tries.confirm < 3) {
-        tries.confirm++;
+        tries.confirm++; wait = Date.now() + 1500;
         if (!input.value) {
           var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
           setter.call(input, 'cl0udly'); input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -147,15 +150,23 @@ private const val INJECT = """
       return;
     }
     var add = mark('[data-funnel="account:add-api-key"],[data-funnel="keys:create-key"]') || byText(/^(\+\s*)?(create|add|new) (an? )?(api )?key$/i);
-    if (add) { say('keys'); if (tries.create < 2) { tries.create++; add.click(); } return; }
+    if (add) { say('keys'); if (tries.create < 2) { tries.create++; wait = Date.now() + 700; add.click(); } return; }
     say('console');
+    // a new account has no workspace yet, and without one the page offers no keys: the console makes it on its own
+    // start page, so go there once and come back
+    if (p.indexOf('/console/account') === 0) {
+      if (mark('#api-keys') && ++tries.empty === 10 && !sessionStorage.getItem('__ocmWork')) {
+        sessionStorage.setItem('__ocmWork', '1'); sessionStorage.removeItem('__ocmKeys'); location.href = '/console/workspace';
+      }
+      return;
+    }
     // personal keys live on the account page; older consoles had them behind a link in the menu
-    if (++tries.nav === 4 && p.indexOf('/console/account') !== 0 && !sessionStorage.getItem('__ocmKeys')) {
+    if (++tries.nav === 8 && !sessionStorage.getItem('__ocmKeys')) {
       sessionStorage.setItem('__ocmKeys', '1'); location.href = '/console/account#api-keys'; return;
     }
-    if (tries.nav > 8 && tries.nav < 14) { var l = byText(/^api keys?$/i) || byText(/^keys$/i); if (l) l.click(); }
+    if (tries.nav > 16 && tries.nav < 28) { var l = byText(/^api keys?$/i) || byText(/^keys$/i); if (l) l.click(); }
   }
-  setInterval(step, 900);
+  setInterval(step, 450);
 })();
 """
 
@@ -230,6 +241,8 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                                     @JavascriptInterface fun onStage(st: String) { post { webStage = st } }
                                 }, "Android") // i18n-ignore
                                 webViewClient = object : WebViewClient() {
+                                    // as soon as the page shows: "finished" waits for its last picture and script
+                                    override fun onPageCommitVisible(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) } // i18n-ignore
                                     override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) } // i18n-ignore
                                 }
                                 loadUrl(CONSOLE_LOGIN)

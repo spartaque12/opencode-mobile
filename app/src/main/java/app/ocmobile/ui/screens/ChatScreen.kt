@@ -651,6 +651,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
             // while it works the plan stands in the chat itself (PlanList), unless the one line was chosen: not twice
             if (myQuestion == null && myPerm == null && planned && !(busy && fresh && Graph.prefs.planPlace != "line")) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // what you sent to go after this task, until its turn comes
+            if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.QueueCard(id) { m ->
+                hub.unqueue(id, m)
+                state.text = listOf(state.text.trim(), m.text).filter { it.isNotBlank() }.joinToString("\n")
+                state.attachments.addAll(m.atts)
+            }
             // the "report a bug" chat: once the agent has written the issue, one tap opens it on GitHub
             if (myQuestion == null && myPerm == null && dir?.trimEnd('/') == app.ocmobile.data.BugReport.CHAT_DIR) {
                 val written by androidx.compose.runtime.produceState<Pair<String, String>?>(null) {
@@ -702,6 +708,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 val steps = remember(lastReply?.id, lastReply?.parts?.size, lastReply?.info?.time?.completed) {
                     lastReply?.let { r -> app.ocmobile.ui.components.NextSteps.of(r.parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }) }.orEmpty()
                 }
+                Column {
+                app.ocmobile.ui.components.BusySendChoice(busy && !sendingNow && !megaLive && editing == null && state.canSend)
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
                     suggestions = if (Graph.prefs.nextSteps && editing == null) steps else emptyList(),
@@ -719,10 +727,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val atts = state.attachments.toList()
                         val e = editing
                         val drop = dropped
+                        val how = if (busy && !megaLive && e == null) Graph.prefs.busySend else "steer"
+                        if (how == "queue") { state.clear(); hub.enqueue(id, text, atts); return@ComposerHost }
                         state.clear(); stick = true; editing = null; sendingNow = true
                         // not in the screen's own scope: leaving the chat right after sending cut the message off
                         Graph.scope.launch {
-                            runCatching { if (e != null) hub.edit(ctx, id, e, text, atts, drop) else hub.send(ctx, id, text, atts) }
+                            runCatching { if (e != null) hub.edit(ctx, id, e, text, atts, drop) else if (how == "stop") hub.sendInstead(ctx, id, text, atts) else hub.send(ctx, id, text, atts) }
                                 .onFailure {
                                     // it didn't go (or the risk notice was declined): what was typed comes back
                                     if (here[0]) { if (state.text.isBlank()) state.text = text; if (state.attachments.isEmpty()) state.attachments.addAll(atts) }
@@ -738,6 +748,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     },
                     onVoice = if (incognito) null else ({ voice = true }),
                 )
+                }
             }
         }
     }

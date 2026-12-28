@@ -2474,3 +2474,17 @@ It starts again after Force Stop	Запускается после принуд�
 What was left from before is cleared away, and a taken port is no longer a dead end	Остатки прошлого запуска убираются, а занятый порт больше не мешает
 Choose where the steps are	Выберите, где показывать шаги
 The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	Весь список в чате или одна строка над полем ввода: Настройки, Внешний вид, Боковое меню и раскладка
+Add now	По ходу
+When done	Когда закончит
+Stop and send	Остановить
+A message sent while it works	Сообщение во время работы
+Goes in while it works	Попадает в работу сразу
+Waits until it is done	Ждёт, пока закончит
+Stops it and goes in	Останавливает работу и отправляется
+Send while it works	Пишите, пока он работает
+Type a message and choose: add it now, send it when the task is done, or stop the task and send it	Наберите сообщение и выберите: добавить по ходу, отправить, когда закончит, или остановить и отправить
+Gemini no longer stops midway	Gemini больше не обрывается
+A step that ended without an answer broke the whole task. The agent now carries on	Шаг без ответа ломал всю задачу. Теперь агент продолжает
+A shorter OpenCode sign-in	Вход в OpenCode короче
+After you sign in, the page with the keys opens at once	После входа сразу открывается страница с ключами
+Send now	Отправить сейчас

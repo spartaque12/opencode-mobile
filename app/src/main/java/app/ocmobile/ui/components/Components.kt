@@ -707,7 +707,7 @@ fun DrawnCheck(color: Color, size: Dp = 22.dp) {
 }
 
 @Composable
-fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, height: Dp = 42.dp) {
     val c = Oc.c
     val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
     // the plate slides from the old pick to the new one instead of jumping: the edge in front runs ahead and the
@@ -719,13 +719,13 @@ fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (
     val end by androidx.compose.animation.core.animateFloatAsState(idx + 1f, tween(if (right) Mo.SMALL else Mo.MEDIUM, easing = Mo.Out), label = "segEnd")
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.clip(Oc.pill).background(c.surfaceHigh).padding(3.dp)) {
         val w = maxWidth / options.size.coerceAtLeast(1)
-        Box(Modifier.offset(x = w * start).width(w * (end - start).coerceAtLeast(0.5f)).height(42.dp).clip(Oc.pill).background(c.bg))
+        Box(Modifier.offset(x = w * start).width(w * (end - start).coerceAtLeast(0.5f)).height(height).clip(Oc.pill).background(c.bg))
         Row {
             options.forEach { (key, label) ->
                 val sel = key == selected
                 val col by animateColorAsState(if (sel) c.text else c.textDim, tween(Mo.SMALL, easing = Mo.Out), label = "segText")
                 Box(
-                    Modifier.weight(1f).height(42.dp).clip(Oc.pill)
+                    Modifier.weight(1f).height(height).clip(Oc.pill)
                         .semantics { this.selected = sel; role = androidx.compose.ui.semantics.Role.Tab }
                         .clickable { onSelect(key) }.padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,

@@ -80,6 +80,7 @@ object AppControl {
             switch("hold_mic", "Hold the mic to dictate", "Layout", { p.micHold }) { p.micHold = it },
             switch("next_steps", "Suggest what to do next", "Layout", { p.nextSteps }) { p.nextSteps = it },
             choice("steps_place", "Steps while it works", "Layout", app.ocmobile.ui.screens.PLAN_PLACES, { p.planPlace }) { p.planPlace = it },
+            choice("send_while_working", "A message sent while it works", "Layout", app.ocmobile.data.BUSY_SEND_LONG, { p.busySend }) { p.busySend = it },
             switch("changed_files", "Changed files under a reply", "Layout", { p.replyFiles }) { p.replyFiles = it },
             switch("reply_speed", "Reply speed", "Layout", { p.speedShow }) { p.speedShow = it },
             switch("compact_menu", "Compact rows", "Side menu", { p.drawerCompact }) { p.drawerCompact = it },
