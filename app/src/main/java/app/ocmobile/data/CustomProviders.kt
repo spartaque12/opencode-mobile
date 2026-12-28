@@ -283,7 +283,8 @@ object CustomProviders {
 
     /** OpenCode merges config patches, so a provider can't be deleted from it: it is switched off instead. */
     suspend fun remove(id: String) {
-        val off = (disabledList() + id).distinct()
+        // not knowing the list is a failure: written without the others, it would switch them back on
+        val off = (disabledList(Graph.api.config()) + id).distinct()
         Graph.api.patchGlobalConfig(buildJsonObject { putJsonArray("disabled_providers") { off.forEach { add(JsonPrimitive(it)) } } })
         runCatching { Graph.api.disposeAll() }
         runCatching { Graph.catalog.refresh() }
@@ -291,7 +292,7 @@ object CustomProviders {
 
     /** Back on after a new key or sign-in: a provider disconnected earlier stays in disabled_providers otherwise. */
     suspend fun enable(id: String) {
-        val off = disabledList()
+        val off = disabledList(Graph.api.config())
         if (id !in off) return
         Graph.api.patchGlobalConfig(buildJsonObject { putJsonArray("disabled_providers") { off.filter { it != id }.forEach { add(JsonPrimitive(it)) } } })
     }
@@ -310,6 +311,13 @@ object CustomProviders {
 
     fun isCustom(id: String, cfg: JsonObject?): Boolean =
         ((cfg?.get("provider") as? JsonObject)?.get(id) as? JsonObject)?.get("options")?.let { (it as? JsonObject)?.get(MARK) } != null
+
+    /** Switched-off providers, id to name: the server leaves them out of its list, so there was no way to add one again. */
+    suspend fun off(): List<Pair<String, String?>> {
+        val cfg = runCatching { Graph.api.config() }.getOrNull() ?: return emptyList()
+        return disabledList(cfg).filter { it != FreeModels.POLLINATIONS_ID }
+            .map { it to (((cfg["provider"] as? JsonObject)?.get(it) as? JsonObject)?.get("name") as? JsonPrimitive)?.content }
+    }
 
     private suspend fun disabledList(cfg: JsonObject? = null): List<String> =
         ((cfg ?: runCatching { Graph.api.config() }.getOrNull())?.get("disabled_providers") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()

@@ -50,6 +50,20 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.5 beta-1 fix-3" to listOf(
+                Feature(Ic.Moon, "The server rests when you leave", "Swipe the app away with nothing running and the server stops. Work in progress is finished first"),
+                Feature(Ic.Refresh, "It starts again after Force Stop", "What was left from before is cleared away, and a taken port is no longer a dead end"),
+                Feature(Ic.ListCheck, "Choose where the steps are", "The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout"),
+            ),
+            "0.0.5 beta-1 fix-2" to listOf(
+                Feature(Ic.Image, "Your own picture behind the chat", "Pick it in Settings, Appearance, and dim it as much as you need to read the text"),
+            ),
+            "0.0.5 beta-1 fix-1" to listOf(
+                Feature(Ic.Key, "A provider stays disconnected", "The last one used to come back to the list. When the server refuses, you now see why, and you can add it again any time"),
+                Feature(Ic.Folder, "Chats with files answer again", "Some chats stopped after a ZIP or another file. They go on now, the old ones too"),
+                Feature(Ic.Phone, "A broken picture repairs itself", "On some phones the screen fell apart into triangles. The app now notices it and draws in a safer way"),
+                Feature(Ic.Copy, "The key is picked up after you copy it", "Copy it in the browser and come back. There is also a button to paste it"),
+            ),
             "0.0.5 beta-1" to listOf(
                 Feature(Ic.Phone, "It makes Android apps", "Install the kit in Settings, OpenCode, Local server, then describe an app or a game. The agent builds an APK right on the phone, and you install it. This is the first version of it"),
                 Feature(Ic.Chart, "Long tasks use fewer tokens", "Old command output is shortened before it is sent again. The chat itself keeps everything"),

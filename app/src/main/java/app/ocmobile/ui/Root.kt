@@ -52,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.animateFloat
@@ -149,6 +150,10 @@ fun OcRoot() {
             isAppearanceLightNavigationBars = !c.isDark
         }
     }
+    // a phone whose graphics chip breaks the picture: noticed and drawn another way
+    val resumed by app.ocmobile.data.Widgets.resumed.collectAsState()
+    val bg = androidx.compose.runtime.rememberUpdatedState(c.bg)
+    LaunchedEffect(resumed) { if (resumed) (view.context as? android.app.Activity)?.let { ScreenGuard.watch(it) { bg.value.toArgb() } } }
     val rt by Graph.runtime.state.collectAsState()
     // where the finger last went down: cl0udly's windows open right there
     // before the first Mega search the whole app shakes once, then the risk notice opens

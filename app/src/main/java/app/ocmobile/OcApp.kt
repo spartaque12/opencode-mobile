@@ -1,6 +1,7 @@
 package app.ocmobile
 
 import app.ocmobile.data.Sync
+import coil3.request.allowHardware
 import app.ocmobile.data.BugReport
 import app.ocmobile.runtime.OcUpdater
 import app.ocmobile.data.I18n
@@ -35,6 +36,8 @@ class OcApp : Application() {
         // our own toolbar over selected text (Copy / Select all / Reply / Read aloud), via LocalTextToolbar
         androidx.compose.foundation.ComposeFoundationFlags.isNewContextMenuEnabled = false
         super.onCreate()
+        // pictures the processor can draw too: ScreenGuard needs that, and a chip-only one would crash it
+        coil3.SingletonImageLoader.setSafe { ctx -> coil3.ImageLoader.Builder(ctx).allowHardware(false).build() }
         Graph.init(this)
     }
 }

@@ -50,3 +50,4 @@ re:^# Memory index
 tar failed: 
 file:app/ocmobile/runtime/Medic.kt
 server listening on
+re:\d+\.\d+\.\d+ beta-\d+ fix-\d+

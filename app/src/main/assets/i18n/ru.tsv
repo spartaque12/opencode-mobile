@@ -2443,3 +2443,34 @@ Custom provider in Providers now takes them too: paste the address and the key	�
 A typeface of our own	Свой шрифт
 typ0, drawn by us, in the whole app	typ0, нарисованный нами, во всём приложении
 A crash after opening many chats, an error when you edited a message while the reply was still going, limits that disappeared on mobile data, a hint that ran under the microphone	Вылет после открытия многих чатов, ошибка при правке сообщения во время ответа, лимиты, пропадавшие в мобильной сети, подсказка, заходившая под микрофон
+Couldn't disconnect	Не удалось отключить
+A provider stays disconnected	Отключённый провайдер не возвращается
+The last one used to come back to the list. When the server refuses, you now see why, and you can add it again any time	Последний из списка появлялся снова. Если сервер отказал, теперь видно почему, а вернуть провайдера можно в любой момент
+Chats with files answer again	Чаты с файлами снова отвечают
+Some chats stopped after a ZIP or another file. They go on now, the old ones too	Некоторые чаты замолкали после ZIP или другого файла. Теперь они продолжаются, и старые тоже
+A broken picture repairs itself	Рассыпавшийся экран чинит себя сам
+On some phones the screen fell apart into triangles. The app now notices it and draws in a safer way	На некоторых телефонах экран рассыпался на треугольники. Теперь приложение это замечает и рисует более надёжным способом
+The key is picked up after you copy it	Скопированный ключ подхватывается сам
+Copy it in the browser and come back. There is also a button to paste it	Скопируйте его в браузере и вернитесь. Есть и кнопка, чтобы вставить вручную
+Chat background	Фон чата
+Pick a picture	Выбрать картинку
+Change the picture	Сменить картинку
+Behind the messages in every chat	За сообщениями во всех чатах
+Remove the picture	Убрать картинку
+Dim the chat background	Приглушить фон чата
+Can you read this?	Это легко читать?
+If not, dim the picture a bit more.	Если нет, приглуши картинку сильнее.
+Small grey text looks like this.	Так выглядит мелкий серый текст.
+Your own picture behind the chat	Своя картинка за чатом
+Pick it in Settings, Appearance, and dim it as much as you need to read the text	Выбери её в настройках, раздел «Внешний вид», и приглуши так, чтобы текст легко читался
+Steps while it works	Шаги во время работы
+The whole list in the chat	Весь список в чате
+One line above the input	Одна строка над полем ввода
+Stop when the app is swiped away	Останавливать, когда приложение смахнули
+After running work is done; stays on for scheduled tasks and connectors	Сначала закончит работу; с задачами по расписанию и коннекторами не остановится
+The server rests when you leave	Сервер отдыхает, когда вы вышли
+Swipe the app away with nothing running and the server stops. Work in progress is finished first	Смахните приложение, когда ничего не запущено, и сервер остановится. Начатую работу он сначала закончит
+It starts again after Force Stop	Запускается после принудительной остановки
+What was left from before is cleared away, and a taken port is no longer a dead end	Остатки прошлого запуска убираются, а занятый порт больше не мешает
+Choose where the steps are	Выберите, где показывать шаги
+The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	Весь список в чате или одна строка над полем ввода: Настройки, Внешний вид, Боковое меню и раскладка

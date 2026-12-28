@@ -61,6 +61,8 @@ jobs:
           # betas go out as full releases, visible as the latest one (not marked pre-release)
           PRE=""
           NAME="${TAG/-beta-/ beta-}"
+          # a fix is tagged beta-1.1, which versions already installed count as newer, and shown as "beta-1 fix-1"
+          NAME="$(echo "$NAME" | sed -E 's/ beta-([0-9]+)\.([0-9]+)$/ beta-\1 fix-\2/')"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else

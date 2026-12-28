@@ -3,19 +3,19 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mistqkw/cl0udly-mobile?include_prereleases&style=flat-square&label=release&labelColor=141413&color=4a7dfb" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=flat-square&label=downloads&labelColor=141413&color=3fb98b" alt="Downloads"></a>
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile.svg?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
-  <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F0EEE6?style=flat-square&labelColor=141413" alt="GPL-3.0 license"></a>
+  <a href="../../releases/latest"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/release.svg" alt="Latest release"></a>
+  <a href="../../releases"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/downloads.svg" alt="Downloads"></a>
+  <a href="../../stargazers"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/stars.svg" alt="Stars"></a>
+  <img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/android.svg" alt="Android 8+">
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/license.svg" alt="GPL-3.0 license"></a>
 </p>
 
 <p align="center">
   <a href="../../releases/latest"><b>Download</b></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://almost-apps.vercel.app/en/download/cl0udly"><b>Website</b></a>
+  <a href="https://almost.ink/en/download/cl0udly"><b>Website</b></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://almost-apps.vercel.app/en"><b>almost</b></a>
+  <a href="https://almost.ink/en"><b>almost</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/mistqkw/cl0udly-desktop"><b>Computer version</b></a>
   &nbsp;&nbsp;&nbsp;
@@ -25,11 +25,11 @@
 cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on the phone and gives it an app built for a touch screen. The agent writes and runs code, builds sites you can open right away, answers with charts and pictures, and can act on the phone itself. You don't need a computer, but you can connect to OpenCode on one too.
 
 <p align="center">
-  <a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">
+  <a href="https://almost.ink/video/cl0udly-film.mp4">
     <img src="docs/readme/film.webp" width="100%" alt="The cl0udly film: a sketch comes to life, then the app's features over a painted sky">
   </a>
   <br>
-  <sub><a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">Watch the film with sound</a></sub>
+  <sub><a href="https://almost.ink/video/cl0udly-film.mp4">Watch the film with sound</a></sub>
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@ cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.
 
 ## Download
 
-The project's site: [almost-apps.vercel.app/en/download/cl0udly](https://almost-apps.vercel.app/en/download/cl0udly). cl0udly is made by [almost](https://almost-apps.vercel.app/en), a small family of apps.
+The project's site: [almost.ink/en/download/cl0udly](https://almost.ink/en/download/cl0udly). cl0udly is made by [almost](https://almost.ink/en), a small family of apps.
 
 | Where | What you get | File |
 |---|---|---|
@@ -123,4 +123,4 @@ cl0udly is free software under the GNU GPL, version 3 or later (see [LICENSE](LI
 
 cl0udly is an unofficial client and is not affiliated with the OpenCode developers. "OpenCode" is the name of their project (MIT). The app includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), whose sources are in the Termux project, and downloads Ubuntu Base 24.04 and OpenCode on first launch; those keep their own licenses. Provider icons come from [@lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT); the logos belong to their owners. Fonts: [typ0](https://github.com/mistqkw/typ0), our own, Source Serif 4 and JetBrains Mono, all SIL OFL 1.1.
 
-<p align="center"><sub>made by <a href="https://almost-apps.vercel.app/en">almost</a></sub></p>
+<p align="center"><sub>made by <a href="https://almost.ink/en">almost</a></sub></p>

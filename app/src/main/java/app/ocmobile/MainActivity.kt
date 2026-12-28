@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
         // no saved state: the app was started fresh, not brought back from the background
         if (savedInstanceState == null) app.ocmobile.ui.NavMemory.startFresh()
         setContent { OcTheme { OcRoot() } }
+        app.ocmobile.ui.ScreenGuard.apply(this)
         handle(intent)
     }
 
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
         app.ocmobile.data.Widgets.resumed.value = true
         // Android may have killed the server in the background: start it again unless it was stopped by hand.
         val s = Graph.runtime.state.value
-        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
+        if ((Graph.prefs.autoStartServer || Graph.runtime.resting) && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
         else if (!Graph.devices.isRemote) Graph.runtime.checkNow()
         // back from the background: the model list is asked again, so a server that restarted meanwhile shows its models
         if (s is app.ocmobile.runtime.RuntimeState.Running || Graph.devices.isRemote) Graph.scope.launch { runCatching { Graph.catalog.refresh() } }

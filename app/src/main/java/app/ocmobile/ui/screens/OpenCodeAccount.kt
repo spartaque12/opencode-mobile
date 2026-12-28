@@ -46,7 +46,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,8 +68,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.ocmobile.Graph
 import app.ocmobile.R
@@ -192,19 +189,7 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
     fun openBrowser() = ctx.openIn(Intent(Intent.ACTION_VIEW, Uri.parse(CONSOLE_LOGIN)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     // Google doesn't allow embedded windows: use the browser, and catch the key from the clipboard when the person comes back
-    if (stage == "browser") {
-        val owner = LocalLifecycleOwner.current
-        DisposableEffect(owner) {
-            val obs = LifecycleEventObserver { _, e ->
-                if (e == Lifecycle.Event.ON_RESUME) {
-                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    KEY_RE.find(cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty())?.let { accept(it.value) }
-                }
-            }
-            owner.lifecycle.addObserver(obs)
-            onDispose { owner.lifecycle.removeObserver(obs) }
-        }
-    }
+    if (stage == "browser") app.ocmobile.ui.components.OnClipboard { text -> KEY_RE.find(text)?.let { accept(it.value) } }
     BackHandler(stage in setOf("web", "browser", "paste", "error") && method.isBlank()) { stage = "choose"; handled = false }
 
     Column(Modifier.fillMaxSize().screenBackdrop("OpenCodeAccount1").statusBarsPadding().imePadding()) {
@@ -292,6 +277,8 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                     }
                     Spacer(Modifier.height(20.dp))
                     BigButton("Open the browser again", filled = false) { openBrowser() }
+                    Spacer(Modifier.height(10.dp))
+                    BigButton("Paste a key", filled = false) { stage = "paste" }
                 }
                 "paste" -> PasteKey { accept(it) }
                 "saving" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {

@@ -72,8 +72,9 @@ fun ProvidersScreen(nav: Nav) {
     // "custom" for your own server, "pollinations" for its key
     var custom by remember { mutableStateOf<String?>(null) }
     var addTo by remember { mutableStateOf<Pair<String, String>?>(null) }
-    // disconnected ones leave the list at once; the server's own work takes seconds and goes on behind
-    var gone by remember { mutableStateOf(emptySet<String>()) }
+    // switched off here before: the server no longer lists them
+    var off by remember { mutableStateOf<List<AllProvider>>(emptyList()) }
+    var mine by remember { mutableStateOf(emptySet<String>()) }
 
     // the saved keys open only after the phone's own lock (fingerprint, face or PIN)
     var keys by remember { mutableStateOf<List<app.ocmobile.data.KeyHistory.Saved>?>(null) }
@@ -125,16 +126,29 @@ fun ProvidersScreen(nav: Nav) {
     // a server still starting refuses the first tries: an empty list here read as "no providers at all" (#43)
     suspend fun load() {
         while (true) {
-            runCatching { Graph.api.allProviders().all }.onSuccess { all = it; loading = false; return }
+            runCatching { Graph.api.allProviders().all }.onSuccess { l ->
+                all = l
+                val names = mapOf("opencode" to "OpenCode Zen", "opencode-go" to "OpenCode Go", "anthropic" to "Anthropic", "openai" to "OpenAI", "github-copilot" to "GitHub Copilot", "google" to "Google", "openrouter" to "OpenRouter", "xai" to "xAI", "deepseek" to "DeepSeek", "groq" to "Groq", "mistral" to "Mistral", "nvidia" to "Nvidia") // i18n-ignore
+                off = app.ocmobile.data.CustomProviders.off().filter { (id, _) -> l.none { it.id == id } }.map { (id, name) -> AllProvider(id, name ?: names[id] ?: id) }
+                mine = runCatching { Graph.api.config() }.getOrNull().let { cfg -> off.map { it.id }.filter { app.ocmobile.data.CustomProviders.isCustom(it, cfg) }.toSet() }
+                loading = false; return
+            }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             kotlinx.coroutines.delay(2_000)
         }
     }
     LaunchedEffect(Unit) { load() }
 
-    val shown = connected.filter { it.id !in gone }
+    // one that needs no new key comes back as it was: your own server, the free OpenCode and Copilot models
+    fun bringBack(p: AllProvider) = Graph.scope.launch {
+        runCatching { app.ocmobile.data.CustomProviders.enable(p.id); Graph.api.disposeAll(); Graph.catalog.refresh() }
+            .onSuccess { Graph.chats.toasts.tryEmit("${p.name} connected") }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't save") }
+        load()
+    }
+
+    val shown = connected
     val connectedIds = connected.map { it.id }.toSet()
-    val available = all.filter { it.id !in connectedIds && (query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true)) }
+    val available = (all + off).filter { it.id !in connectedIds && (query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true)) }
         .sortedWith(compareBy({ popular.indexOf(it.id).let { i -> if (i < 0) 999 else i } }, { it.name.lowercase() }))
 
     Column(Modifier.fillMaxSize().screenBackdrop("ProvidersScreen1")) {
@@ -173,8 +187,9 @@ fun ProvidersScreen(nav: Nav) {
                 SettingsGroup {
                     available.take(60).forEach { p ->
                         SettingsRow(p.name.ifBlank { p.id }, subtitle = p.id, leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, chevron = true, onClick = {
+                            if (off.any { it.id == p.id } && (p.id == "opencode" || p.id == app.ocmobile.data.FreeModels.COPILOT_ID || p.id in mine)) bringBack(p)
                             // one console key opens both, and the guided sign-in saves it for both (#47)
-                            if ((p.id == "opencode" || p.id == "opencode-go") && !Graph.devices.isRemote) nav.push(app.ocmobile.ui.Route.ConsoleLogin("")) else connect = p
+                            else if ((p.id == "opencode" || p.id == "opencode-go") && !Graph.devices.isRemote) nav.push(app.ocmobile.ui.Route.ConsoleLogin("")) else connect = p
                         })
                     }
                 }
@@ -224,16 +239,11 @@ fun ProvidersScreen(nav: Nav) {
         val name = connected.firstOrNull { it.id == id }?.name?.ifBlank { null } ?: id
         OcDialog("Disconnect $name?", { disconnect = null }, "Disconnect", {
             disconnect = null
-            gone = gone + id
             // the app's scope: leaving the screen mustn't stop it halfway
             Graph.scope.launch {
-                if (id == app.ocmobile.data.FreeModels.COPILOT_ID || id == app.ocmobile.data.FreeModels.POLLINATIONS_ID) app.ocmobile.data.FreeModels.disable(id)
-                else if (app.ocmobile.data.CustomProviders.isCustom(id, runCatching { Graph.api.config() }.getOrNull())) app.ocmobile.data.CustomProviders.remove(id)
-                // the key goes, and the provider is switched off too: Go and Zen share one console key, so with
-                // the free OpenCode models still connected the server kept offering Go's models after its key was gone
-                else { runCatching { Graph.api.removeAuth(id) }; runCatching { app.ocmobile.data.CustomProviders.remove(id) }; runCatching { Graph.api.disposeAll() } }
-                runCatching { Graph.catalog.refresh() }; runCatching { load() }
-                gone = gone - id
+                runCatching { Graph.catalog.disconnect(id) }
+                    .onFailure { Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Couldn't disconnect") + " $name: " + (it.message ?: "")) }
+                runCatching { load() }
             }
         }, danger = true) { Txt("Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.", size = 16.sp, color = Oc.c.textDim) }
     }

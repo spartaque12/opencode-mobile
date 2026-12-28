@@ -80,6 +80,7 @@ fun LayoutScreen(nav: Nav) {
             Label("Replies and search")
             SettingsGroup {
                 SettingsRow("Suggest what to do next", subtitle = "In the input, when a piece of work is done", icon = Ic.Sparkle, trailing = { OcSwitch(prefs.nextSteps) { prefs.nextSteps = it } })
+                SettingsRow("Steps while it works", subtitle = PLAN_PLACES.firstOrNull { it.first == prefs.planPlace }?.second, icon = Ic.ListCheck, onClick = { dialog = "plan" })
                 SettingsRow("Changed files under a reply", subtitle = "A Files button that lists and opens them", icon = Ic.File, trailing = { OcSwitch(prefs.replyFiles) { prefs.replyFiles = it } })
                 SettingsRow("Reply speed", subtitle = "Tokens a second and time to the first token, with the model's average above the input", icon = Ic.Clock, trailing = { OcSwitch(prefs.speedShow) { prefs.speedShow = it } })
                 SettingsRow("Search finds projects", icon = Ic.Folder, trailing = { OcSwitch(prefs.searchProjects) { prefs.searchProjects = it } })
@@ -97,9 +98,13 @@ fun LayoutScreen(nav: Nav) {
     when (dialog) {
         "group" -> ChoiceDialog("Group chats", GROUPS.map { Triple(it.first, it.second, null) }, prefs.group(), { prefs.listGroup = it }) { dialog = null }
         "plus" -> ChoiceDialog("The + button", listOf(Triple("popover", "Small menu", null), Triple("sheet", "Full sheet", null)), prefs.plusStyle, { prefs.plusStyle = it }) { dialog = null }
+        "plan" -> ChoiceDialog("Steps while it works", PLAN_PLACES.map { Triple(it.first, it.second, null) }, prefs.planPlace, { prefs.planPlace = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
     }
 }
+
+/** Where the agent's plan stands while it works. */
+val PLAN_PLACES = listOf("chat" to "The whole list in the chat", "line" to "One line above the input")
 
 val CODE_SIZES = listOf("11" to "Small", "12" to "Normal", "14" to "Large")
 

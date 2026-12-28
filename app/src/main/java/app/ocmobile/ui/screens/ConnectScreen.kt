@@ -4,8 +4,6 @@ import app.ocmobile.ui.openIn
 import app.ocmobile.ui.theme.Mo
 
 import app.ocmobile.ui.theme.screenBackdrop
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -32,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,14 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import app.ocmobile.Graph
 import app.ocmobile.api.str
 import app.ocmobile.ui.Nav
@@ -102,6 +96,8 @@ fun ConnectScreen(providerId: String, nav: Nav) {
         Graph.prefs.loginSeen = true
         state = "done"
         scope.launch {
+            // disconnected earlier, it would stay switched off with the new key too
+            runCatching { app.ocmobile.data.CustomProviders.enable(providerId) }
             runCatching { Graph.api.disposeAll() }
             runCatching { Graph.catalog.refresh() }
             Graph.catalog.selectBestFor(providerId)
@@ -133,18 +129,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
         }
     } else {
         LaunchedEffect(Unit) { open(fp.url) }
-        val owner = LocalLifecycleOwner.current
-        DisposableEffect(owner) {
-            val obs = LifecycleEventObserver { _, e ->
-                if (e == Lifecycle.Event.ON_RESUME) {
-                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    val text = cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
-                    fp.keyRegex?.find(text)?.let { acceptKey(it.value) }
-                }
-            }
-            owner.lifecycle.addObserver(obs)
-            onDispose { owner.lifecycle.removeObserver(obs) }
-        }
+        app.ocmobile.ui.components.OnClipboard { text -> fp.keyRegex?.find(text)?.let { acceptKey(it.value) } }
     }
 
     Box(Modifier.fillMaxSize().screenBackdrop("ConnectScreen1")) {

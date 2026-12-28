@@ -76,7 +76,7 @@ internal val spots = listOf(
     Spot("Files", "OpenCode", "files explorer folders ubuntu browse файлы проводник папки", Ic.Folder, Route.Files("/root")), // i18n-ignore
     Spot("Terminal", "OpenCode", "terminal shell command bash console терминал консоль команда", Ic.Terminal, Route.Terminal), // i18n-ignore
     Spot("Backup", "App", "export import restore save резервная копия экспорт импорт восстановить", Ic.Download, Route.Backup), // i18n-ignore
-    Spot("Appearance", "Appearance", "theme dark light font size text winter snow look тема тёмная светлая шрифт размер зима снег вид оформление", Ic.Palette, Route.Appearance), // i18n-ignore
+    Spot("Appearance", "Appearance", "theme dark light font size text winter snow look chat background wallpaper picture фон чата обои картинка тема тёмная светлая шрифт размер зима снег вид оформление", Ic.Palette, Route.Appearance), // i18n-ignore
     Spot("Side menu", "Appearance", "drawer sidebar recents pinned боковое меню панель недавние закреплённые", Ic.Menu, Route.SideMenu), // i18n-ignore
     Spot("The cloud", "Appearance", "mascot cloudy pet облачко маскот", Ic.Cloud, Route.MascotSettings), // i18n-ignore
     Spot("Layout", "Appearance", "tabs bottom bar вкладки нижняя панель", Ic.Sections, Route.Layout), // i18n-ignore

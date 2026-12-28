@@ -28,6 +28,9 @@ object FreeModels {
 
     fun copilotAvailable(): Boolean = copilotToken() != null
 
+    /** For switching to it by ourselves: never when it was disconnected by hand. */
+    fun copilotWanted(): Boolean = copilotAvailable() && COPILOT_ID !in disabledList()
+
     fun isEnabled(providerId: String): Boolean = runCatching {
         JSONObject(configFile.readText()).optJSONObject("provider")?.has(providerId) == true
     }.getOrDefault(false)

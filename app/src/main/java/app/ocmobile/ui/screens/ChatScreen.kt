@@ -83,6 +83,7 @@ import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.components.rememberComposerState
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
+import app.ocmobile.ui.components.chatPicture
 import app.ocmobile.ui.theme.lookBackdrop
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -306,7 +307,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     // "to the end" button read it while laying out, not while composing (that rebuilt the whole chat each frame)
     val bottomPadState = remember { mutableStateOf(0.dp) }
     var bottomPad by bottomPadState
-    Box(Modifier.fillMaxSize().lookBackdrop().imePadding()) {
+    Box(Modifier.fillMaxSize().lookBackdrop().chatPicture().imePadding()) {
         Box(Modifier.fillMaxSize()) {
             val skeleton = chat.loading && chat.messages.isEmpty()
             // the shape of a conversation while it loads, fading out as the messages fade in
@@ -457,7 +458,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             }
                             // at work with a plan: the plan itself says what is going on, the cloud stands at the step in hand
                             val work = if (statuses[id] == "retry") app.ocmobile.ui.components.Work.Wait else workKind(chat.messages.lastOrNull())
-                            val planning = busy && planFresh(chat) && chat.todos.count { it.status != "cancelled" } >= 2
+                            val planning = busy && Graph.prefs.planPlace != "line" && planFresh(chat) && chat.todos.count { it.status != "cancelled" } >= 2
                             if (planning) app.ocmobile.ui.components.PlanList(chat.todos, work, Modifier.padding(top = 6.dp, bottom = 10.dp))
                             else if (busy) app.ocmobile.ui.components.ThinkingIndicator(
                                 work,
@@ -648,8 +649,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val fresh = planFresh(chat)
             // OpenCode keeps the todo list when you go back to an earlier message: a plan no shown message wrote is gone
             val planned = fresh || chat.messages.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            // while it works the plan stands in the chat itself (PlanList): not twice
-            if (myQuestion == null && myPerm == null && planned && !(busy && fresh)) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            // while it works the plan stands in the chat itself (PlanList), unless the one line was chosen: not twice
+            if (myQuestion == null && myPerm == null && planned && !(busy && fresh && Graph.prefs.planPlace != "line")) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
             // the "report a bug" chat: once the agent has written the issue, one tap opens it on GitHub
             if (myQuestion == null && myPerm == null && dir?.trimEnd('/') == app.ocmobile.data.BugReport.CHAT_DIR) {
                 val written by androidx.compose.runtime.produceState<Pair<String, String>?>(null) {

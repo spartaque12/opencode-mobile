@@ -14,7 +14,6 @@ class Prefs(ctx: Context) {
     private val sp: SharedPreferences = ctx.getSharedPreferences("oc", Context.MODE_PRIVATE)
 
     init {
-        // chat background, quick replies, borrowed looks and the mascot's own vibration are gone: drop what they kept
         // the side menu starts short (Remote devices, Memory, Mini game; Settings sits at the top): a menu nobody
         // rearranged goes to the new set, one somebody arranged by hand stays
         if (!sp.getBoolean("menu_2026_12", false)) runCatching {
@@ -23,6 +22,8 @@ class Prefs(ctx: Context) {
             if (was != null && (was == old || was == old + "reflect")) sp.edit().remove("drawer_sections").apply()
             sp.edit().putBoolean("menu_2026_12", true).apply()
         }
+        // quick replies, borrowed looks and the mascot's own vibration are gone: drop what they kept. The chat background
+        // was gone too for a while and is back (fix-2); what it kept before then is dropped here once
         if (!sp.getBoolean("trimmed_2026_12b", false)) runCatching {
             sp.getString("chat_background", "")?.takeIf { it.isNotBlank() }?.let { runCatching { java.io.File(it).delete() } }
             val gone = listOf("chat_background", "chat_bg_dim", "quick_on", "quick_phrases", "reflect_period", "reflect_offered", "mascot_haptics") // i18n-ignore
@@ -91,6 +92,7 @@ class Prefs(ctx: Context) {
     var autostartAsked by bool("autostart_asked", false)  // the maker's own Autostart page was opened (Vendor)
     var nextSteps by bool("next_steps", true)             // the cloud offers what to do next after finished work
     var replyFiles by bool("reply_files", true)           // "Files, 3" under a reply that changed files
+    var planPlace by str("plan_place", "chat")            // chat: the whole plan in the chat | line: one line above the input
     var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat
     var micHold by bool("mic_hold", true)                 // hold the mic to dictate, let go to insert
     var searchProjects by bool("search_projects", true)   // search finds projects too
@@ -142,6 +144,8 @@ class Prefs(ctx: Context) {
     var replyFont by str("reply_font", "")
     /** Line spacing of replies: "" normal, tight or loose. */
     var lineSpacing by str("line_spacing", "")
+    var chatBackground by str("chat_background", "")   // a file of ours in filesDir, see ChatPicture
+    var chatBgDim by str("chat_bg_dim", "70")          // how much the page colour covers it, percent
     /** Space between messages: "" normal, compact or roomy. */
     var chatDensity by str("chat_density", "")
     var fontStyle by str("font_style", "default")     // default | system
@@ -266,6 +270,7 @@ class Prefs(ctx: Context) {
     /** The app version and time the space was last counted (StorageCheck). */
     var storageCheckedVersion by lng("storage_checked_version", 0L)
     var storageCheckedAt by lng("storage_checked_at", 0L)
+    var stopOnSwipe by bool("stop_on_swipe", true)        // swiped away with nothing running: the server stops
     var autoStartServer by bool("auto_start", true)
     var noSeccomp by bool("no_seccomp", false)
     /** Run the Ubuntu env as real root (KernelSU chroot) instead of proot, when root is granted. */

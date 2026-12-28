@@ -501,6 +501,7 @@ fun AppearanceScreen(nav: Nav) {
                 SettingsRow("Line spacing", subtitle = mapOf("tight" to "Tight", "loose" to "Loose")[prefs.lineSpacing] ?: "Normal", icon = Ic.Menu, onClick = { dialog = "lines" })
                 SettingsRow("Space between messages", subtitle = mapOf("compact" to "Compact", "roomy" to "Roomy")[prefs.chatDensity] ?: "Normal", icon = Ic.Expand, onClick = { dialog = "density" })
             }
+            app.ocmobile.ui.components.ChatPictureSettings()
             app.ocmobile.ui.components.SectionLabel("Code")
             SettingsGroup {
                 SettingsRow("Code font", subtitle = if (prefs.codeFont == "mono") "Monospace" else "System", icon = Ic.Terminal, onClick = { dialog = "code" })

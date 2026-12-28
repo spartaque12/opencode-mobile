@@ -188,6 +188,7 @@ fun ServerScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
+                SettingsRow("Stop when the app is swiped away", subtitle = "After running work is done; stays on for scheduled tasks and connectors", icon = Ic.Close, trailing = { OcSwitch(prefs.stopOnSwipe) { prefs.stopOnSwipe = it } })
                 // applies at once while the server runs; under it, what actually holds now (issue #25)
                 val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
                 val exempt = remember(rt) { pm.isIgnoringBatteryOptimizations(ctx.packageName) }

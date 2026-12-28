@@ -15,6 +15,7 @@
 //  - OpenCode's own compaction is turned on with pruning of old tool output;
 //  - pictures the agent looked at don't pile up in the request (the newest stay), and text cut through the middle
 //    of an emoji is repaired: strict providers refuse such a request as "invalid JSON";
+//  - a file link only the phone can open (content://) becomes a note: with it every request of that chat failed;
 //  - after a provider refused a request as too big, the next ones of that chat are made smaller, so compacting it works;
 //  - a helper starts knowing the conversation: before each task call its brief gets what the user
 //    wrote, what the lead answered and what the other helpers reported (newest first, cut to a size),
@@ -143,6 +144,23 @@ function trimPictures(msgs, dropped, maxCount, maxChars) {
   }
 }
 
+/**
+ * A picture or file whose address the server can't open (content:// from a phone) stopped every later request of the
+ * chat: "URL scheme must be http, https, or data". A note goes in its place; the stored chat stays as it is.
+ */
+function dropDeadLinks(msgs) {
+  const dead = (f) => typeof f?.url === "string" && !/^(https?|data|file):/i.test(f.url)
+  for (const m of msgs) {
+    if (!Array.isArray(m?.parts)) continue
+    m.parts = m.parts.map((p) => {
+      if (p?.type === "file" && dead(p))
+        return { id: p.id, messageID: p.messageID, sessionID: p.sessionID, type: "text", synthetic: true, text: `[The file ${p.filename ?? ""} can't be opened from this link. If the chat names a path for it, read it there.]` }
+      if (p?.type === "tool" && p.state?.attachments?.some(dead)) return { ...p, state: { ...p.state, attachments: p.state.attachments.filter((a) => !dead(a)) } }
+      return p
+    })
+  }
+}
+
 const textSize = (msgs) => {
   let n = 0
   for (const m of msgs) for (const p of m?.parts ?? []) {
@@ -256,6 +274,7 @@ export const Cl0udlyBrain = async ({ client } = {}) => {
       const s = settings()
       if (!Array.isArray(output?.messages)) return
       const msgs = output.messages
+      dropDeadLinks(msgs)
       const id = msgs.find((m) => m?.info?.sessionID)?.info.sessionID
       const cap = caps.get(id)
       // the turns to keep whole: from the user's last FRESH_TURNS messages on

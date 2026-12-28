@@ -2443,3 +2443,34 @@ Custom provider in Providers now takes them too: paste the address and the key	P
 A typeface of our own	Huruf buatan kami sendiri
 typ0, drawn by us, in the whole app	typ0, digambar oleh kami, di seluruh aplikasi
 A crash after opening many chats, an error when you edited a message while the reply was still going, limits that disappeared on mobile data, a hint that ran under the microphone	Aplikasi tertutup setelah membuka banyak chat, galat saat mengedit pesan ketika balasan masih berjalan, batas yang hilang di data seluler, petunjuk yang masuk ke bawah mikrofon
+Couldn't disconnect	Gagal memutuskan
+A provider stays disconnected	Penyedia yang diputus tidak kembali
+The last one used to come back to the list. When the server refuses, you now see why, and you can add it again any time	Yang terakhir dulu muncul lagi di daftar. Jika server menolak, kini alasannya terlihat, dan Anda bisa menambahkannya lagi kapan saja
+Chats with files answer again	Obrolan dengan file menjawab lagi
+Some chats stopped after a ZIP or another file. They go on now, the old ones too	Beberapa obrolan berhenti setelah ZIP atau file lain. Kini semuanya berlanjut, termasuk yang lama
+A broken picture repairs itself	Layar yang rusak memperbaiki diri
+On some phones the screen fell apart into triangles. The app now notices it and draws in a safer way	Di beberapa ponsel layar pecah menjadi segitiga. Kini aplikasi menyadarinya dan menggambar dengan cara yang lebih aman
+The key is picked up after you copy it	Kunci terbaca setelah disalin
+Copy it in the browser and come back. There is also a button to paste it	Salin di browser lalu kembali. Ada juga tombol untuk menempelkannya
+Chat background	Latar chat
+Pick a picture	Pilih gambar
+Change the picture	Ganti gambar
+Behind the messages in every chat	Di belakang pesan di semua chat
+Remove the picture	Hapus gambar
+Dim the chat background	Redupkan latar chat
+Can you read this?	Apakah ini mudah dibaca?
+If not, dim the picture a bit more.	Kalau tidak, redupkan gambarnya lagi.
+Small grey text looks like this.	Teks abu-abu kecil terlihat seperti ini.
+Your own picture behind the chat	Gambar pilihanmu di belakang chat
+Pick it in Settings, Appearance, and dim it as much as you need to read the text	Pilih di Setelan, Tampilan, lalu redupkan sampai teksnya mudah dibaca
+Steps while it works	Langkah saat bekerja
+The whole list in the chat	Seluruh daftar di obrolan
+One line above the input	Satu baris di atas kolom input
+Stop when the app is swiped away	Berhenti saat aplikasi digeser tutup
+After running work is done; stays on for scheduled tasks and connectors	Setelah pekerjaan selesai; tetap aktif untuk tugas terjadwal dan konektor
+The server rests when you leave	Server beristirahat saat Anda pergi
+Swipe the app away with nothing running and the server stops. Work in progress is finished first	Geser tutup aplikasi saat tidak ada yang berjalan dan server berhenti. Pekerjaan yang berjalan diselesaikan dulu
+It starts again after Force Stop	Bisa mulai lagi setelah Paksa berhenti
+What was left from before is cleared away, and a taken port is no longer a dead end	Sisa dari sebelumnya dibersihkan, dan port yang terpakai tidak lagi menghalangi
+Choose where the steps are	Pilih letak langkah-langkah
+The whole list in the chat, or one line above the input: Settings, Appearance, Side menu and layout	Seluruh daftar di obrolan, atau satu baris di atas kolom input: Pengaturan, Tampilan, Menu samping dan tata letak

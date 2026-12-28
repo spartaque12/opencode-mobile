@@ -852,7 +852,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 val worked = list.drop(at + 1).any { m -> m.parts.any { it.type == "tool" || it.type == "text" && it.text.isNotBlank() } }
                 val next = Limits.nextFree(tried = tried)
                 if (next == null) {
-                    if (!(FreeModels.copilotAvailable() && FreeModels.enableCopilot())) return@launch
+                    if (!(FreeModels.copilotWanted() && FreeModels.enableCopilot())) return@launch
                     toasts.tryEmit("The model isn't answering, switched to GitHub Copilot")
                 } else {
                     prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""
@@ -884,7 +884,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 val next = app.ocmobile.data.Limits.nextFree(avoid = capped)
                 when {
                     next != null -> { prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""; toasts.tryEmit("$name's free limit is used up, switched to ${next.third}") }
-                    capped != FreeModels.COPILOT_ID && FreeModels.copilotAvailable() && FreeModels.enableCopilot() -> toasts.tryEmit("$name's free limit is used up, switched to GitHub Copilot")
+                    capped != FreeModels.COPILOT_ID && FreeModels.copilotWanted() && FreeModels.enableCopilot() -> toasts.tryEmit("$name's free limit is used up, switched to GitHub Copilot")
                     else -> return@launch
                 }
                 edit(Graph.app, id, last, text, emptyList())

@@ -271,7 +271,7 @@ class OpenCodeApi(private val prefs: Prefs) {
             if (!agent.isNullOrBlank()) put("agent", agent)
             if (!variant.isNullOrBlank()) put("variant", variant)
             if (!system.isNullOrBlank()) put("system", system)
-            put("parts", parts)
+            put("parts", JsonArray(parts.map { (it as? JsonObject)?.let(app.ocmobile.data.Attachments::sendable) ?: it }))
         }
         // the server answers "taken" and only then loads what the message needs; when that fails nobody hears of it.
         // So the folder is loaded first, and no reload of the settings gets between the two.

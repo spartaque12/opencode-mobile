@@ -176,6 +176,9 @@ private fun LivePage(url: String, f: File) {
                 settings.useWideViewPort = true
                 settings.loadWithOverviewMode = true
                 isFocusable = false; isVerticalScrollBarEnabled = false
+                // drawn by the processor: the page is thrown away right after its picture, and on some phones a page
+                // that goes while the graphics chip still draws it takes the whole app's letters and shapes with it
+                setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 webViewClient = object : WebViewClient() { override fun onPageFinished(view: WebView, u: String?) { loaded = true } }
                 loadUrl(url); web = this
