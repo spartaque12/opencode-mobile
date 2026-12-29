@@ -2488,3 +2488,48 @@ A step that ended without an answer broke the whole task. The agent now carries 
 A shorter OpenCode sign-in	Вход в OpenCode короче
 After you sign in, the page with the keys opens at once	После входа сразу открывается страница с ключами
 Send now	Отправить сейчас
+Every picture will spend money from your key.	За каждую картинку будут списываться деньги с твоего ключа.
+Pictures	Картинки
+This may delete or change something for good.	Это может что-то удалить или изменить навсегда.
+Run this on your phone?	Выполнить это на телефоне?
+Let the agent use your screen?	Дать агенту пользоваться экраном?
+It will see what is on the screen and tap for you, for ten minutes or until the task ends. What it sees goes to the model you chose. Stop it any time from the notifications.	Он будет видеть экран и нажимать за тебя десять минут или пока не закончит задачу. То, что он видит, уходит выбранной модели. Остановить можно в любой момент из уведомлений.
+Control the phone	Управление телефоном
+The agent is using your screen	Агент пользуется экраном
+Open cl0udly to answer	Открой cl0udly, чтобы ответить
+Phone command	Команда на телефоне
+Read the screen	Чтение экрана
+Use the screen	Нажатия на экране
+This model costs money	Эта модель платная
+Your key has no free use of this model	Бесплатно с твоим ключом эта модель не работает
+Your key's limit is used up	Лимит твоего ключа исчерпан
+This model was switched off	Эту модель отключили
+There is no money for it on your account:	На твоём счёте для неё нет денег:
+Add some there, or go on with a free model.	Пополни его там или продолжи с бесплатной моделью.
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	Google даёт её только ключам с включённой оплатой. У моделей поменьше, со словом Flash в названии, обычно есть бесплатные запросы.
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	Провайдер считает запросы твоего ключа и пока остановился. Позже всё заработает само, а другая модель продолжит сразу.
+Its provider no longer runs it. Pick another one.	Провайдер её больше не запускает. Выбери другую.
+Drawing a picture	Рисует картинку
+The picture wasn't finished	Картинка не дорисована
+Commands and the screen	Команды и экран
+Needs the Shizuku app. Tap to get it	Нужно приложение Shizuku. Скачать
+Shizuku is not running. Tap to open	Shizuku не запущен. Открыть
+Tap to allow cl0udly in Shizuku	Нажми, чтобы разрешить cl0udly в Shizuku
+On, asks before changes	Включено, спрашивает
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	Рисует Pollinations, без аккаунта и по одной. Описание картинки уходит туда.
+The agent doesn't make pictures.	Агент не делает картинки.
+Drawn with your key from Providers. Each picture costs money there.	Рисует по твоему ключу из «Провайдеров». Каждая картинка там стоит денег.
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.	Shizuku это бесплатное приложение, которое даёт права ADB без root. С ним агент сможет освободить место, поменять настройки Android, работать с файлами в памяти телефона и нажимать за тебя в других приложениях. Каждую команду, которая что-то меняет, ты видишь и разрешаешь. Экран разрешается на одну задачу.\n\nПосле перезагрузки телефона Shizuku надо запустить снова.
+It can use your phone	Он умеет пользоваться телефоном
+Free up space, change Android's settings, sort files, tap through other apps. It needs the free Shizuku app: Settings, Phone tools, Control the phone. The agent shows each command that changes something and waits for your yes	Освободить место, поменять настройки Android, разобрать файлы, понажимать в других приложениях. Нужно бесплатное приложение Shizuku: Настройки, Инструменты телефона, Управление телефоном. Каждую команду, которая что-то меняет, агент показывает и ждёт твоего «да»
+It makes pictures	Он делает картинки
+Ask for a photo, a logo or a wallpaper. A free service draws them, or your own key: Settings, Sub-agents, Pictures	Попроси фото, логотип или обои. Рисует бесплатный сервис или твой ключ: Настройки, Субагенты, Картинки
+Refusals in plain words	Отказы понятными словами
+When a model doesn't answer, you see why: it costs money, your key's limit is used up, or the provider switched it off	Когда модель не отвечает, видно почему: она платная, лимит ключа исчерпан или провайдер её отключил
+Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	Бесплатные модели, которых больше нет, убраны из меню, а карточка «Запомнить это?» вернулась
+The right reason when a balance is empty	Верная причина, когда баланс пуст
+A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	Платная модель без денег на счёте OpenCode писала, что лимит ключа исчерпан и всё вернётся само. Теперь она говорит, что стоит денег
+This model isn't available in your country	Эта модель недоступна в твоей стране
+Its provider doesn't serve it where you are. Pick another one.	Её провайдер не работает там, где ты сейчас. Выбери другую.
+Free models closed in your country are skipped	Модели, закрытые в твоей стране, пропускаются
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Когда бесплатная модель заканчивается, приложение больше не застревает на той, что у тебя не работает. Оно берёт следующую и пишет почему

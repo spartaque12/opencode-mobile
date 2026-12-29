@@ -14,6 +14,7 @@ import app.ocmobile.data.Brain
 import app.ocmobile.data.Catalog
 import app.ocmobile.data.LiveNotify
 import app.ocmobile.data.PhoneBridge
+import app.ocmobile.data.PhoneControl
 import app.ocmobile.data.Widgets
 import app.ocmobile.data.Devices
 import app.ocmobile.data.ChatHub
@@ -104,6 +105,7 @@ object Graph {
         Sync.start(a)
         Scheduler.load(a)
         PhoneBridge.start()
+        PhoneControl.start()
         scope.launch(Dispatchers.IO) { Widgets.load() }
         LiveNotify.start()
         // the server is up: connect the "phone" MCP to it (the config entry changes only when needed)

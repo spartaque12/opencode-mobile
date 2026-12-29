@@ -42,15 +42,15 @@ class RuntimeController(
         const val ROOTFS_URL = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz"
         const val ROOTFS_SHA = "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2"
         // Pin a tested version: the client is written against its API.
-        const val OC_VERSION = "1.19.4"
-        const val OC_SHA = "8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f"
+        const val OC_VERSION = "1.19.6"
+        const val OC_SHA = "5b68c1f4c5e75b4134e664cc8f36d634d64208d4fcfe5bcf3b48bab699c2dbac"
         /** The same Ubuntu archive elsewhere (one checksum for all), for networks where Canonical's server is slow or closed. */
         val ROOTFS_MIRRORS = listOf(
             "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cdimage/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
             "https://mirrors.aliyun.com/ubuntu-cdimage/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
         )
         /** OpenCode's own npm package of the same version: GitHub is closed or crawls in some countries. */
-        const val OC_NPM_SUM = "sha512-bA/QpgwRgv20xVay0b4EGo3IjMQQl4GbODjhXWGUvovoJYYyFosueox2aLASxTbHK6oP1zpUxaZRFhgNrhhfgA=="
+        const val OC_NPM_SUM = "sha512-WnlZe6BgxKMeauniWrfiKNSq2tkz4FGwAdsBMeN5WPwsxURVu6Qm2eQuv1SvmJYGEmNKxyVfX3m1worvcP+c9Q=="
         fun ocNpm(v: String) = listOf("https://registry.npmjs.org", "https://registry.npmmirror.com").map { "$it/opencode-linux-arm64/-/opencode-linux-arm64-$v.tgz" }
         /** An empty file here asks the app to have the server reread its settings. */
         const val RELOAD = "/root/.config/cl0udly/reload"
@@ -171,7 +171,7 @@ class RuntimeController(
             }
 
             Vault.restore()
-            installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), if (OC_VERSION == "1.19.4") OC_SHA else null)
+            installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), OC_SHA)
             smokeTest()
 
             prefs.runtimeReady = true
@@ -213,7 +213,7 @@ class RuntimeController(
     private fun installOpencode(version: String, url: String, sha: String?) {
         val tgz = File(paths.downloads, "opencode-$version.tar.gz")
         step("Downloading OpenCode $version", 0f)
-        Downloader.fetchAny(listOf(Downloader.Source(url, sha)) + (if (version == "1.19.4") ocNpm(version).map { Downloader.Source(it, OC_NPM_SUM) } else emptyList()), tgz) { d, t -> step("Downloading OpenCode $version", frac(d, t), mb(d, t)) }
+        Downloader.fetchAny(listOf(Downloader.Source(url, sha)) + (if (version == OC_VERSION) ocNpm(version).map { Downloader.Source(it, OC_NPM_SUM) } else emptyList()), tgz) { d, t -> step("Downloading OpenCode $version", frac(d, t), mb(d, t)) }
         step("Installing OpenCode", 0f)
         val tmp = File(paths.downloads, "oc-extract")
         tmp.deleteRecursively()
@@ -430,7 +430,7 @@ class RuntimeController(
             if (neverUp == 5) runCatching {
                 val out = StringBuilder()
                 val ok = runGuest(listOf(OC_BIN, "--version"), timeoutSec = 120) { out.appendLine(it) } == 0 && Regex("\\d+\\.\\d+\\.\\d+").containsMatchIn(out)
-                if (!ok) { logLine("OpenCode itself is damaged, downloading it again"); installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), if (OC_VERSION == "1.19.4") OC_SHA else null) } // i18n-ignore
+                if (!ok) { logLine("OpenCode itself is damaged, downloading it again"); installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), OC_SHA) } // i18n-ignore
             }.onFailure { logLine("Medic: ${it.message}") } // i18n-ignore
             if (neverUp >= 6) neverUp = 0
             state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")

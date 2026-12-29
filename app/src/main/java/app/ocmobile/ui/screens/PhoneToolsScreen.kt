@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.ocmobile.Graph
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import app.ocmobile.data.PhoneBridge
+import app.ocmobile.data.PhoneControl
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.openIn
+import app.ocmobile.ui.openLink
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcSwitch
 import app.ocmobile.ui.components.SectionLabel
@@ -75,6 +80,7 @@ fun PhoneToolsScreen(nav: Nav) {
                 )
             }
             if (prefs.phoneTools) {
+                if (!Graph.devices.isRemote) PhoneControlRows()
                 SectionLabel("Tools")
                 SettingsGroup {
                     PhoneBridge.all.forEach { t ->
@@ -90,4 +96,42 @@ fun PhoneToolsScreen(nav: Nav) {
             }
         }
     }
+}
+
+/** Commands and the screen, through Shizuku: one row that always holds the next step of setting it up. */
+@Composable
+private fun PhoneControlRows() {
+    val ctx = LocalContext.current
+    val prefs = Graph.prefs
+    val scope = rememberCoroutineScope()
+    val state by PhoneControl.state.collectAsState()
+    // back from Shizuku: what was done there counts at once
+    LifecycleResumeEffect(Unit) { PhoneControl.check(); onPauseOrDispose { } }
+    SectionLabel("Control the phone")
+    SettingsGroup {
+        SettingsRow(
+            "Commands and the screen",
+            subtitle = when {
+                state == PhoneControl.State.Missing -> "Needs the Shizuku app. Tap to get it"
+                state == PhoneControl.State.Stopped -> "Shizuku is not running. Tap to open"
+                state == PhoneControl.State.NotAllowed -> "Tap to allow cl0udly in Shizuku"
+                prefs.phoneControl -> "On, asks before changes"
+                else -> "Off"
+            },
+            onClick = when (state) {
+                PhoneControl.State.Missing -> ({ ctx.openLink("https://shizuku.rikka.app/download/"); Unit })
+                PhoneControl.State.Stopped -> ({ ctx.packageManager.getLaunchIntentForPackage(PhoneControl.MANAGER)?.let { ctx.openIn(it) }; Unit })
+                PhoneControl.State.NotAllowed -> ({ PhoneControl.askPermission() })
+                PhoneControl.State.Ready -> null
+            },
+            chevron = state != PhoneControl.State.Ready,
+            trailing = if (state != PhoneControl.State.Ready && !prefs.phoneControl) null else ({
+                OcSwitch(prefs.phoneControl) { on -> prefs.phoneControl = on; if (!on) PhoneControl.stopScreen(); scope.launch { PhoneBridge.reconnect() } }
+            }),
+        )
+    }
+    Txt(
+        "Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.",
+        Modifier.padding(horizontal = 20.dp).padding(top = 10.dp), size = 13.sp, color = Oc.c.textDim, lineHeight = 19.sp,
+    )
 }

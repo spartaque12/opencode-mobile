@@ -217,3 +217,4 @@ The model isn't answering, switched to (.+)	Model tidak menjawab, beralih ke $1
 Updates every (\d+) h	Diperbarui tiap $1 jam
 Updates every (\d+) min	Diperbarui tiap $1 menit
 Widgets in the pack: (\d+)	Widget dalam paket: $1
+(.+) isn't available in your country, switched to (.+)	$1 tidak tersedia di negaramu, beralih ke $2

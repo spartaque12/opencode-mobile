@@ -237,7 +237,7 @@ private fun stepLabel(p: Part, live: Boolean): androidx.compose.ui.text.Annotate
             name == "task" -> append(app.ocmobile.data.I18n.t("Helper: ") + input?.firstStr("description").orEmpty())
             // the phone's own tools by the names they have in Settings, the rest by theirs without the underscores
             else -> {
-                val own = app.ocmobile.data.PhoneBridge.all.firstOrNull { "${app.ocmobile.data.PhoneBridge.NAME}_${it.name}" == name }?.title
+                val own = (app.ocmobile.data.PhoneBridge.all + app.ocmobile.data.PhoneBridge.control).firstOrNull { "${app.ocmobile.data.PhoneBridge.NAME}_${it.name}" == name }?.title
                 append(own?.let { app.ocmobile.data.I18n.t(it) } ?: name.replace('_', ' ').replaceFirstChar { it.uppercase() })
                 toolSummary(input).takeIf { it.isNotBlank() }?.let { append(" "); file(it) }
             }

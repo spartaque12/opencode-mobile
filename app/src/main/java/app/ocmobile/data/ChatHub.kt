@@ -407,7 +407,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
                     retries.update { it + (id to RetryInfo(st.str("message") ?: "Retrying…", a?.str("label"), a?.str("link"), a?.str("title"), st.str("next")?.toLongOrNull())) }
-                    if (Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) hop(id)
+                    if (Limits.leave(st.str("message").orEmpty(), st.str("attempt")?.toIntOrNull() ?: 1)) { if (Limits.final(st.str("message").orEmpty())) Limits.refused += prefs.providerId + "/" + prefs.modelId; hop(id, st.str("message").orEmpty()) }
                     // a 429 from Copilot is retried by OpenCode rather than failed
                     if (st.str("message")?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
                         fallToFree(id, FreeModels.COPILOT_ID, "Copilot") // i18n-ignore
@@ -440,6 +440,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (cut != null && msg != null && isCutOff(msg) && autoContinue(cut)) { toasts.tryEmit(I18n.t("The provider cut the reply off, continuing")); return }
                 if (cut != null && cut in compacting) return
                 if (cut != null && msg != null && all.value[cut]?.parentID.isNullOrBlank() && isTooBig(msg) && shrinkAndGoOn(cut)) { toasts.tryEmit(I18n.t("The request got too big. Shortening the chat and going on")); return }
+                if (cut != null && msg != null && moveOn(cut, msg)) return
                 if (msg != null) toasts.tryEmit(readable(msg))
                 // Copilot's month is used up: carry on with the model that needs no account
                 val sid = p.str("sessionID")
@@ -899,17 +900,47 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (!said) hop(id)
     }
 
+    /** What the hop says: the reason, when the model gave one. */
+    private fun hopText(from: String, why: String, to: String) = when {
+        Refusal.of(why, true) == Refusal.Kind.Region -> "$from isn't available in your country, switched to $to"
+        Limits.isLimit(null, why) -> "$from's free limit is used up, switched to $to"
+        else -> "The model isn't answering, switched to $to"
+    }
+
+    /**
+     * A free model refused for good (switched off, or closed for this country). That comes as an error rather than a
+     * retry, so nothing else would move on. True when another one takes over and the error needs no words.
+     */
+    private fun moveOn(id: String, msg: String): Boolean {
+        if (!Limits.final(msg)) return false
+        val cur = prefs.providerId + "/" + prefs.modelId
+        // the chat was on another model when it asked: the refusal isn't about the chosen one
+        chats[id]?.messages?.lastOrNull { it.info.isUser }?.info?.modelName?.let { if (it != prefs.modelId) return false }
+        Limits.refused += cur
+        if (!canHop(id) || Limits.nextFree(tried = hopped[id].orEmpty() + cur) == null) return false
+        Graph.scope.launch {
+            // the hop that led to this model may still be finishing
+            kotlinx.coroutines.withTimeoutOrNull(10_000) { while (switching) delay(50) }
+            if (prefs.providerId + "/" + prefs.modelId == cur) hop(id, msg)
+        }
+        return true
+    }
+
+    private fun canHop(id: String): Boolean {
+        val cur = prefs.providerId + "/" + prefs.modelId
+        return prefs.providerId == "opencode" && Team.cost(cur) == "free" && all.value[id]?.parentID?.isNotBlank() != true && !MegaSearch.isMega(id) && (hopped[id].orEmpty() + cur).size <= 4
+    }
+
     /**
      * A free OpenCode model hit its limit or doesn't answer: the task goes on with another free one, four at most
      * per message of yours. What the agent has already done stays: then it is told to continue, and only a message
      * nothing was done for is sent again. A model you pay for is never swapped, that is your choice to make.
      */
-    private fun hop(id: String) {
+    private fun hop(id: String, why: String = "") {
         val cur = prefs.providerId + "/" + prefs.modelId
-        if (switching || prefs.providerId != "opencode" || Team.cost(cur) != "free") return
-        if (all.value[id]?.parentID?.isNotBlank() == true || MegaSearch.isMega(id)) return
+        if (switching || !canHop(id)) return
+        val from = Graph.catalog.providers.value.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.ifBlank { null } ?: prefs.modelId
         val tried = hopped[id].orEmpty() + cur
-        if (tried.size > 4) return
         switching = true
         Graph.scope.launch {
             try {
@@ -926,7 +957,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                     toasts.tryEmit("The model isn't answering, switched to GitHub Copilot")
                 } else {
                     prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""
-                    toasts.tryEmit("The model isn't answering, switched to ${next.third}")
+                    toasts.tryEmit(hopText(from, why, next.third))
                 }
                 hopped[id] = tried
                 if (worked || text.isBlank()) {

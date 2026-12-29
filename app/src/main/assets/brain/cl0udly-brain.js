@@ -19,11 +19,12 @@
 //  - a step that ended in thoughts only (Gemini after a rate limit) is followed by a short "go on": Google refuses a
 //    request whose last turn is the model's own;
 //  - after a provider refused a request as too big, the next ones of that chat are made smaller, so compacting it works;
+//  - it adds two tools: remember (a card in the app) and generate_image (a picture by an image service the user chose);
 //  - a helper starts knowing the conversation: before each task call its brief gets what the user
 //    wrote, what the lead answered and what the other helpers reported (newest first, cut to a size),
 //    so the helpers and the lead work as one team instead of strangers.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { homedir, tmpdir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -253,25 +254,133 @@ async function teamContext(client, sessionID) {
 }
 
 // "Remember this?": the agent offers a fact about the user; the app shows it as a card and saves it
-// only when the user taps Remember. Without the plugin package the rest still loads.
-async function rememberTool() {
+// only when the user taps Remember. The arguments are plain JSON Schema, which OpenCode takes as well:
+// its own helper for them lives in an npm package the phone doesn't install.
+const REMEMBER = {
+  description: "Offer to remember a lasting fact about the user. The app shows it as a \"Remember this?\" card; it is saved only if the user taps Remember. Use it instead of writing memory yourself when the user did not ask you to remember.",
+  args: {
+    fact: { type: "string", description: "The fact, one short line in the user's language" },
+    shelf: { type: "string", description: "Topic file name without .md: about-me, work, people, projects, ideas…" },
+  },
+  async execute() {
+    return "Shown to the user as a card; it is saved only if they tap Remember. Don't mention it in your reply."
+  },
+}
+
+// ---------- pictures ----------
+// generate_image, after the one Cvortex-bit wrote for the phone (pull request 59). Who draws is the user's setting
+// (`pictures`): Pollinations for free by default, or the key of Google, OpenAI or OpenRouter. A key costs money,
+// so it is never used unless it was chosen. The picture stays in a file and the app shows it from there: put into
+// the chat, it would be sent to the model again with every request.
+const SHAPES = { square: [1024, 1024, "1:1", "1024x1024"], wide: [1344, 768, "16:9", "1536x1024"], tall: [768, 1344, "9:16", "1024x1536"] }
+const KEY_ENV = { google: ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY"], openai: ["OPENAI_API_KEY"], openrouter: ["OPENROUTER_API_KEY"] }
+const NAMES = { google: "Google", openai: "OpenAI", openrouter: "OpenRouter" }
+const FREE_WAIT = 65_000 // the longest the free service's own "try again in…" is waited out
+let freeLine = Promise.resolve() // the free service draws one picture at a time
+
+function pictureKey(id) {
+  for (const e of KEY_ENV[id]) if (process.env[e]) return process.env[e]
   try {
-    const { tool } = await import("@opencode-ai/plugin")
-    return {
-      remember: tool({
-        description: "Offer to remember a lasting fact about the user. The app shows it as a \"Remember this?\" card; it is saved only if the user taps Remember. Use it instead of writing memory yourself when the user did not ask you to remember.",
-        args: {
-          fact: tool.schema.string().describe("The fact, one short line in the user's language"),
-          shelf: tool.schema.string().describe("Topic file name without .md: about-me, work, people, projects, ideas…"),
-        },
-        async execute() {
-          return "Shown to the user as a card; it is saved only if they tap Remember. Don't mention it in your reply."
-        },
-      }),
+    const data = process.env.XDG_DATA_HOME || join(homedir(), ".local", "share")
+    const a = JSON.parse(readFileSync(join(data, "opencode", "auth.json"), "utf8"))[id]
+    return a?.type === "api" ? a.key : ""
+  } catch { return "" }
+}
+
+const pause = (ms, signal) => new Promise((ok, no) => {
+  const t = setTimeout(ok, ms)
+  signal?.addEventListener("abort", () => { clearTimeout(t); no(new Error("stopped")) }, { once: true })
+})
+
+/** The service's own words about what went wrong, short. */
+function saidWrong(text) {
+  try {
+    const j = JSON.parse(text), e = j?.error ?? j?.message ?? j
+    return String(typeof e === "string" ? e : e?.message ?? JSON.stringify(e)).slice(0, 300)
+  } catch { return String(text).replace(/\s+/g, " ").slice(0, 300) }
+}
+
+async function ask(url, key, body, signal, headers) {
+  const r = await fetch(url, { method: "POST", signal, headers: { "content-type": "application/json", ...(headers ?? { authorization: `Bearer ${key}` }) }, body: JSON.stringify(body) })
+  const text = await r.text()
+  if (!r.ok) throw new Error(`the service answered ${r.status}: ${saidWrong(text)}`)
+  return JSON.parse(text)
+}
+
+const DRAW = {
+  async free(prompt, shape, signal) {
+    const q = new URLSearchParams({ width: shape[0], height: shape[1], nologo: "true", private: "true", model: "flux", seed: Math.floor(Math.random() * 1e9) })
+    const run = async () => {
+      for (let again = true; ; again = false) {
+        const r = await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0, 1500))}?${q}`, { signal })
+        if (r.ok && (r.headers.get("content-type") ?? "").startsWith("image/")) return Buffer.from(await r.arrayBuffer())
+        const text = await r.text().catch(() => "")
+        const wait = (Number(r.headers.get("retry-after")) || 46) * 1000
+        if (!again || (r.status !== 429 && r.status !== 402) || wait > FREE_WAIT) throw new Error(`the free service answered ${r.status}: ${saidWrong(text)}`)
+        await pause(wait, signal)
+      }
     }
-  } catch {
-    return undefined
-  }
+    const mine = freeLine.then(run, run)
+    freeLine = mine.catch(() => {})
+    return mine
+  },
+  async google(prompt, shape, signal, key) {
+    const j = await ask("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent", key, {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: shape[2] } },
+    }, signal, { "x-goog-api-key": key })
+    const data = j?.candidates?.[0]?.content?.parts?.map((p) => (p?.inlineData ?? p?.inline_data)?.data).find(Boolean)
+    if (!data) throw new Error("Google sent no picture: " + (j?.promptFeedback?.blockReason ?? j?.candidates?.[0]?.finishReason ?? "no reason given"))
+    return Buffer.from(data, "base64")
+  },
+  async openai(prompt, shape, signal, key) {
+    const j = await ask("https://api.openai.com/v1/images/generations", key, { model: "gpt-image-2", prompt, n: 1, size: shape[3] }, signal)
+    if (!j?.data?.[0]?.b64_json) throw new Error("OpenAI sent no picture")
+    return Buffer.from(j.data[0].b64_json, "base64")
+  },
+  async openrouter(prompt, shape, signal, key) {
+    const j = await ask("https://openrouter.ai/api/v1/chat/completions", key, {
+      model: "google/gemini-2.5-flash-image", messages: [{ role: "user", content: prompt }], modalities: ["image", "text"], image_config: { aspect_ratio: shape[2] },
+    }, signal)
+    const url = j?.choices?.[0]?.message?.images?.[0]?.image_url?.url ?? ""
+    if (!url.startsWith("data:")) throw new Error("OpenRouter sent no picture")
+    return Buffer.from(url.slice(url.indexOf(",") + 1), "base64")
+  },
+}
+
+/** By the bytes, not by what the service calls it; null when it isn't a picture. */
+function pictureExt(b) {
+  if (b.length < 100) return null
+  if (b[0] === 0x89 && b[1] === 0x50) return "png"
+  if (b[0] === 0xff && b[1] === 0xd8) return "jpg"
+  if (b.toString("latin1", 0, 4) === "RIFF") return "webp"
+  return null
+}
+
+const PICTURE = {
+  description: "Make a picture from a description with an image model and show it to the user in the chat: a photo, an illustration, a logo, a wallpaper. For diagrams, charts and simple icons draw an SVG yourself instead. The description goes to an outside image service, so leave private details out of it.",
+  args: {
+    prompt: { type: "string", description: "What is in the picture: subject, setting, style, light. In English it works best." },
+    shape: { type: "string", enum: ["square", "wide", "tall"], description: "square, wide (a banner, a desktop) or tall (a phone wallpaper)" },
+  },
+  async execute(args, ctx) {
+    const who = String(settings().pictures ?? "free")
+    const prompt = String(args?.prompt ?? "").trim()
+    if (!prompt) throw new Error("prompt is required")
+    if (!DRAW[who]) throw new Error("The user turned making pictures off. Don't call this again; say it is in Settings, under Pictures.")
+    const key = who === "free" ? "" : pictureKey(who)
+    if (who !== "free" && !key) throw new Error(`${NAMES[who]} is chosen for pictures, but it has no key here. Ask the user to connect it or to choose the free service in Settings, under Pictures.`)
+    const late = AbortSignal.timeout(180_000)
+    let bytes
+    try { bytes = await DRAW[who](prompt, SHAPES[args?.shape] ?? SHAPES.square, ctx?.abort ? AbortSignal.any([ctx.abort, late]) : late, key) }
+    catch (e) { throw new Error("The picture wasn't made: " + (late.aborted ? "the service took over 3 minutes" : String(e?.message ?? e))) }
+    const ext = pictureExt(bytes)
+    if (!ext) throw new Error("The picture wasn't made: the service sent something that isn't a picture.")
+    const file = join(ctx?.directory ?? process.cwd(), "pictures", `${new Date().toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-")}-${Math.random().toString(36).slice(2, 6)}.${ext}`)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, bytes)
+    return { title: prompt.slice(0, 80), output: `The picture is in ${file} and the user already sees it in the chat. Answer in one short line, without describing it.`, metadata: { filePath: file } }
+  },
 }
 
 export const Cl0udlyBrain = async ({ client } = {}) => {
@@ -281,9 +390,8 @@ export const Cl0udlyBrain = async ({ client } = {}) => {
   const sizes = new Map() // sessionID -> characters in the last request
   const summing = new Set() // chats whose next request is the summary of a compaction
   const caps = new Map() // sessionID -> { chars, step }: after a refusal as too big
-  const tools = await rememberTool()
   return {
-    ...(tools ? { tool: tools } : {}),
+    tool: { remember: REMEMBER, generate_image: PICTURE },
     config: async (config) => {
       // compaction on, with old tool output pruned, unless the user set it otherwise
       config.compaction = { auto: true, prune: true, ...(config.compaction ?? {}) }

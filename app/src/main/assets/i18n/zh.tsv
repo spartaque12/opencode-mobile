@@ -2488,3 +2488,48 @@ A step that ended without an answer broke the whole task. The agent now carries 
 A shorter OpenCode sign-in	更快的 OpenCode 登录
 After you sign in, the page with the keys opens at once	登录后直接打开密钥页面
 Send now	立即发送
+Every picture will spend money from your key.	每张图片都会花费你密钥里的钱。
+Pictures	图片
+This may delete or change something for good.	这可能会永久删除或更改某些内容。
+Run this on your phone?	在手机上运行这条命令？
+Let the agent use your screen?	允许智能体使用你的屏幕？
+It will see what is on the screen and tap for you, for ten minutes or until the task ends. What it sees goes to the model you chose. Stop it any time from the notifications.	它会看到屏幕并替你点击，持续十分钟或直到任务结束。它看到的内容会发送给你选择的模型。你可以随时在通知中停止。
+Control the phone	控制手机
+The agent is using your screen	智能体正在使用你的屏幕
+Open cl0udly to answer	打开 cl0udly 来回答
+Phone command	手机命令
+Read the screen	读取屏幕
+Use the screen	操作屏幕
+This model costs money	这个模型需要付费
+Your key has no free use of this model	你的密钥不能免费使用这个模型
+Your key's limit is used up	你的密钥额度已用完
+This model was switched off	这个模型已停用
+There is no money for it on your account:	你的账户里没有余额：
+Add some there, or go on with a free model.	请在那里充值，或改用免费模型。
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	Google 只向开启了结算的密钥提供它。名称中带 Flash 的小模型通常有免费请求。
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	提供商会统计你密钥的请求数，目前已暂停。稍后会自动恢复；换个模型可以立即继续。
+Its provider no longer runs it. Pick another one.	提供商已不再运行它。请选择其他模型。
+Drawing a picture	正在画图
+The picture wasn't finished	图片没有画完
+Commands and the screen	命令和屏幕
+Needs the Shizuku app. Tap to get it	需要 Shizuku 应用。点按获取
+Shizuku is not running. Tap to open	Shizuku 未运行。点按打开
+Tap to allow cl0udly in Shizuku	点按以在 Shizuku 中允许 cl0udly
+On, asks before changes	已开启，更改前会询问
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	由 Pollinations 绘制，无需账户，一次一张。图片描述会发送给它。
+The agent doesn't make pictures.	智能体不生成图片。
+Drawn with your key from Providers. Each picture costs money there.	使用“提供商”中你的密钥绘制。每张图片都会收费。
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.	Shizuku 是免费应用，无需 root 即可提供 ADB 权限。有了它，智能体可以释放空间、更改 Android 设置、处理手机存储中的文件，并替你在其他应用中点击。每条会更改内容的命令都会显示并由你允许。屏幕权限一次只用于一个任务。\n\n手机重启后需要重新启动 Shizuku。
+It can use your phone	它会使用你的手机
+Free up space, change Android's settings, sort files, tap through other apps. It needs the free Shizuku app: Settings, Phone tools, Control the phone. The agent shows each command that changes something and waits for your yes	释放空间、更改 Android 设置、整理文件、在其他应用中点击。需要免费的 Shizuku 应用：设置、手机工具、控制手机。每条会更改内容的命令，智能体都会先显示并等你同意
+It makes pictures	它会画图
+Ask for a photo, a logo or a wallpaper. A free service draws them, or your own key: Settings, Sub-agents, Pictures	可以要照片、标志或壁纸。由免费服务绘制，或用你自己的密钥：设置、子智能体、图片
+Refusals in plain words	用简单的话解释拒绝原因
+When a model doesn't answer, you see why: it costs money, your key's limit is used up, or the provider switched it off	模型不回答时会告诉你原因：需要付费、密钥额度用完，或提供商已停用
+Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	已不存在的免费模型从菜单中移除，“记住这个？”卡片也回来了
+The right reason when a balance is empty	余额为空时显示正确原因
+A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	OpenCode 账户没有余额时，付费模型会说密钥额度已用完并会恢复。现在会说明该模型需要付费
+This model isn't available in your country	该模型在你所在的国家不可用
+Its provider doesn't serve it where you are. Pick another one.	其提供商不在你所在的地区提供服务。请选择其他模型。
+Free models closed in your country are skipped	跳过在你所在国家不可用的模型
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	免费模型用完后，应用不再停在你所在地区无法使用的模型上，而是改用下一个并说明原因

@@ -72,6 +72,7 @@ object Brain {
                 put("style", p.brainStyle)
                 put("pruneChars", p.brainPrune.toIntOrNull() ?: 8000)
                 put("commandMinutes", p.commandMinutes.toIntOrNull() ?: 10)
+                put("pictures", p.pictures)
                 put("helpers", buildJsonArray { })
             }.toString())
         }

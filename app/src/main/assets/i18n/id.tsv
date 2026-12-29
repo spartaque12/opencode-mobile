@@ -2488,3 +2488,48 @@ A step that ended without an answer broke the whole task. The agent now carries 
 A shorter OpenCode sign-in	Masuk OpenCode lebih singkat
 After you sign in, the page with the keys opens at once	Setelah masuk, halaman kunci langsung terbuka
 Send now	Kirim sekarang
+Every picture will spend money from your key.	Setiap gambar akan memakai uang dari kunci Anda.
+Pictures	Gambar
+This may delete or change something for good.	Ini bisa menghapus atau mengubah sesuatu secara permanen.
+Run this on your phone?	Jalankan ini di ponsel?
+Let the agent use your screen?	Izinkan agen memakai layar?
+It will see what is on the screen and tap for you, for ten minutes or until the task ends. What it sees goes to the model you chose. Stop it any time from the notifications.	Agen akan melihat layar dan mengetuk untuk Anda selama sepuluh menit atau sampai tugas selesai. Yang dilihatnya dikirim ke model pilihan Anda. Hentikan kapan saja dari notifikasi.
+Control the phone	Kendalikan ponsel
+The agent is using your screen	Agen sedang memakai layar
+Open cl0udly to answer	Buka cl0udly untuk menjawab
+Phone command	Perintah ponsel
+Read the screen	Membaca layar
+Use the screen	Memakai layar
+This model costs money	Model ini berbayar
+Your key has no free use of this model	Kunci Anda tidak punya jatah gratis untuk model ini
+Your key's limit is used up	Batas kunci Anda habis
+This model was switched off	Model ini sudah dimatikan
+There is no money for it on your account:	Tidak ada saldo untuknya di akun Anda:
+Add some there, or go on with a free model.	Isi saldo di sana, atau lanjutkan dengan model gratis.
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	Google hanya memberikannya untuk kunci dengan penagihan aktif. Model yang lebih kecil, dengan Flash di namanya, biasanya punya permintaan gratis.
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	Penyedia menghitung permintaan kunci Anda dan berhenti dulu. Nanti pulih sendiri; model lain bisa langsung lanjut.
+Its provider no longer runs it. Pick another one.	Penyedianya sudah tidak menjalankannya. Pilih yang lain.
+Drawing a picture	Menggambar
+The picture wasn't finished	Gambar tidak selesai
+Commands and the screen	Perintah dan layar
+Needs the Shizuku app. Tap to get it	Perlu aplikasi Shizuku. Unduh
+Shizuku is not running. Tap to open	Shizuku tidak berjalan. Buka
+Tap to allow cl0udly in Shizuku	Ketuk untuk mengizinkan cl0udly di Shizuku
+On, asks before changes	Aktif, bertanya dulu
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	Pollinations yang menggambar, tanpa akun dan satu per satu. Deskripsi gambar dikirim ke sana.
+The agent doesn't make pictures.	Agen tidak membuat gambar.
+Drawn with your key from Providers. Each picture costs money there.	Digambar dengan kunci Anda dari Penyedia. Setiap gambar berbayar di sana.
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.	Shizuku adalah aplikasi gratis yang memberi hak ADB, tanpa root. Dengannya agen bisa mengosongkan ruang, mengubah pengaturan Android, mengelola file di penyimpanan ponsel, dan mengetuk aplikasi lain untuk Anda. Anda melihat dan mengizinkan setiap perintah yang mengubah sesuatu. Layar diizinkan untuk satu tugas.\n\nShizuku harus dimulai lagi setelah ponsel dinyalakan ulang.
+It can use your phone	Ia bisa memakai ponsel Anda
+Free up space, change Android's settings, sort files, tap through other apps. It needs the free Shizuku app: Settings, Phone tools, Control the phone. The agent shows each command that changes something and waits for your yes	Mengosongkan ruang, mengubah pengaturan Android, merapikan file, mengetuk aplikasi lain. Perlu aplikasi gratis Shizuku: Pengaturan, Alat ponsel, Kendalikan ponsel. Agen menampilkan setiap perintah yang mengubah sesuatu dan menunggu persetujuan Anda
+It makes pictures	Ia membuat gambar
+Ask for a photo, a logo or a wallpaper. A free service draws them, or your own key: Settings, Sub-agents, Pictures	Minta foto, logo, atau wallpaper. Layanan gratis yang menggambar, atau kunci Anda sendiri: Pengaturan, Sub-agen, Gambar
+Refusals in plain words	Penolakan dengan kata sederhana
+When a model doesn't answer, you see why: it costs money, your key's limit is used up, or the provider switched it off	Saat model tidak menjawab, Anda tahu alasannya: berbayar, batas kunci habis, atau dimatikan penyedia
+Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	Model gratis yang sudah tidak ada hilang dari menu, dan kartu "Ingat ini?" kembali
+The right reason when a balance is empty	Alasan yang benar saat saldo kosong
+A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	Model berbayar tanpa saldo di akun OpenCode mengatakan batas kunci habis dan akan pulih. Sekarang ia mengatakan model itu berbayar
+This model isn't available in your country	Model ini tidak tersedia di negaramu
+Its provider doesn't serve it where you are. Pick another one.	Penyedianya tidak melayani tempatmu berada. Pilih yang lain.
+Free models closed in your country are skipped	Model yang ditutup di negaramu dilewati
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Saat model gratis habis, aplikasi tidak lagi berhenti di model yang tidak berfungsi di tempatmu. Aplikasi memakai yang berikutnya dan memberi tahu alasannya

@@ -20,13 +20,19 @@ object Limits {
      * Whether a free model that is being retried should be left for another: at once when its allowance is used up,
      * after the third try when it just doesn't answer. OpenCode itself keeps trying the same one for hours.
      */
-    fun leave(message: String, attempt: Int): Boolean = attempt >= 3 || isLimit(null, message)
+    fun leave(message: String, attempt: Int): Boolean = attempt >= 3 || isLimit(null, message) || final(message)
+
+    /** The same model will answer the same next time: switched off, or closed for this country. */
+    fun final(message: String): Boolean = Refusal.of(message, true).let { it == Refusal.Kind.Gone || it == Refusal.Kind.Region }
+
+    /** Models ("provider/model") that refused for good since the app started: never offered as the way out. A VPN or a trip changes the country, so it isn't kept longer. */
+    val refused: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Another free model to go on with: (provider, model, its name), never the current one; [avoid] skips a provider whose allowance is gone, [tried] single models ("provider/model"). */
     fun nextFree(avoid: String? = null, tried: Set<String> = emptySet()): Triple<String, String, String>? {
         val p = Graph.prefs
         return Graph.catalog.providers.value.filter { it.id != avoid && it.id != FreeModels.POLLINATIONS_ID }.flatMap { pr -> pr.models.values.map { pr.id to it } }
-            .filter { (pid, m) -> "$pid/${m.id}" !in tried && !(pid == p.providerId && m.id == p.modelId) && Team.cost("$pid/${m.id}") == "free" }
+            .filter { (pid, m) -> "$pid/${m.id}" !in tried && "$pid/${m.id}" !in refused && !(pid == p.providerId && m.id == p.modelId) && Team.cost("$pid/${m.id}") == "free" }
             // the same provider first: its other free models often have their own allowance
             .sortedByDescending { it.first == p.providerId }
             .firstOrNull()?.let { (pid, m) -> Triple(pid, m.id, m.name.ifBlank { m.id }) }

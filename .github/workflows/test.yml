@@ -1,0 +1,43 @@
+# Tests and pictures of the screens, on a "test/…" branch or by hand: they need more memory than a laptop in use has to spare.
+name: Test
+on:
+  push:
+    branches: ["test/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 tools/i18n_check.py
+      # Maven sometimes turns the runner away (429); a failed test is not run again by this
+      - run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest || { grep -q . -r app/build/test-results 2>/dev/null && exit 1; sleep 60; ./gradlew --no-daemon :app:testDebugUnitTest; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests
+          path: |
+            app/build/shots
+            app/build/reports/tests
+            app/build/test-results
+          retention-days: 3
+  # apart from the tests, so both run at once
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      # R8 drops what it thinks unused: a release that doesn't build is found here, not on the tag
+      - run: ./gradlew --no-daemon :app:minifyReleaseWithR8

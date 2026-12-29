@@ -54,6 +54,9 @@ import app.ocmobile.ui.theme.screenBackdrop
 import kotlinx.coroutines.launch
 
 /** Minutes one command may run; "0" is no limit of ours. */
+/** Who draws when the agent makes a picture. A key costs money, so it is chosen here by hand. */
+val PICTURES = listOf("free" to "Free", "google" to "Google", "openai" to "OpenAI", "openrouter" to "OpenRouter", "off" to "Off") // i18n-ignore
+
 val COMMAND_LIMITS = listOf("2" to "2 min", "10" to "10 min", "30" to "30 min", "0" to "No limit")
 
 /**
@@ -83,6 +86,23 @@ fun TeamScreen(nav: Nav) {
                 Txt("Time limit for one command. A command that hangs is stopped and the agent goes on.", Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
                 Segmented(COMMAND_LIMITS, minutes, { minutes = it; prefs.commandMinutes = it; app.ocmobile.data.Brain.writeSettings() })
             }
+            SectionLabel("Pictures")
+            var who by remember { mutableStateOf(prefs.pictures) }
+            // five names don't fit one line in other languages
+            SettingsGroup {
+                PICTURES.forEach { (id, name) ->
+                    SettingsRow(name, onClick = { who = id; prefs.pictures = id; app.ocmobile.data.Brain.writeSettings() },
+                        trailing = if (who == id) ({ app.ocmobile.ui.components.Ico(app.ocmobile.ui.theme.Ic.Check, tint = c.text, size = 20.dp) }) else null)
+                }
+            }
+            Txt(
+                when (who) {
+                    "free" -> "Pollinations draws them, without an account and one at a time. It gets the description of the picture."
+                    "off" -> "The agent doesn't make pictures."
+                    else -> "Drawn with your key from Providers. Each picture costs money there."
+                },
+                Modifier.padding(horizontal = 20.dp).padding(top = 10.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp,
+            )
         }
     }
 }

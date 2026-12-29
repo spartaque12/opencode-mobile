@@ -217,3 +217,4 @@ The model isn't answering, switched to (.+)	Модель не отвечает, 
 Updates every (\d+) h	Обновляется раз в $1 ч
 Updates every (\d+) min	Обновляется раз в $1 мин
 Widgets in the pack: (\d+)	Виджетов в паке: $1
+(.+) isn't available in your country, switched to (.+)	$1 недоступна в твоей стране, переключил на $2

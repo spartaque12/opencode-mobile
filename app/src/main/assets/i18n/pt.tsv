@@ -2488,3 +2488,48 @@ A step that ended without an answer broke the whole task. The agent now carries 
 A shorter OpenCode sign-in	Login do OpenCode mais curto
 After you sign in, the page with the keys opens at once	Depois de entrar, a página das chaves abre direto
 Send now	Enviar agora
+Every picture will spend money from your key.	Cada imagem vai gastar dinheiro da sua chave.
+Pictures	Imagens
+This may delete or change something for good.	Isto pode apagar ou mudar algo para sempre.
+Run this on your phone?	Executar isto no celular?
+Let the agent use your screen?	Deixar o agente usar a tela?
+It will see what is on the screen and tap for you, for ten minutes or until the task ends. What it sees goes to the model you chose. Stop it any time from the notifications.	Ele vai ver a tela e tocar por você por dez minutos ou até a tarefa terminar. O que ele vê vai para o modelo escolhido. Pare quando quiser pelas notificações.
+Control the phone	Controlar o celular
+The agent is using your screen	O agente está usando a tela
+Open cl0udly to answer	Abra o cl0udly para responder
+Phone command	Comando no celular
+Read the screen	Ler a tela
+Use the screen	Usar a tela
+This model costs money	Este modelo é pago
+Your key has no free use of this model	Sua chave não tem uso grátis deste modelo
+Your key's limit is used up	O limite da sua chave acabou
+This model was switched off	Este modelo foi desligado
+There is no money for it on your account:	Não há saldo para ele na sua conta:
+Add some there, or go on with a free model.	Adicione saldo lá ou siga com um modelo grátis.
+Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests.	O Google só libera este para chaves com cobrança ativada. Os modelos menores, com Flash no nome, costumam ter pedidos grátis.
+The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away.	O provedor conta os pedidos da sua chave e parou por enquanto. Depois volta sozinho; outro modelo continua na hora.
+Its provider no longer runs it. Pick another one.	O provedor não o mantém mais. Escolha outro.
+Drawing a picture	Desenhando uma imagem
+The picture wasn't finished	A imagem não foi terminada
+Commands and the screen	Comandos e tela
+Needs the Shizuku app. Tap to get it	Precisa do app Shizuku. Baixar
+Shizuku is not running. Tap to open	O Shizuku está parado. Abrir
+Tap to allow cl0udly in Shizuku	Toque para permitir o cl0udly no Shizuku
+On, asks before changes	Ligado, pergunta antes
+Pollinations draws them, without an account and one at a time. It gets the description of the picture.	O Pollinations desenha, sem conta e uma por vez. Ele recebe a descrição da imagem.
+The agent doesn't make pictures.	O agente não cria imagens.
+Drawn with your key from Providers. Each picture costs money there.	Desenha com sua chave de Provedores. Cada imagem custa dinheiro lá.
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.	O Shizuku é um app grátis que dá os direitos do ADB, sem root. Com ele, o agente pode liberar espaço, mudar ajustes do Android, mexer em arquivos do celular e tocar em outros apps por você. Você vê e permite cada comando que muda algo. A tela é liberada para uma tarefa por vez.\n\nDepois de reiniciar o celular, inicie o Shizuku de novo.
+It can use your phone	Ele sabe usar o seu celular
+Free up space, change Android's settings, sort files, tap through other apps. It needs the free Shizuku app: Settings, Phone tools, Control the phone. The agent shows each command that changes something and waits for your yes	Liberar espaço, mudar ajustes do Android, organizar arquivos, tocar em outros apps. Precisa do app grátis Shizuku: Ajustes, Ferramentas do celular, Controlar o celular. O agente mostra cada comando que muda algo e espera o seu sim
+It makes pictures	Ele cria imagens
+Ask for a photo, a logo or a wallpaper. A free service draws them, or your own key: Settings, Sub-agents, Pictures	Peça uma foto, um logo ou um papel de parede. Um serviço grátis desenha, ou a sua chave: Ajustes, Subagentes, Imagens
+Refusals in plain words	Recusas em palavras simples
+When a model doesn't answer, you see why: it costs money, your key's limit is used up, or the provider switched it off	Quando um modelo não responde, você vê o motivo: é pago, o limite da chave acabou ou o provedor o desligou
+Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	Modelos grátis que não existem mais saíram do menu, e o cartão "Lembrar disso?" voltou
+The right reason when a balance is empty	O motivo certo quando o saldo está vazio
+A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	Um modelo pago sem saldo na conta OpenCode dizia que o limite da chave tinha acabado e voltaria. Agora diz que o modelo é pago
+This model isn't available in your country	Este modelo não está disponível no seu país
+Its provider doesn't serve it where you are. Pick another one.	O provedor não o oferece onde você está. Escolha outro.
+Free models closed in your country are skipped	Modelos fechados no seu país são pulados
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Quando um modelo gratuito acaba, o app não para mais em um que não funciona onde você está. Ele usa o próximo e diz o motivo

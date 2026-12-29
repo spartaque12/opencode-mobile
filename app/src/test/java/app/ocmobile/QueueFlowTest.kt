@@ -34,6 +34,8 @@ class QueueFlowTest {
     private lateinit var server: HttpServer
     /** What reached the server, in order: "abort" and the texts of messages. */
     private val got: MutableList<String> = Collections.synchronizedList(ArrayList())
+    /** The model each message went to. */
+    private val models: MutableList<String> = Collections.synchronizedList(ArrayList())
     @Volatile private var busy = false
 
     @Before fun wire() {
@@ -46,6 +48,7 @@ class QueueFlowTest {
                     p.endsWith("/abort") -> { got += "abort"; busy = false; emit("session.idle"); "true" }
                     p.endsWith("/prompt_async") -> {
                         got += Regex("\"text\":\"([^\"]*)\"").find(body)!!.groupValues[1]
+                        models += Regex("\"modelID\":\"([^\"]*)\"").find(body)?.groupValues?.get(1).orEmpty()
                         busy = true; emit("session.status", ""","status":{"type":"busy"}"""); ""
                     }
                     p.endsWith("/message") || p == "/session" || p == "/project" || p == "/command" || p == "/agent" -> "[]"
@@ -112,5 +115,24 @@ class QueueFlowTest {
         startTask()
         runBlocking { Graph.chats.sendInstead(Graph.app, "ses_q", "other way", emptyList()) }
         assertEquals(listOf("task", "abort", "other way"), got.toList())
+    }
+
+    /** A free model's limit ran out, and the one taken instead is closed for the country: the third has to answer. */
+    @Test fun aModelClosedForTheCountryIsPassedOver() {
+        fun free(vararg ids: String) = ids.associateWith { app.ocmobile.api.ModelInfo(id = it, name = it) }
+        Graph.catalog.providers.value = listOf(app.ocmobile.api.ProviderInfo("opencode", models = free("a-free", "b-free", "c-free")))
+        Graph.prefs.providerId = "opencode"; Graph.prefs.modelId = "a-free"
+        startTask()
+        emit("session.status", ""","status":{"type":"retry","attempt":1,"message":"Free usage exceeded"}""")
+        assertTrue("$models", until(15_000) { models.size == 2 })
+        busy = false
+        emit("session.error", ""","error":{"name":"APIError","data":{"message":"This model is not available in your country"}}""")
+        emit("session.idle")
+        assertTrue("$models", until(15_000) { models.size == 3 })
+        assertEquals(listOf("a-free", "b-free", "c-free"), models.toList())
+        assertEquals(listOf("task", "task", "task"), got.filter { it != "abort" })
+        assertEquals("c-free", Graph.prefs.modelId)
+        assertTrue("opencode/b-free" in app.ocmobile.data.Limits.refused)
+        assertEquals("a-free", app.ocmobile.data.Limits.nextFree()?.second)
     }
 }

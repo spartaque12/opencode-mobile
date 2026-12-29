@@ -15,8 +15,8 @@ android {
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
         // The APK is distributed as a file, not through Play.
         targetSdk = 28
-        versionCode = 27
-        versionName = "0.0.5 beta-1.4 root"
+        versionCode = 31
+        versionName = "0.0.5 beta-2.2 root"
         // -Pabi=armeabi-v7a: a build for 32-bit phones without proot, it only connects to a computer
         ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }
         buildConfigField("boolean", "DEMO", "false")
@@ -84,6 +84,8 @@ dependencies {
     implementation(libs.coil.svg)
     implementation(libs.gms.code.scanner)
     implementation(libs.androidx.fragment)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     testImplementation(libs.junit)
     // pictures of screens without a phone: build/shots (TopBarShotsTest)

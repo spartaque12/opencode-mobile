@@ -21,7 +21,7 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     /** Being disconnected now: out of every list at once, also when the server, still busy with it, lists them again. */
     private val leaving = MutableStateFlow<Set<String>>(emptySet())
 
-    private fun sorted(r: ProvidersResponse) = r.providers.filter { it.id !in leaving.value }.sortedWith(compareBy({ rank(it.id) }, { it.name }))
+    private fun sorted(r: ProvidersResponse) = ZenLive.prune(r.providers).filter { it.id !in leaving.value }.sortedWith(compareBy({ rank(it.id) }, { it.name }))
 
     /**
      * Takes a provider off: its key goes and it is switched off in the settings. The last one used to come back,
@@ -73,6 +73,7 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
         runCatching { agents.value = api.agents().filter { !it.hidden && it.mode != "subagent" } }
         runCatching { commands.value = api.commands().sortedWith(compareBy({ if (it.source == "skill") 0 else 1 }, { it.name })) }
         ensureSelection()
+        ZenLive.refresh { providers.value = ZenLive.prune(providers.value); ensureSelection() }
     }
 
     private var retrying: kotlinx.coroutines.Job? = null

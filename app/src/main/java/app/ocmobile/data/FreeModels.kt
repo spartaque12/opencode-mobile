@@ -7,7 +7,7 @@ import java.io.File
 /**
  * Free fallback routes for when Zen's built-in free models hit the server limit
  * (it's counted on Zen's side, doesn't always reset and doesn't depend on the client):
- *  - GitHub Copilot: the sign-in is there, but OpenCode server 1.19.4 hides Copilot models unless the API marks them
+ *  - GitHub Copilot: the sign-in is there, but OpenCode server 1.19.6 hides Copilot models unless the API marks them
  *    "model_picker_enabled", so the models that really answer on the free plan are added as our own provider;
  *  - Pollinations used to be the no-account route, but since November 2026 it refuses any prompt over 16,000
  *    characters without a key, and OpenCode's own prompt with its tools is longer: it is switched off (retirePollinations).

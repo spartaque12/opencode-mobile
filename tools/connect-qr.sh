@@ -12,8 +12,8 @@ PORT="${PORT:-4096}"
 NAME="${NAME:-$(hostname 2>/dev/null || echo Computer)}"
 
 # cl0udly talks to an OpenCode 1.x server (like the one in the phone container). If another
-# branch (2.x) is installed here, or no OpenCode at all, download 1.19.4 once into the cache.
-OC_V=1.19.4
+# branch (2.x) is installed here, or no OpenCode at all, download 1.19.6 once into the cache.
+OC_V=1.19.6
 OC=""
 if command -v opencode >/dev/null 2>&1 && opencode --version 2>/dev/null | grep -Eq '(^|[^0-9])1\.'; then
   OC=opencode

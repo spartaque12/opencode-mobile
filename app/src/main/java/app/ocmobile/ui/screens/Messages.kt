@@ -303,7 +303,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                     androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Typed(p.text, running) { Markdown(it, cards = Graph.prefs.replyCards) } }
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
-                "tool" -> ToolCard(p, onImage)
+                "tool" -> if (isPicture(p)) MadePicture(p, running, onImage) else ToolCard(p, onImage)
                 "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     else PartFileChip(p)
                 "subtask" -> InfoLine(Ic.Bot, "Subtask: " + (p.raw.str("description") ?: p.raw.str("prompt") ?: ""))
@@ -445,7 +445,8 @@ private fun troubleOf(name: String?, message: String): Trouble {
 @Composable
 private fun ErrorCard(name: String?, message: String, sessionId: String, provider: String? = null, model: String? = null) {
     val c = Oc.c
-    if (app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId); return }
+    val why = remember(message) { app.ocmobile.data.Refusal.of(message, app.ocmobile.data.Team.cost("$provider/$model") == "free") }
+    if (why in setOf(app.ocmobile.data.Refusal.Kind.Paid, app.ocmobile.data.Refusal.Kind.NoFree, app.ocmobile.data.Refusal.Kind.Region, app.ocmobile.data.Refusal.Kind.Gone) || app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId, why, provider); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val t = remember(name, message) { troubleOf(name, message) }
     fun again() {
@@ -522,8 +523,26 @@ private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
 /** A step is a thought or a tool call (except questions: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
     "reasoning" -> p.text.isNotBlank()
-    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !app.ocmobile.ui.components.isAppRow(p) && !app.ocmobile.ui.components.isWidget(p)
+    "tool" -> p.raw.str("tool") !in setOf("question", "remember") && !isPicture(p) && !app.ocmobile.ui.components.isAppRow(p) && !app.ocmobile.ui.components.isWidget(p)
     else -> false
+}
+
+/** A picture the agent made (generate_image in cl0udly-brain.js); one that failed is an ordinary step with its error. */
+private fun isPicture(p: Part) = p.type == "tool" && p.raw.str("tool") == "generate_image" && p.raw.obj("state")?.str("status") != "error"
+
+/** The picture itself, from its file; while it is being drawn, a quiet line. */
+@Composable
+private fun MadePicture(p: Part, running: Boolean, onImage: (String) -> Unit) {
+    val st = p.raw.obj("state")
+    val path = st?.obj("metadata")?.str("filePath")
+    if (st?.str("status") != "completed" || path == null) { InfoLine(Ic.Image, if (running) "Drawing a picture" else "The picture wasn't finished"); return }
+    // from a computer's chat the file is over there: its bytes come through OpenCode
+    val url by androidx.compose.runtime.produceState(if (Graph.devices.isRemote) null else "file://" + android.net.Uri.encode(path, "/"), path) {
+        if (value == null) value = runCatching {
+            Graph.api.fileContent(path, path.substringBeforeLast('/'))?.takeIf { it.str("encoding") == "base64" }?.str("content")?.let { "data:image/${path.substringAfterLast('.').replace("jpg", "jpeg")};base64,$it" }
+        }.getOrNull()
+    }
+    url?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }, max = 300.dp, maxHeight = 360.dp) } ?: InfoLine(Ic.Image, path.substringAfterLast('/'))
 }
 
 /** Every todowrite but the last one goes: each is the whole list again, a step further on. */
@@ -992,18 +1011,38 @@ private fun SentImages(images: List<Part>, onImage: (String) -> Unit) {
     ) { pics.forEach { (shown, full) -> ImageThumb(shown, side, { onImage(full) }) } }
 }
 
+/** What a refusal means, in words the retry card and the error card share; null leaves the card its own. */
+internal fun refusalTitle(k: app.ocmobile.data.Refusal.Kind): String? = when (k) {
+    app.ocmobile.data.Refusal.Kind.Paid -> "This model costs money"
+    app.ocmobile.data.Refusal.Kind.NoFree -> "Your key has no free use of this model"
+    app.ocmobile.data.Refusal.Kind.KeyLimit -> "Your key's limit is used up"
+    app.ocmobile.data.Refusal.Kind.Region -> "This model isn't available in your country"
+    app.ocmobile.data.Refusal.Kind.Gone -> "This model was switched off"
+    app.ocmobile.data.Refusal.Kind.Busy -> "The model's server is busy right now"
+    else -> null
+}
+
+internal fun refusalText(k: app.ocmobile.data.Refusal.Kind, provider: String?): String? = when (k) {
+    app.ocmobile.data.Refusal.Kind.Paid -> app.ocmobile.data.I18n.t("There is no money for it on your account:") + " " + (provider ?: "OpenCode") + ". " + app.ocmobile.data.I18n.t("Add some there, or go on with a free model.")
+    app.ocmobile.data.Refusal.Kind.NoFree -> "Google gives this one only to keys with billing turned on. Its smaller models, the ones with Flash in the name, usually have free requests."
+    app.ocmobile.data.Refusal.Kind.KeyLimit -> "The provider counts requests for your key and stopped for now. It comes back later by itself; another model goes on right away."
+    app.ocmobile.data.Refusal.Kind.Region -> "Its provider doesn't serve it where you are. Pick another one."
+    app.ocmobile.data.Refusal.Kind.Gone -> "Its provider no longer runs it. Pick another one."
+    else -> null
+}
+
 /**
  * The model's allowance ran out: not an alarming red error but what happened and a way on: another
  * free model, with the last message sent to it again.
  */
 @Composable
-private fun LimitCard(message: String, sessionId: String) {
+private fun LimitCard(message: String, sessionId: String, why: app.ocmobile.data.Refusal.Kind, provider: String?) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val next = remember { app.ocmobile.data.Limits.nextFree() }
     app.ocmobile.ui.components.Notice(
-        Ic.Clock, "This model's limit is used up for now",
-        "Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.",
+        Ic.Clock, refusalTitle(why) ?: "This model's limit is used up for now",
+        refusalText(why, provider?.let { Graph.catalog.providerName(it) }) ?: "Free models have their own daily allowance on OpenCode's side. Another model usually still works, and this one comes back later.",
         app.ocmobile.ui.components.Tone.Wait, details = message,
         actions = {
             if (next != null) app.ocmobile.ui.components.NoticeButton("Go on with ${next.third}", {
