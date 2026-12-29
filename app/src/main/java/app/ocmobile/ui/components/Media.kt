@@ -200,6 +200,7 @@ fun ImageViewer(urls: List<String>, start: Int, onDismiss: () -> Unit) {
 private fun mimeOf(url: String) = when {
     url.startsWith("data:") -> url.substringAfter("data:").substringBefore(';')
     url.startsWith("content://") -> Graph.app.contentResolver.getType(Uri.parse(url)) ?: "image/png"
+    url.startsWith("file://") -> when (url.substringAfterLast('.').lowercase()) { "jpg", "jpeg" -> "image/jpeg"; "webp" -> "image/webp"; "gif" -> "image/gif"; else -> "image/png" }
     else -> "image/png"
 }
 

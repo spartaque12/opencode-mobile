@@ -368,7 +368,9 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun config(): JsonObject = call("GET", "/config") as? JsonObject ?: JsonObject(emptyMap())
 
     /** Global config (~/.config/opencode): the server writes the file itself and applies changes without a restart. */
-    suspend fun patchGlobalConfig(patch: JsonObject): JsonObject = reload.withLock {
+    suspend fun patchGlobalConfig(patch: JsonObject): JsonObject = reload.withLock { patchLocked(patch) }
+
+    private suspend fun patchLocked(patch: JsonObject): JsonObject {
         val now = runCatching { call("GET", "/global/config") as? JsonObject }.getOrNull()
         // already so: writing it again would only make the server reload
         if (now != null && covers(now, patch)) return now
@@ -378,13 +380,18 @@ class OpenCodeApi(private val prefs: Prefs) {
         runCatching { call("POST", "/global/dispose") }
         // the server wrote these itself and reads them: the copy to go back to when something breaks them later
         runCatching { call("GET", "/config"); Graph.runtime.settingsWork() }
-        r
+        return r
     }
 
     /** The same, but not under a running reply: waits until the chats are quiet (ten minutes at most, then it is left out). */
     suspend fun patchWhenQuiet(patch: JsonObject): Boolean {
-        kotlinx.coroutines.withTimeoutOrNull(600_000) { while (busy) kotlinx.coroutines.delay(1_000) } ?: return false
-        return runCatching { patchGlobalConfig(patch) }.isSuccess
+        val until = System.currentTimeMillis() + 600_000
+        while (System.currentTimeMillis() < until) {
+            if (busy) { kotlinx.coroutines.delay(1_000); continue }
+            // looked at again under the lock: a message may have gone out in between
+            reload.withLock { if (!busy) return runCatching { patchLocked(patch) }.isSuccess }
+        }
+        return false
     }
 
     /**

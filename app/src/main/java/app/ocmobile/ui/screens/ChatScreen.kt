@@ -117,6 +117,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     val listState = rememberLazyListState()
     // the room under a just-sent message (see the list below): its item and size, for the follow loop
     val roomAt = remember { androidx.compose.runtime.mutableIntStateOf(-1) }
+    val roomPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     // an error card's "Change model" opens this chat's picker
     val pickReq = app.ocmobile.ui.components.UiRequests.pickModel
     val pickStart = remember(id) { pickReq }
@@ -209,6 +210,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     // While stuck, the bottom is caught up smoothly frame by frame, not with a jump on every incoming chunk.
     LaunchedEffect(listState) {
         var lastViewport = listState.layoutInfo.viewportEndOffset
+        var over = 0
         while (true) {
             snapshotFlow { stick && !touching && listState.canScrollForward }.first { it }
             androidx.compose.runtime.withFrameNanos { }
@@ -220,7 +222,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val seen = info.visibleItemsInfo.lastOrNull() ?: continue
             // room under a just-sent message: the reply grows into it, so hold that message at the top and don't
             // chase the end. The room is measured a frame late; chasing it moved the chat up and back on every line.
-            info.visibleItemsInfo.firstOrNull { it.index == roomAt.intValue }?.let { top ->
+            // but what stands under the reply (the cloud at work, its game) can need more than the room left, once the
+            // players' row has taken some: then the end is followed after all, or that row covers it
+            over = if (seen.index == info.totalItemsCount - 1 && seen.size > roomPx.intValue + 1) over + 1 else 0
+            if (over < 8) info.visibleItemsInfo.firstOrNull { it.index == roomAt.intValue }?.let { top ->
                 if (top.offset > 0) listState.scrollBy(if (resized) top.offset.toFloat() else maxOf(2f, top.offset * 0.4f).coerceAtMost(top.offset.toFloat()))
                 continue
             }
@@ -373,7 +378,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         }
                     }
                 }
-                androidx.compose.runtime.SideEffect { roomAt.intValue = if (room > 0) roomFrom else -1 }
+                androidx.compose.runtime.SideEffect { roomAt.intValue = if (room > 0) roomFrom else -1; roomPx.intValue = room }
                 // the messages read at Kimi's size (measured off their chat: ~17.5 sp text, 29 dp lines),
                 // a step above the rest of the app; the app's text size setting still scales it
                 val dens = androidx.compose.ui.platform.LocalDensity.current
@@ -418,7 +423,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     items(turns, key = { it.first().key }) { turn ->
                         val m = turn.last()
                         val head = turn.first()
-                        val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
+                        // a picture the agent made or showed is a file, not a part of a message: it isn't in the list, and the
+                        // viewer opened black
+                        val open = { u: String -> viewer = imageList().let { l -> if (u in l) l to l.indexOf(u) else listOf(u) to 0 } }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
                             val found by androidx.compose.animation.core.animateFloatAsState(if (turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
@@ -472,9 +479,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             retries[id]?.let { RetryCard(it, nav, onStop = { Graph.scope.launch { runCatching { Graph.chats.stop(id) } } }) }
                             val stall = Graph.chats.stalled.collectAsState().value[id]
                             if (stall != null && !busy && !sendingNow) StallCard(stall, onAgain = {
-                                Graph.chats.stalled.value = Graph.chats.stalled.value - id
                                 stick = true
-                                Graph.scope.launch { runCatching { hub.send(ctx, id, stall.text, stall.atts) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } }
+                                Graph.scope.launch { runCatching { hub.sendAgain(ctx, id, stall) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } }
                             }, onHide = { Graph.chats.stalled.value = Graph.chats.stalled.value - id })
                         }
                     }

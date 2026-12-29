@@ -80,7 +80,7 @@ fun PhoneToolsScreen(nav: Nav) {
                 )
             }
             if (prefs.phoneTools) {
-                if (!Graph.devices.isRemote) PhoneControlRows()
+                if (!Graph.devices.isRemote) { PhoneFilesRow(); PhoneControlRows() }
                 SectionLabel("Tools")
                 SettingsGroup {
                     PhoneBridge.all.forEach { t ->
@@ -98,6 +98,38 @@ fun PhoneToolsScreen(nav: Nav) {
     }
 }
 
+/** Asks for the phone's files; when Android no longer shows its question, opens the app's page in settings. */
+@Composable
+internal fun rememberFilesAsk(done: () -> Unit): () -> Unit {
+    val ctx = LocalContext.current
+    var at by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        // refused before anyone could read it: Android didn't show the question
+        if (r.values.any { !it } && System.currentTimeMillis() - at < 400) openAppPage(ctx)
+        app.ocmobile.runtime.PhoneFiles.apply(); done()
+    }
+    return { at = System.currentTimeMillis(); ask.launch(app.ocmobile.runtime.PhoneFiles.PERMISSIONS) }
+}
+
+internal fun openAppPage(ctx: android.content.Context) {
+    ctx.openIn(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}")))
+}
+
+@Composable
+private fun PhoneFilesRow() {
+    val ctx = LocalContext.current
+    var on by remember { mutableStateOf(app.ocmobile.runtime.PhoneFiles.granted()) }
+    LifecycleResumeEffect(Unit) { on = app.ocmobile.runtime.PhoneFiles.granted(); app.ocmobile.runtime.PhoneFiles.apply(); onPauseOrDispose { } }
+    val ask = rememberFilesAsk { on = app.ocmobile.runtime.PhoneFiles.granted() }
+    SectionLabel("Files")
+    SettingsGroup {
+        SettingsRow("Files on this phone", subtitle = "The agent opens and changes your downloads, photos and documents right where they are", trailing = {
+            // taking it back is done in Android's own settings
+            OcSwitch(on) { if (it) ask() else openAppPage(ctx) }
+        })
+    }
+}
+
 /** Commands and the screen, through Shizuku: one row that always holds the next step of setting it up. */
 @Composable
 private fun PhoneControlRows() {
@@ -107,6 +139,9 @@ private fun PhoneControlRows() {
     val state by PhoneControl.state.collectAsState()
     // back from Shizuku: what was done there counts at once
     LifecycleResumeEffect(Unit) { PhoneControl.check(); onPauseOrDispose { } }
+    var free by remember { mutableStateOf(prefs.phoneFree) }
+    var all by remember { mutableStateOf(prefs.phoneFreeAll) }
+    var sure by remember { mutableStateOf<String?>(null) }
     SectionLabel("Control the phone")
     SettingsGroup {
         SettingsRow(
@@ -115,7 +150,7 @@ private fun PhoneControlRows() {
                 state == PhoneControl.State.Missing -> "Needs the Shizuku app. Tap to get it"
                 state == PhoneControl.State.Stopped -> "Shizuku is not running. Tap to open"
                 state == PhoneControl.State.NotAllowed -> "Tap to allow cl0udly in Shizuku"
-                prefs.phoneControl -> "On, asks before changes"
+                prefs.phoneControl -> if (free) "On, doesn't ask each time" else "On, asks before changes"
                 else -> "Off"
             },
             onClick = when (state) {
@@ -129,9 +164,27 @@ private fun PhoneControlRows() {
                 OcSwitch(prefs.phoneControl) { on -> prefs.phoneControl = on; if (!on) PhoneControl.stopScreen(); scope.launch { PhoneBridge.reconnect() } }
             }),
         )
+        if (prefs.phoneControl) SettingsRow("Don't ask each time", subtitle = "Runs commands and uses the screen by itself until the task ends", trailing = {
+            OcSwitch(free) { on -> if (on) sure = "free" else { free = false; all = false; prefs.phoneFree = false; prefs.phoneFreeAll = false; PhoneControl.stopScreen() } }
+        })
+        if (prefs.phoneControl && free) SettingsRow("Not even before deleting", subtitle = "Deletes, installs apps and gives permissions without a question too", trailing = {
+            OcSwitch(all) { on -> if (on) sure = "all" else { all = false; prefs.phoneFreeAll = false } }
+        })
+    }
+    sure?.let { what ->
+        app.ocmobile.ui.components.OcDialog(if (what == "free") "Let it act without asking?" else "Delete without asking?", { sure = null }, "Turn on", {
+            if (what == "free") { free = true; prefs.phoneFree = true } else { all = true; prefs.phoneFreeAll = true }
+            sure = null
+        }, danger = what == "all") {
+            Txt(
+                if (what == "free") "The agent will change settings and tap in other apps on its own. A web page or a message it reads could talk it into something you don't want. Stop is always in the notifications."
+                else "What the agent deletes on the phone can't be brought back. If it gets something wrong, you'll only see it afterwards.",
+                size = 16.sp, color = Oc.c.textDim, lineHeight = 22.sp,
+            )
+        }
     }
     Txt(
-        "Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. You see every command that changes something and allow it. The screen is allowed for one task at a time.\n\nShizuku has to be started again after the phone restarts.",
+        "Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. It asks before every change, unless you let it act by itself. It never taps in cl0udly, in Shizuku or in permission windows.\n\nShizuku has to be started again after the phone restarts.",
         Modifier.padding(horizontal = 20.dp).padding(top = 10.dp), size = 13.sp, color = Oc.c.textDim, lineHeight = 19.sp,
     )
 }

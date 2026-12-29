@@ -55,6 +55,7 @@ Backup & move	备份与迁移
 Backups cover the server on this phone. Switch to it first.	备份只涵盖这台手机上的服务器，请先切换过去。
 Battery	电池
 Behaviour	行为
+Best	最高分
 Best human ever.	史上最好的人类。
 Bigger text	更大字号
 Black, 1px lines, wide headings, one blue accent	黑色、1px 线条、宽标题、一抹蓝色点缀
@@ -73,6 +74,7 @@ Cancel	取消
 Capabilities	能力
 Cards	卡片
 Careful, I might rain.	小心，我可能会下雨。
+Catch the drops, dodge the lightning	接住雨滴，躲开闪电
 Catch the rain	接住雨滴
 Changes	改动
 Charging	充电中
@@ -84,6 +86,7 @@ Classic	经典
 Clear all memory	清空全部记忆
 Close	关闭
 Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	关闭窗口只是隐藏，智能体继续工作。要退出，请点击面板里的云朵。
+Cloud snake	云朵贪吃蛇
 Cloud wins!	云朵赢了！
 Cloudy with a chance of code.	多云，可能有代码。
 Code	代码
@@ -94,6 +97,7 @@ Colors, fonts and corners switch right away. Light and dark mode work in every i
 Commits as	提交身份
 Compact	紧凑
 Compiling thoughts…	正在编译思绪…
+Connect four	四子棋
 Connected	已连接
 Connectors	连接器
 Connectors, MCP	连接器、MCP
@@ -128,7 +132,9 @@ Done	完成
 Done. What's the task?	完成了。下一个任务是什么？
 Do you think the code is happy?	你觉得代码开心吗？
 Dozes off when left alone	没人理就打瞌睡
+Drag the bucket	拖动水桶
 Dreaming of blue skies…	梦想着蓝天…
+Eat drops and grow	吃雨滴长大
 Echo	回声
 Edit	编辑
 Editing code	正在改代码
@@ -152,15 +158,19 @@ First launch of the day	今天首次启动
 Five more minutes…	再睡五分钟…
 Fix	修复
 Flat panels and typ0, like the desktop app	扁平面板和 typ0 字体，像桌面应用
+Flying cloud	飞翔的云
 Forecast for today:	今日预报：
 For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	例如：研究员（读代码并找出要改的地方）、程序员（动手修改）、审查员（检查并运行测试）。
 Fork	分叉
 Fork from here	从此处分叉
 Forward	转发
+Four in a row against the cloud	和云朵连成四子
 Free model	免费模型
 Free models	免费模型
+Free models closed in your country are skipped	跳过在你所在国家不可用的模型
 Free models work without an account. Sign in to add more models: your keys and memory stay on this phone.	免费模型无需账号即可使用。登录可解锁更多模型：密钥和记忆都留在这台手机上。
 Full	完整
+Game over	游戏结束
 General	通用
 Go	开始
 Good day for a deploy.	适合部署的好天气。
@@ -219,6 +229,7 @@ I've got time for a task.	我有时间接个任务。
 I want to create a new skill. Ask me what it should do, then write it.	我想创建一个新技能。先问我它该做什么，然后写出来。
 I was just floating around.	我只是在四处飘着。
 I write Kotlin and Flutter, answer in Russian, keep it short…	我写 Kotlin 和 Flutter，用俄语回答，保持简短…
+Its provider doesn't serve it where you are. Pick another one.	其提供商不在你所在的地区提供服务。请选择其他模型。
 just now	刚刚
 Keep	保留
 Keep calm	保持冷静
@@ -363,6 +374,7 @@ Providers counted	已统计服务商
 Purrr…	呼噜…
 Quick entry	快速输入
 Quit	退出
+Rain catch	接雨滴
 Ran a command	运行了命令
 Ran a helper	运行了助手
 Reacts to	反应方式
@@ -402,6 +414,7 @@ Save the transcript into…	把对话记录保存到…
 Scheduled	定时
 Scheduled runs a prompt every day at a time you pick.	定时：每天在你选的时间运行一次提示词。
 Scheduled tasks	定时任务
+Score	分数
 Scroll down	滚动到底部
 Search	搜索
 Search artifacts	搜索作品
@@ -464,9 +477,13 @@ Sub-agents in the model picker and in +: switch each one on or off, give it a na
 Subtask: 	子任务：
 Summarize the session to free up context	总结会话，释放上下文空间
 Summarize to free up the context	总结一下，释放上下文空间
+Swipe to steer	滑动控制方向
 Switch the model right from the composer.	直接在输入框切换模型。
 System	系统
 Take me with you.	带上我。
+Tap to flap	点击扇动
+Tap to fly between the towers	点击在塔之间飞行
+Tap to start	点击开始
 Tap, hold, pet or shake the phone	点击、长按、摸摸或摇晃手机
 Tap, hold, pet or shake: try it here.	点击、长按、摸摸或摇晃：在这里试试。
 Tap the ghost for a chat that leaves no trace.	点一下幽灵，开始一段不留痕迹的对话。
@@ -495,6 +512,7 @@ The task was interrupted	任务已中断
 The terminal has you.	终端在等你。
 The window keeps Claude desktop's frame; a look repaints it and changes fonts and messages.	窗口保留 Claude 桌面版的边框；换一套外观会重绘它并改变字体和消息样式。
 this computer	这台电脑
+This model isn't available in your country	该模型在你所在的国家不可用
 This permanently removes the conversation and its history.	这会永久删除该对话及其历史。
 this project	这个项目
 This time it's yours.	这次归你了。
@@ -550,6 +568,7 @@ What's the plan?	有什么计划？
 What's up?	最近怎样？
 What the agent can use besides its own tools: connectors (MCP servers), skills, commands and agents.	智能体除了自带工具还能用什么：连接器（MCP 服务器）、技能、命令和智能体。
 What to remember	要记住什么
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	免费模型用完后，应用不再停在你所在地区无法使用的模型上，而是改用下一个并说明原因
 While the agent works (systemd-inhibit).	智能体工作时（systemd-inhibit）。
 Whisper guesses it each time: any language, a few seconds slower.	Whisper 每次现猜：任何语言，慢几秒。
 Whoa… the sky is spinning.	哇…天旋地转。
@@ -557,6 +576,7 @@ Why so serious?	干嘛这么严肃？
 Wide	宽
 Width	宽度
 Window	窗口
+Wins	胜场
 Winter is coming.	凛冬将至。
 Witch hat	女巫帽
 Worked	已生效
@@ -2529,7 +2549,50 @@ When a model doesn't answer, you see why: it costs money, your key's limit is us
 Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	已不存在的免费模型从菜单中移除，“记住这个？”卡片也回来了
 The right reason when a balance is empty	余额为空时显示正确原因
 A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	OpenCode 账户没有余额时，付费模型会说密钥额度已用完并会恢复。现在会说明该模型需要付费
-This model isn't available in your country	该模型在你所在的国家不可用
-Its provider doesn't serve it where you are. Pick another one.	其提供商不在你所在的地区提供服务。请选择其他模型。
-Free models closed in your country are skipped	跳过在你所在国家不可用的模型
-When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	免费模型用完后，应用不再停在你所在地区无法使用的模型上，而是改用下一个并说明原因
+Orchestra	乐团
+Solo	独奏
+My players	我的乐手
+Picks models itself	自行挑选模型
+Scout	侦察员
+Reads the code and the web, finds what matters and reports it	阅读代码和网页，找出重点并汇报
+Builder	工匠
+Makes the change: writes and edits the files	动手修改：编写和编辑文件
+Checker	检查员
+Checks the work, runs it and the tests, lists what is wrong	检查成果，运行程序和测试，列出问题
+1 player	1 位乐手
+On, doesn't ask each time	已开启，不再每次询问
+Don't ask each time	不再每次询问
+Runs commands and uses the screen by itself until the task ends	任务结束前自行运行命令并操作屏幕
+Not even before deleting	删除前也不询问
+Deletes, installs apps and gives permissions without a question too	删除、安装应用和授予权限时也不询问
+Let it act without asking?	允许它不经询问直接操作？
+Delete without asking?	不经询问直接删除？
+Turn on	开启
+The agent will change settings and tap in other apps on its own. A web page or a message it reads could talk it into something you don't want. Stop is always in the notifications.	智能体会自行更改设置并在其他应用中点击。它读到的网页或消息可能会诱导它做你不想做的事。通知中始终有“停止”按钮。
+What the agent deletes on the phone can't be brought back. If it gets something wrong, you'll only see it afterwards.	智能体在手机上删除的内容无法恢复。如果它弄错了，你只能事后才发现。
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. It asks before every change, unless you let it act by itself. It never taps in cl0udly, in Shizuku or in permission windows.\n\nShizuku has to be started again after the phone restarts.	Shizuku 是一款免费应用，无需 root 即可提供 ADB 权限。有了它，智能体可以清理空间、更改 Android 设置、处理手机存储中的文件，并替你在其他应用中点击。除非你允许它自行操作，否则每次更改前它都会询问。它绝不会在 cl0udly、Shizuku 或权限窗口中点击。\n\n手机重启后需要重新启动 Shizuku。
+cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	cl0udly 担任指挥：拆分大任务，乐手们同时工作，然后检查并汇总。小任务由它独自完成。
+cl0udly conducts and picks a model for each part itself, a stronger one for the hard parts. Small tasks it does alone.	cl0udly 担任指挥，并为每个部分自行挑选模型，难的部分用更强的模型。小任务由它独自完成。
+One agent does everything, step after step.	由一个智能体逐步完成所有工作。
+Add a player	添加乐手
+Models it can pick	可供挑选的模型
+Pick models itself	自行挑选模型
+Instead of your players: the conductor decides how many it needs and on which model	不用你的乐手：由指挥决定需要几位以及使用哪个模型
+Start without asking	不经询问直接开始
+Players on another model begin at once. Paid models spend your money	使用其他模型的乐手会立即开始。付费模型会花你的钱
+All orchestra settings	乐团的全部设置
+doesn't edit files	不编辑文件
+New player	新乐手
+Can edit files	可以编辑文件
+Files on this phone	手机上的文件
+The agent opens and changes your downloads, photos and documents right where they are	智能体可直接打开和修改你的下载、照片和文档
+Allow all	全部允许
+An orchestra	乐团
+A big task is split between players: one looks around, one builds, one checks. The score in the chat shows who worked and when. Turn it on in Settings, Orchestra	大任务会分给几位乐手：一个查看，一个制作，一个检查。聊天里的乐谱显示谁在什么时候工作。在“设置”的“乐团”中开启
+Your files, right where they are	直接处理你的文件
+The agent can work with your downloads, photos and documents. Allow it in Settings, Phone tools, Files on this phone	智能体可以处理你的下载、照片和文档。在“设置”“手机工具”“手机上的文件”中允许
+It can stop asking	可以不再每次询问
+With Shizuku on, let it run commands and use the screen without a question each time. It still asks before deleting, unless you allow that too	配合 Shizuku，可让它直接运行命令和操作屏幕，不必每次询问。删除前仍会询问，除非你也允许
+Four new mini games	四个新小游戏
+Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	接雨滴、云朵贪吃蛇、飞翔的云和四子棋，都在“小游戏”里
+A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	重新发送的消息不再重复显示，没有回应的免费模型会在 45 秒后更换，长文本也不再把按钮挤出窗口

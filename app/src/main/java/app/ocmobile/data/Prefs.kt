@@ -194,6 +194,10 @@ class Prefs(ctx: Context) {
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
     var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
+    var rainBest by str("rain_best", "0")              // best rain catch score
+    var snakeBest by str("snake_best", "0")            // best cloud snake score
+    var flyBest by str("fly_best", "0")                // best flying cloud score
+    var connectWins by str("connect_wins", "0")        // connect four games won against the cloud
     var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto
@@ -201,6 +205,8 @@ class Prefs(ctx: Context) {
     var teamPool by str("team_pool", "")                // auto: models, comma-separated, provider/model
     var teamFileLast by str("team_file_last", "")      // the team file as the app last wrote it
     var teamMax by str("team_max", "3")                 // auto: the most helpers allowed
+    var teamFreely by bool("team_freely", false)       // every player starts without asking
+    var teamLocked by str("team_locked", "")           // helpers that were ever told not to edit files, one per line
     var teamAlways by str("team_always", "")            // provider/model per line: helpers that never ask first
     var brainStyle by bool("brain_style", true)         // brief replies, every step checked (cl0udly-brain plugin)
     var commandMinutes by str("command_minutes", "10")  // the longest one command may run, in minutes; 0 leaves it to the model
@@ -208,6 +214,8 @@ class Prefs(ctx: Context) {
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
     var autoResume by bool("auto_resume", true)           // a task cut off by a stopped server continues by itself
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
+    var phoneFree by bool("phone_free", false)           // it acts without asking each time
+    var phoneFreeAll by bool("phone_free_all", false)    // also deletes, installs and gives permissions without asking
     var phoneControl by bool("phone_control", false)     // the agent runs commands and uses the screen through Shizuku (PhoneControl)
     var pictures by str("pictures", "free")              // who draws for generate_image: free, google, openai, openrouter or off
     var phoneToken by str("phone_token", "")

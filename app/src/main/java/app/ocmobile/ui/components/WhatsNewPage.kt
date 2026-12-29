@@ -50,6 +50,13 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.5 beta-3" to listOf(
+                Feature(Ic.Users, "An orchestra", "A big task is split between players: one looks around, one builds, one checks. The score in the chat shows who worked and when. Turn it on in Settings, Orchestra"),
+                Feature(Ic.Phone, "Your files, right where they are", "The agent can work with your downloads, photos and documents. Allow it in Settings, Phone tools, Files on this phone"),
+                Feature(Ic.Zap, "It can stop asking", "With Shizuku on, let it run commands and use the screen without a question each time. It still asks before deleting, unless you allow that too"),
+                Feature(Ic.Sparkle, "Four new mini games", "Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game"),
+                Feature(Ic.Check, "Fixed", "A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window"),
+            ),
             "0.0.5 beta-2 fix-2" to listOf(
                 Feature(Ic.Globe, "Free models closed in your country are skipped", "When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why"),
             ),

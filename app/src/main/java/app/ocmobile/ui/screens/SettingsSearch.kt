@@ -81,7 +81,7 @@ internal val spots = listOf(
     Spot("The cloud", "Appearance", "mascot cloudy pet облачко маскот", Ic.Cloud, Route.MascotSettings), // i18n-ignore
     Spot("Layout", "Appearance", "tabs bottom bar вкладки нижняя панель", Ic.Sections, Route.Layout), // i18n-ignore
     Spot("Winter", "Appearance", "snow frost new year countdown зима снег иней новый год", Ic.Sparkle, Route.Winter), // i18n-ignore
-    Spot("Team", "Capabilities", "sub-agents helpers brief replies команда помощники субагенты кратко", Ic.Users, Route.Team), // i18n-ignore
+    Spot("Orchestra", "Capabilities", "team players conductor оркестр дирижёр sub-agents helpers brief replies команда помощники субагенты кратко", Ic.Users, Route.Team), // i18n-ignore
     Spot("Mega search", "Capabilities", "research web internet мега поиск исследование интернет", Ic.Globe, Route.MegaSettings), // i18n-ignore
     Spot("Settings", "Settings", "language enter key notifications voice vibration язык ввод уведомления голос вибрация настройки", Ic.Settings, Route.Settings), // i18n-ignore
     Spot("About", "Settings", "version licenses help версия лицензии помощь о приложении", Ic.Info, Route.About), // i18n-ignore

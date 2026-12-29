@@ -24,6 +24,8 @@ data class SpacePart(val key: String, val title: String, val note: String, val b
 /** The whole picture: the parts, biggest first, and the biggest folders among your projects and files. */
 data class SpaceMap(val total: Long, val parts: List<SpacePart>, val folders: List<Pair<String, Long>>) {
     val freeable get() = parts.filter { it.clearable }.sumOf { it.bytes }
+    /** What the storage window offers to clear: files sent into chats stay, old chats would lose them. */
+    val offered get() = parts.filter { it.clearable && it.key != "uploads" && it.bytes > 20_000_000 }
 }
 
 /**

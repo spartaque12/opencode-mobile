@@ -36,6 +36,10 @@ import app.ocmobile.ui.theme.Oc
 internal val GAME_CARDS = listOf(
     Triple("chess", "Chess", "Play against cl0udly or an AI model"),
     Triple("pong", "Ping-pong", "Rally the ball against the cloud"),
+    Triple("rain", "Rain catch", "Catch the drops, dodge the lightning"),
+    Triple("snake", "Cloud snake", "Eat drops and grow"),
+    Triple("fly", "Flying cloud", "Tap to fly between the towers"),
+    Triple("connect4", "Connect four", "Four in a row against the cloud"),
 )
 
 /** A game's card: a small flat picture of the game on top, its name and what you do under it. */
@@ -66,6 +70,52 @@ internal fun DrawScope.drawGamePreview(id: String, ink: Color, dim: Color, accen
             drawRoundRect(ink, Offset(w * 0.3f, h * 0.2f), Size(w * 0.2f, 5 * u), CornerRadius(3 * u))
             drawRoundRect(ink, Offset(w * 0.5f, h * 0.78f - 5 * u), Size(w * 0.2f, 5 * u), CornerRadius(3 * u))
             drawCircle(accent, 5 * u, Offset(w * 0.6f, h * 0.42f))
+        }
+        // rain falling into a bucket
+        "rain" -> {
+            val drop = Color(0xFF5B9BD5)
+            for (i in 0 until 5) {
+                val x = w * (0.2f + i * 0.15f); val y = h * (0.18f + (i % 3) * 0.14f)
+                drawCircle(drop, 3.5f * u, Offset(x, y))
+                drawRect(drop, Offset(x - 1.2f * u, y - 9 * u), Size(2.4f * u, 7 * u))
+            }
+            val bucket = Path().apply {
+                moveTo(w * 0.36f, h * 0.68f); lineTo(w * 0.64f, h * 0.68f)
+                lineTo(w * 0.59f, h * 0.9f); lineTo(w * 0.41f, h * 0.9f); close()
+            }
+            drawPath(bucket, accent)
+        }
+        // a little snake turning toward a drop
+        "snake" -> {
+            val cell = h * 0.16f
+            val body = listOf(1 to 3, 2 to 3, 3 to 3, 3 to 2, 3 to 1, 4 to 1)
+            body.forEachIndexed { index, part ->
+                drawRoundRect(
+                    if (index == body.lastIndex) accent else Color(0xFF9F9DF2),
+                    Offset(w / 2 + (part.first - 3) * cell, h / 2 + (part.second - 2) * cell),
+                    Size(cell * 0.86f, cell * 0.86f), CornerRadius(cell * 0.3f),
+                )
+            }
+            drawCircle(Color(0xFF5B9BD5), cell * 0.3f, Offset(w / 2 + cell * 2.4f, h / 2 - cell * 0.6f))
+        }
+        // the cloud between two towers
+        "fly" -> {
+            drawRoundRect(dim.copy(alpha = 0.45f), Offset(w * 0.68f, 0f), Size(w * 0.16f, h * 0.34f), CornerRadius(4 * u))
+            drawRoundRect(dim.copy(alpha = 0.45f), Offset(w * 0.68f, h * 0.66f), Size(w * 0.16f, h * 0.34f), CornerRadius(4 * u))
+            val cw = w * 0.34f
+            drawIconCloud(w * 0.16f, h / 2 - cw * 428f / 748f / 2, cw, CloudMood.Happy, 0.02f, 0f, if (dark) surface else INK, outline = if (dark) null else INK)
+        }
+        // four discs in a row, the winning diagonal
+        "connect4" -> {
+            val cell = h * 0.2f
+            for (r in 0 until 4) for (f in 0 until 4) {
+                val color = when {
+                    r + f == 3 -> accent
+                    (r * 4 + f) % 5 == 0 -> Color(0xFF9F9DF2)
+                    else -> dim.copy(alpha = 0.25f)
+                }
+                drawCircle(color, cell * 0.38f, Offset(w / 2 + (f - 1.5f) * cell, h / 2 + (r - 1.5f) * cell))
+            }
         }
         // a corner of the board with a knight and a pawn on it
         "chess" -> {

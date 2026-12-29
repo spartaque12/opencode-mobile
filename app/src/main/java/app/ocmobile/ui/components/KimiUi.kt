@@ -319,7 +319,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                         (androidx.compose.animation.slideOutHorizontally(tween(Mo.SMALL, easing = Mo.Out)) { -it / 8 * dir } + androidx.compose.animation.fadeOut(tween(Mo.TAP)))
                 }) { pg ->
                     Column {
-                        if (pg != "main") KimiBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
+                        if (pg != "main") KimiBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Orchestra"; else -> "More models" }) { page = "main" }
                         when (pg) {
                             "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { app.ocmobile.ui.screens.TeamPanel(onAll = onTeam, onCreated = { dismiss() }) }
                             "effort" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
@@ -382,7 +382,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 KimiDivider()
                                 KimiNavRow("More models", null) { page = "all" }
                                 KimiDivider()
-                                KimiNavRow("Sub-agents", teamLabel()) { page = "team" }; KimiDivider()
+                                KimiNavRow("Orchestra", teamLabel()) { page = "team" }; KimiDivider()
                                 if (current != null && (current.variantNames.isNotEmpty() || current.reasoning))
                                     KimiNavRow("Reasoning level", app.ocmobile.data.Levels.title(prefs.variant)) { drop = "effort" }
                                 if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) KimiDivider()
@@ -665,7 +665,7 @@ fun KimiAddPanel(
                                 // no Agent and Plan mode rows: build and plan switch from the top of the chat
                                 KimiNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
                                 KimiDivider()
-                                KimiNavRow("Sub-agents", teamLabel()) { go { nav.push(Route.Team) } }
+                                KimiNavRow("Orchestra", teamLabel()) { go { nav.push(Route.Team) } }
                                 if (!fromMenu) {
                                     KimiNavRow("Connectors", null) { go { nav.push(Route.Connectors) } }
                                     KimiNavRow("Skills", null) { go { nav.push(Route.Skills) } }

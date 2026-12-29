@@ -709,8 +709,8 @@ private fun AddSheet(
                         SettingsRow("Plan mode", icon = Ic.ListCheck, circleIcon = true, trailing = {
                             OcSwitch(prefs.agent == "plan") { prefs.agent = if (it) "plan" else "build" }
                         })
-                        SettingsRow("Sub-agents", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Team) } })
-                        SettingsRow("Add a sub-agent", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { app.ocmobile.data.Team.addRequested = true; nav.push(Route.Team) } })
+                        SettingsRow("Orchestra", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Team) } })
+                        SettingsRow("Add a player", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { app.ocmobile.data.Team.addRequested = true; nav.push(Route.Team) } })
                         SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Connectors) } })
                         SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Skills) } })
                         SettingsRow("Scheduled", icon = Ic.Clock2, circleIcon = true, chevron = true, onClick = { go { nav.root(Route.Scheduled) } })
@@ -769,7 +769,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
 
     PickerFrame(
         onDismiss = onDismiss,
-        title = when (page) { "effort" -> "Effort"; "all" -> "More models"; "team" -> "Sub-agents"; else -> "Select model" },
+        title = when (page) { "effort" -> "Effort"; "all" -> "More models"; "team" -> "Orchestra"; else -> "Select model" },
         onBack = if (page != "main") ({ page = "main" }) else null,
         skipHalf = false,
     ) {
@@ -1090,7 +1090,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
         SettingsGroup {
             SettingsRow("More models", chevron = true, onClick = onMore)
             // helpers: who they are, their models and names, and which ones are on
-            if (onTeam != null) SettingsRow("Sub-agents", subtitle = teamLabel(), chevron = true, onClick = onTeam)
+            if (onTeam != null) SettingsRow("Orchestra", subtitle = teamLabel(), chevron = true, onClick = onTeam)
         }
     }
 }
@@ -1146,9 +1146,9 @@ val SLASH_TOKEN = Regex("""(^|\s)/([\w.:-]+)""")
 
 /** The sub-agents row's value: off, automatic, or how many of your helpers are on. */
 internal fun teamLabel(): String = when (Graph.prefs.teamMode) {
-    "manual" -> app.ocmobile.data.Team.members.count { it.on }.let { if (it == 1) "1 helper" else "$it helpers" }
+    "manual" -> app.ocmobile.data.Team.members.count { it.on }.let { if (it == 1) "1 player" else "$it players" }
     "auto" -> "Automatic"
-    else -> "Off"
+    else -> "Solo"
 }
 
 /**

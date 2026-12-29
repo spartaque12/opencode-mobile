@@ -44,7 +44,7 @@ object DrawerSections {
         Section("memory", "Memory", Ic.Sparkle, Route.Memory),
         Section("mascot", "Mini game", Ic.Cloud, Route.Mascot),
         Section("skills", "Skills", Ic.Scroll, Route.Skills),
-        Section("team", "Sub-agents", Ic.Users, Route.Team),
+        Section("team", "Orchestra", Ic.Users, Route.Team),
         Section("connectors", "Connectors", Ic.Puzzle, Route.Connectors),
         Section("usage", "Usage", Ic.Chart, Route.Usage),
         Section("settings", "Settings", Ic.Sliders, Route.Settings),

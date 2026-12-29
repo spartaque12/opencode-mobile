@@ -268,7 +268,8 @@ private fun LargeTitleBar(title: String, left: @Composable (() -> Unit)?, right:
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                     val sc = 1f - 0.12f * f; scaleX = sc; scaleY = sc
                 },
-                size = 32.sp, weight = FontWeight.SemiBold, maxLines = 1,
+                // a long name ("Инструменты телефона") is set smaller and stays whole
+                size = app.ocmobile.data.I18n.t(title).length.let { if (it > 23) 23.sp else if (it > 18) 27.sp else 32.sp }, weight = FontWeight.SemiBold, maxLines = 1,
             )
         }
     }
@@ -446,12 +447,13 @@ fun SettingsRow(
             else -> { Ico(icon, tint = titleColor, size = if (look == "chatgpt") 22.dp else 26.dp); Spacer(Modifier.width(18.dp)) }
         }
         // cl0udly, as in Claude: a short value ("Off", "Build", "Pro") stands on the right of a one-line row;
-        // a longer one goes under the title on a single line
+        // a longer one goes under the title on a single line, or on up to three when it explains a switch: on a
+        // narrow screen the end of it was cut off (#61)
         val shown = subtitle?.let { app.ocmobile.data.I18n.t(it) }
         val asValue = almost && trailing == null && shown != null && shown.length <= 16
         Column(Modifier.weight(1f)) {
-            Txt(title, size = 17.sp, color = titleColor, maxLines = if (almost) 1 else Int.MAX_VALUE)
-            if (subtitle != null && !asValue) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp), maxLines = if (almost) 1 else Int.MAX_VALUE)
+            Txt(title, size = 17.sp, color = titleColor, maxLines = if (!almost) Int.MAX_VALUE else if (trailing != null) 2 else 1)
+            if (subtitle != null && !asValue) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp), maxLines = if (!almost) Int.MAX_VALUE else if (trailing != null) 3 else 1)
         }
         if (asValue) { Spacer(Modifier.width(12.dp)); Txt(subtitle!!, size = 16.sp, color = c.textDim, maxLines = 1) }
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
@@ -531,6 +533,9 @@ fun Chip(text: String, modifier: Modifier = Modifier, color: Color = Oc.c.textDi
     }
 }
 
+/** True inside a dialog: there a long text scrolls in its own field, so the buttons under it stay on the screen. */
+private val LocalInDialog = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun OcTextField(
     value: String,
@@ -548,6 +553,7 @@ fun OcTextField(
         if (value.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
         BasicTextField(
             value = value, onValueChange = onChange, singleLine = singleLine, minLines = minLines,
+            maxLines = if (singleLine) 1 else if (LocalInDialog.current) maxOf(minLines, 6) else Int.MAX_VALUE,
             textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = if (mono) FontFamily.Monospace else Oc.body),
             cursorBrush = SolidColor(c.text),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
@@ -621,8 +627,9 @@ fun OcDialog(
             ) {
                 Txt(title, Modifier.padding(end = 12.dp), size = 20.sp, weight = if (Oc.almost) FontWeight.SemiBold else FontWeight.Medium, lineHeight = 26.sp)
                 Spacer(Modifier.height(14.dp))
-                Box(Modifier.padding(end = 12.dp)) {
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides c.textDim) { content() }
+                // only as tall as what the title and the buttons leave: they used to go below the screen under a long text (#63)
+                Box(Modifier.weight(1f, fill = false).padding(end = 12.dp)) {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides c.textDim, LocalInDialog provides true) { content() }
                 }
                 Spacer(Modifier.height(if (Oc.almost) 22.dp else 16.dp))
                 if (Oc.almost) DialogButtons(if (onConfirm == null) "OK" else dismissText, { close(onDismiss) }, confirmText.takeIf { onConfirm != null }, { onConfirm?.let { close(it) } }, danger)

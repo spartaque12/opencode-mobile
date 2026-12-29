@@ -6,13 +6,14 @@ import app.ocmobile.Graph
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * Agent team. Helpers are OpenCode subagents (the agent section of the config, mode = subagent);
+ * The orchestra: the main agent conducts, its helpers play. Helpers are OpenCode subagents (the agent section of the config, mode = subagent);
  * the main agent hands them parts of the task with the task tool, and they work in parallel in child sessions.
  *  - manual: the user sets the lineup: name, role and model of each;
  *  - auto: the user gives a set of models and a cap, the main agent decides how many helpers
@@ -21,7 +22,20 @@ import kotlinx.serialization.json.put
  */
 object Team {
     @Serializable
-    data class Member(val name: String, val role: String, val provider: String = "", val model: String = "", val on: Boolean = true)
+    data class Member(val name: String, val role: String, val provider: String = "", val model: String = "", val on: Boolean = true, /** false: it reads and checks, OpenCode refuses its edits */ val edits: Boolean = true)
+
+    /** Who plays when the user turns the orchestra on for the first time: on the chat's own model, so nothing has to be set up. */
+    fun firstPlayers(): List<Member> = listOf(
+        Member(I18n.t("Scout"), I18n.t("Reads the code and the web, finds what matters and reports it"), edits = false),
+        Member(I18n.t("Builder"), I18n.t("Makes the change: writes and edits the files")),
+        Member(I18n.t("Checker"), I18n.t("Checks the work, runs it and the tests, lists what is wrong"), edits = false),
+    )
+
+    /** "off", "manual" (the user's players) or "auto" (it picks the models); the first time there is a line-up ready. */
+    fun play(mode: String) {
+        if (mode == "manual" && members.isEmpty()) members = firstPlayers()
+        prefs.teamMode = mode
+    }
 
     private val json = Json { ignoreUnknownKeys = true }
     private val prefs get() = Graph.prefs
@@ -49,6 +63,13 @@ object Team {
     /** Helpers that work without asking first ("Always" in Team or on the OK card), as provider/model. */
     val always: Set<String> get() = prefs.teamAlways.lines().filter { it.isNotBlank() }.toSet()
     fun setAlways(ref: String, on: Boolean) { prefs.teamAlways = (if (on) always + ref else always - ref).joinToString("\n") }
+
+    /** Players on the chat's own model: the user picked it already, there is nothing to ask about. */
+    fun own(): List<String> = when (mode) {
+        "manual" -> members.filter { it.on && (it.provider.isBlank() || it.model.isBlank()) }.map { slug(it.name) }
+        "auto" -> if (pool.isEmpty()) agents().keys.toList() else emptyList()
+        else -> emptyList()
+    }
 
     /** The helper name that runs on [ref], if one does. */
     fun helperFor(ref: String): String? = when (mode) {
@@ -111,27 +132,39 @@ object Team {
         } + ". When a window is nearly used up, prefer free helpers."
     }
 
-    fun slug(name: String) = "team-" + name.lowercase().replace(Regex("[^a-z0-9а-яё]+"), "-").trim('-').ifBlank { "helper" }
+    fun slug(name: String) = "team-" + name.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "-").trim('-').ifBlank { "helper" }
 
     private fun label(ref: String): String {
         val (p, m) = ref.split('/', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
         return Graph.catalog.model(p, m)?.name?.ifBlank { null } ?: m
     }
 
+    /** The names of today's lineup: only these may be called (ChatHub.permissionRules). */
+    fun names(): Set<String> = agents().keys
+
     /** Helpers that should be in the config now: name → agent description. */
     private fun agents(): Map<String, JsonObject> = when (mode) {
         "manual" -> members.filter { it.on }.associate { m ->
-            slug(m.name) to buildJsonObject {
+            val slug = slug(m.name)
+            val locked = prefs.teamLocked.lines()
+            if (!m.edits && slug !in locked) prefs.teamLocked = (locked + slug).filter { it.isNotBlank() }.joinToString("\n")
+            slug to buildJsonObject {
                 put("mode", "subagent")
+                // turned off before and on again: the config is merged, the old "disable" would stay
+                put("disable", false)
                 put("description", "${m.name}: ${m.role}".take(300))
                 if (m.provider.isNotBlank() && m.model.isNotBlank()) put("model", "${m.provider}/${m.model}")
                 put("prompt", "You are ${m.name}, a member of a small team led by the main agent. Your role: ${m.role}. " + // i18n-ignore
-                    "Do only the part you were given, do it well, and finish with a short report of what you did and what you found.") // i18n-ignore
+                    "Do only the part you were given, do it well, and finish with a short report of what you did and what you found." + // i18n-ignore
+                    (if (m.edits) "" else " You read and check; you don't change files, not through commands either. Say what should change and where.")) // i18n-ignore
+                // the config is merged, so a ban once written has to be taken back in words
+                if (!m.edits || slug in locked) put("permission", buildJsonObject { put("edit", if (m.edits) "allow" else "deny") })
             }
         }
         "auto" -> pool.ifEmpty { listOf("${prefs.providerId}/${prefs.modelId}") }.associate { ref ->
             slug(label(ref)) to buildJsonObject {
                 put("mode", "subagent")
+                put("disable", false)
                 put("description", "General helper on ${label(ref)}. Give it a self-contained part of the task.") // i18n-ignore
                 put("model", ref)
                 put("prompt", "You are a helper in a team led by the main agent. Do exactly the part you were given and finish with a short report.") // i18n-ignore
@@ -156,7 +189,7 @@ object Team {
         // the config may already hold this lineup (from before the app restarted): writing it again makes OpenCode
         // reload, and that cut the replies running in the other chats ("All fibers interrupted")
         if (!force && sameOnDisk(want)) { synced = key; return }
-        val have = runCatching { Graph.api.agents().map { it.name }.filter { it.startsWith("team-") } }.getOrDefault(emptyList())
+        val have = runCatching { Graph.api.agents().map { it.name }.filter { it.startsWith("team-") } }.getOrDefault(emptyList()) + onDisk().keys
         val patch = buildJsonObject {
             put("agent", buildJsonObject {
                 want.forEach { (k, v) -> put(k, v) }
@@ -169,13 +202,16 @@ object Team {
         if (runCatching { Graph.api.patchGlobalConfig(patch) }.isSuccess) synced = key
     }
 
+    /** The team-… helpers left on in the global config file. */
+    private fun onDisk(): Map<String, JsonElement> = if (Graph.devices.isRemote) emptyMap() else runCatching {
+        ((Json.parseToJsonElement(Graph.paths.host("/root/.config/opencode/opencode.jsonc").readText()) as JsonObject)["agent"] as JsonObject)
+            .filterKeys { it.startsWith("team-") }.filterValues { (it as? JsonObject)?.get("disable")?.toString() != "true" }
+    }.getOrDefault(emptyMap())
+
     /** The global config file already has exactly these helpers, and no other team-… one left on. */
     private fun sameOnDisk(want: Map<String, JsonObject>): Boolean {
         if (Graph.devices.isRemote) return false
-        val agent = runCatching {
-            (Json.parseToJsonElement(Graph.paths.host("/root/.config/opencode/opencode.jsonc").readText()) as JsonObject)["agent"] as? JsonObject
-        }.getOrNull() ?: return want.isEmpty()
-        val live = agent.filterKeys { it.startsWith("team-") }.filterValues { (it as? JsonObject)?.get("disable")?.toString() != "true" }
+        val live = onDisk()
         return live.keys == want.keys && want.all { (k, v) -> (live[k] as? JsonObject)?.let { have -> v.all { (f, x) -> have[f] == x } } == true }
     }
 
@@ -189,11 +225,11 @@ object Team {
     @Serializable
     private data class Lineup(val mode: String, val max: Int, val members: List<FileMember>, val pool: List<String>)
     @Serializable
-    private data class FileMember(val name: String, val role: String, val model: String = "", val on: Boolean = true)
+    private data class FileMember(val name: String, val role: String, val model: String = "", val on: Boolean = true, val edits: Boolean = true)
 
     private fun lineupText() = pretty.encodeToString(Lineup(
         mode, max,
-        members.map { FileMember(it.name, it.role, if (it.model.isBlank()) "" else "${it.provider}/${it.model}", it.on) },
+        members.map { FileMember(it.name, it.role, if (it.model.isBlank()) "" else "${it.provider}/${it.model}", it.on, it.edits) },
         pool,
     ))
 
@@ -208,7 +244,7 @@ object Team {
             prefs.teamMax = l.max.coerceIn(1, 6).toString()
             members = l.members.filter { it.name.isNotBlank() }.map { m ->
                 val (p, id) = m.model.split('/', limit = 2).let { if (it.size == 2) it[0] to it[1] else "" to "" }
-                Member(m.name.trim(), m.role.trim(), p, id, m.on)
+                Member(m.name.trim(), m.role.trim(), p, id, m.on, m.edits)
             }
             pool = l.pool.filter { it.contains('/') }
         }
@@ -223,26 +259,34 @@ object Team {
 
     /** How the agent changes its helpers: one short line, so it costs almost nothing. */
     private fun manage(): String? = if (Graph.devices.isRemote) null else
-        "You can manage your helper subagents yourself: edit $FILE (mode off|manual|auto; members: name, role, model \"provider/model\", on true|false; " +
+        "You can manage your helper subagents yourself: edit $FILE (mode off|manual|auto; members: name, role, model \"provider/model\" or empty for the chat's model, on true|false, edits false for one that only reads; " +
             "pool: models for auto; max). Add, rename, switch off or change a helper's model there; it applies from the next message. Tell the user what you changed."
 
     // people saw the main agent hand a helper the whole chat (even its archive) instead of saying what to do
     private const val BRIEF = "Brief each helper in your own words: the goal, the files or places involved, what done looks like and " + // i18n-ignore
         "what to report back. Never paste the conversation, attach the chat archive or past-chat exports to a helper." // i18n-ignore
 
+    /** How to conduct: what waits for what, who may touch which file, and a check at the end. */
+    private const val CONDUCT = "How to conduct:\n" + // i18n-ignore
+        "1. A small task you do yourself, without helpers.\n" + // i18n-ignore
+        "2. Otherwise write your plan with todowrite first: the parts, who takes each one, and which part waits for which.\n" + // i18n-ignore
+        "3. Start all parts that don't wait for anything together: several task calls in one message. Start the next ones when their results are in, and put those results into the brief.\n" + // i18n-ignore
+        "4. Two helpers never change the same file at the same time.\n" + // i18n-ignore
+        "5. When something was built, have it checked: by a helper whose role is checking, else by yourself. Send what is wrong back once with the exact problem, then finish it yourself.\n" + // i18n-ignore
+        "6. You put it together and answer the user. Give each task call a short plain description: the user sees it on the screen." // i18n-ignore
+
     /** Note to the main agent attached to every message: how to use the team and how to change it. */
     fun instruction(): String? {
         val list = agents()
         if (list.isEmpty() || !on) return manage()
         val names = list.entries.joinToString("\n") { (k, v) -> "- $k — " + ((v["description"] as? JsonPrimitive)?.content ?: "") + " (" + cost(refOf(k)) + ")" } +
-            "\nThe user approves each helper the first time it is used. Prefer free and subscription helpers; paid ones spend the user's money." +
+            (if (prefs.teamFreely) "" else "\nThe user may be asked before a helper on another model starts.") + // i18n-ignore
+            "\nPrefer free and subscription helpers; paid ones spend the user's money." +
             (budget()?.let { "\n$it" } ?: "")
         return listOfNotNull(when (mode) {
-            "manual" -> "You lead a team. Split the task and hand parts to these subagents with the task tool " + // i18n-ignore
-                "(run independent parts in parallel, several task calls in one message), then check and combine their results:\n$names" // i18n-ignore
-            else -> "You can lead a team of up to $max helpers. First decide whether the task needs help at all — for small tasks do it yourself. " + // i18n-ignore
-                "If it does, split it into self-contained parts and hand them out with the task tool (several task calls in one message run in parallel). " + // i18n-ignore
-                "Pick a stronger model for hard parts and a faster one for simple parts. Then check and combine the results. Helpers:\n$names" // i18n-ignore
-        }, BRIEF, manage()).joinToString("\n\n")
+            "manual" -> "You conduct an orchestra: you split the task, these subagents play their parts through the task tool, and you combine the results.\n$names" // i18n-ignore
+            else -> "You conduct an orchestra of up to $max helpers at once, called through the task tool. " + // i18n-ignore
+                "Pick a stronger model for hard parts and a faster one for simple parts. Helpers:\n$names" // i18n-ignore
+        }, CONDUCT, BRIEF, manage()).joinToString("\n\n")
     }
 }

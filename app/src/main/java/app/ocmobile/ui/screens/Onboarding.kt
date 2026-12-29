@@ -100,6 +100,8 @@ fun Onboarding() {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var forward by remember { mutableStateOf(true) }
     var account by rememberSaveable { mutableStateOf<String?>(null) }
+    // the short way: only what it may use, then the chat
+    var quick by rememberSaveable { mutableStateOf(false) }
 
     // a phone that can't run OpenCode itself (32-bit) still gets the welcome; it then connects to a computer
     val local = Graph.paths.localSupported
@@ -125,13 +127,14 @@ fun Onboarding() {
     // an account was picked while the environment installed: open sign-in as soon as the server is up
     LaunchedEffect(ready, account) { val a = account; if (ready && a != null) finish(a) }
 
-    BackHandler(step > 0) { go(step - 1) }
+    fun back() = go(if (quick && step == 2) 0 else step - 1)
+    BackHandler(step > 0) { back() }
 
     Column(Modifier.fillMaxSize().screenBackdrop("Onboarding1").statusBarsPadding().navigationBarsPadding().imePadding()) {
         // top: back and a thin progress line; nothing on the welcome screen
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                if (step > 0) Box(Modifier.size(48.dp).clip(CircleShape).tap { go(step - 1) }, contentAlignment = Alignment.Center) { Ico(Ic.Back, size = 22.dp) }
+                if (step > 0) Box(Modifier.size(48.dp).clip(CircleShape).tap { back() }, contentAlignment = Alignment.Center) { Ico(Ic.Back, size = 22.dp) }
             }
             if (step > 0) Row(Modifier.weight(1f).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..STEPS.lastIndex).forEach { i ->
@@ -164,12 +167,14 @@ fun Onboarding() {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 12.dp)) {
             if (step < STEPS.lastIndex) {
                 Box(
-                    Modifier.fillMaxWidth().height(56.dp).clip(Oc.pill).background(c.text).tap { go(step + 1) },
+                    Modifier.fillMaxWidth().height(56.dp).clip(Oc.pill).background(c.text).tap {
+                        if (quick && step == 2) { account = "free"; if (ready) finish("free") else go(STEPS.lastIndex) } else { if (step == 0) quick = false; go(step + 1) }
+                    },
                     contentAlignment = Alignment.Center,
                 ) { Txt(if (step == 0) "Get started" else "Continue", size = 17.sp, color = c.bg, weight = FontWeight.Medium) }
                 // the short way: a free model, and the chat as soon as OpenCode is ready
                 if (step == 0) Box(
-                    Modifier.fillMaxWidth().padding(top = 8.dp).height(48.dp).clip(Oc.pill).tap { account = "free"; if (ready) finish("free") else go(STEPS.lastIndex) },
+                    Modifier.fillMaxWidth().padding(top = 8.dp).height(48.dp).clip(Oc.pill).tap { quick = true; go(2) },
                     contentAlignment = Alignment.Center,
                 ) { Txt("Start chatting right away", size = 16.sp, color = c.textDim) }
             }
@@ -376,28 +381,51 @@ private fun AccessStep() {
     val ctx = LocalContext.current
     val prefs = Graph.prefs
     var rev by remember { mutableIntStateOf(0) }
+    val onBack = remember { arrayOf({}) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
-        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) rev++ }
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) { rev++; onBack[0]() } }
         owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
     }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++ }
+    var asking by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { asking = false; rev++; app.ocmobile.runtime.PhoneFiles.apply(); onBack[0]() }
+    val askFiles = rememberFilesAsk { rev++ }
     fun has(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     @Suppress("UNUSED_EXPRESSION") rev
     val notif = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     val battery = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
+    val vendor = remember { app.ocmobile.runtime.Vendor.has(ctx) }
+    val files = !Graph.paths.localSupported || app.ocmobile.runtime.PhoneFiles.granted()
+    // "Allow all": Android's own questions one after another, each asked once; coming back from one opens the next
+    val queue = remember { ArrayDeque<() -> Unit>() }
+    onBack[0] = { if (!asking) queue.removeFirstOrNull()?.invoke() }
+    fun askNotif() { ctx.openIn(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)) }
+    fun askBattery() { @Suppress("BatteryLife") ctx.openIn(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))) }
+    fun askVendor() { prefs.autostartAsked = true; app.ocmobile.runtime.Vendor.open(ctx) }
+    fun askAll() {
+        queue.clear()
+        if (!battery) queue.add(::askBattery)
+        if (!notif) queue.add(::askNotif)
+        if (vendor && !prefs.autostartAsked) queue.add(::askVendor)
+        val want = listOfNotNull(Manifest.permission.RECORD_AUDIO.takeIf { !has(it) }) + if (files) emptyList() else app.ocmobile.runtime.PhoneFiles.PERMISSIONS.toList()
+        if (want.isEmpty()) onBack[0]() else { asking = true; ask.launch(want.toTypedArray()) }
+    }
+    val left = !notif || !battery || !files || !has(Manifest.permission.RECORD_AUDIO) || vendor && !prefs.autostartAsked
     Scroll {
         StepTitle("What it may use", "All optional. Each one makes something work, and you can change them later in Android settings.")
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (left) Box(
+                Modifier.fillMaxWidth().height(50.dp).clip(Oc.pill).border(1.dp, c.border, Oc.pill).tap { askAll() }, contentAlignment = Alignment.Center,
+            ) { Txt("Allow all", size = 16.sp, weight = FontWeight.Medium) }
             Access(Ic.Bell, "Notifications", "Answers, progress on the lock screen and Allow / Deny buttons", notif) {
-                ctx.openIn(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                askNotif()
             }
             Access(Ic.Zap, "Keep working in the background", "So long tasks don't stop when the screen is off", battery) {
-                @Suppress("BatteryLife")
-                ctx.openIn(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                askBattery()
             }
-            if (remember { app.ocmobile.runtime.Vendor.has(ctx) }) Access(Ic.Refresh, "Autostart", "This phone stops apps by itself. Turn the switch on for cl0udly", prefs.autostartAsked) { prefs.autostartAsked = true; app.ocmobile.runtime.Vendor.open(ctx) }
-            Access(Ic.Mic, "Microphone", "Dictation", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
+            if (vendor) Access(Ic.Refresh, "Autostart", "This phone stops apps by itself. Turn the switch on for cl0udly", prefs.autostartAsked) { askVendor() }
+            if (Graph.paths.localSupported) Access(Ic.Folder, "Files on this phone", "The agent opens and changes your downloads, photos and documents right where they are", files) { askFiles() }
+            Access(Ic.Mic, "Microphone", "Dictation", has(Manifest.permission.RECORD_AUDIO)) { asking = true; ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
             Row(
                 Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,

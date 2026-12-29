@@ -221,3 +221,5 @@ Updates every (\d+) h	Atualiza a cada $1 h
 Updates every (\d+) min	Atualiza a cada $1 min
 Widgets in the pack: (\d+)	Widgets no pacote: $1
 (.+) isn't available in your country, switched to (.+)	$1 não está disponível no seu país: mudei para $2
+(\d+) players	$1 músicos
+(\d+) of (\d+) done	$1 de $2 prontos

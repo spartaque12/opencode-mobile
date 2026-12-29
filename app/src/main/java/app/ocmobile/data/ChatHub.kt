@@ -543,7 +543,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             listOf("$MEMORY_DIR/*", "$MEMORY_DIR/**").map { rule(perm, access, it) }
         } else emptyList()
         // a helper model is the user's call in every mode, except the ones they always allow
-        val team = if (Team.on) listOf(rule("task", "ask")) + Team.always.mapNotNull { ref ->
+        val team = if (Team.on) listOf(rule("task", if (prefs.teamFreely) "allow" else "ask")) +
+            // a player from an older lineup may still be in OpenCode's config: it can't be called
+            rule("task", "deny", "team-*") + Team.names().map { rule("task", if (prefs.teamFreely) "allow" else "ask", it) } + Team.own().map { rule("task", "allow", it) } + Team.always.mapNotNull { ref ->
             Team.helperFor(ref)?.let { rule("task", "allow", it) }
         } else emptyList()
         // the agent's plan (the Progress card) and its questions are never asked about, whatever the mode
@@ -591,6 +593,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         Rewind.undone.remove(sessionId)
         if (!internal) { resent.remove(sessionId); ChatModels.sent(sessionId); continued.remove(sessionId); shrunk.remove(sessionId); resumed.remove(sessionId); hopped.remove(sessionId) }
         val typed = text
+        val asked = System.currentTimeMillis()
         stalled.update { it - sessionId }
         lastError.remove(sessionId)
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
@@ -611,7 +614,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (sessionId in stopping.keys) kotlinx.coroutines.withTimeoutOrNull(10_000) { while (sessionId in stopping.keys) delay(100) }
         stopping.remove(sessionId)
         if (chat(sessionId).messages.lastOrNull { !it.info.isUser }?.info?.let { it.isSummary && it.error != null } == true) dropFailedSummary(sessionId)
-        val ruleKey = prefs.permissionMode + "/" + prefs.memoryOn(sessionId) + "/" + prefs.memoryEnabled + "/" + Team.mode + Team.always.sorted() + Team.pool + prefs.teamMembers.hashCode() +
+        val ruleKey = prefs.permissionMode + "/" + prefs.memoryOn(sessionId) + "/" + prefs.memoryEnabled + "/" + Team.mode + Team.always.sorted() + Team.pool + prefs.teamFreely + Team.own() + prefs.teamMembers.hashCode() +
             (if (mega != null) "/mega/" + MegaSearch.ruleKey(sessionId) else "")
         if (ruled[sessionId] != ruleKey) runCatching {
             val rules = (permissionRules(sessionId = sessionId) ?: JsonArray(emptyList())) + mega?.rules.orEmpty()
@@ -653,6 +656,13 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 Graph.scope.launch { watchSilence(sessionId, replies) }
             }
         } catch (e: Exception) {
+            // no answer, yet the server took it: sending it again by hand would double it
+            if (e is java.io.IOException && e !is app.ocmobile.api.ApiException && arrived(sessionId, dir, text, asked)) {
+                val replies = chat(sessionId).messages.count { !it.info.isUser }
+                runCatching { chat(sessionId).load() }
+                Graph.scope.launch { watchStart(sessionId, dir, replies, typed, atts) }
+                return
+            }
             localId?.let { chat(sessionId).dropLocal(it) }
             throw e
         }
@@ -679,6 +689,36 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         stalled.update { it + (id to Stall(typed, atts, lastError[id])) }
     }
 
+    /**
+     * The same text goes out once more: the copy the server already has goes first, or the chat shows it twice and the
+     * model answers it twice. False when the server is working on that copy right now, and nothing needs to be sent.
+     */
+    private suspend fun clearUnanswered(id: String, dir: String?, text: String): Boolean {
+        val ids = unanswered(api.messages(id, dir, 8), text)
+        if (ids.isEmpty()) return true
+        api.statuses(dir)[id]?.str("type")?.takeIf { it != "idle" }?.let { t -> statuses.update { it + (id to t) }; chat(id).load(); return false }
+        ids.forEach { api.deleteMessage(id, dir, it) }
+        chat(id).takeBack(ids)
+        return true
+    }
+
+    /** The connection broke while the message was being handed over, but the server has it. */
+    private suspend fun arrived(id: String, dir: String?, text: String, since: Long): Boolean = kotlinx.coroutines.withTimeoutOrNull(6_000) {
+        runCatching { api.messages(id, dir, 4).lastOrNull { it.info.isUser }?.let { it.info.time.created >= since && it.parts.say(text) } }.getOrNull()
+    } == true
+
+    /** "Send again" on the card of a message that never started. */
+    suspend fun sendAgain(ctx: Context, id: String, s: Stall) {
+        stalled.update { it - id }
+        try {
+            if (clearUnanswered(id, session(id)?.directory, expandSlash(s.text))) send(ctx, id, s.text, s.atts)
+        } catch (e: Exception) {
+            // it didn't go this time either: the card stays, with what was typed
+            stalled.update { it + (id to Stall(s.text, s.atts, e.message)) }
+            throw e
+        }
+    }
+
     /** Chats whose last message was already sent a second time by the app. */
     private val resent = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -691,9 +731,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         return runCatching {
             // a reload ends the replies of the other chats in this folder: with one running, only ask again
             if (statuses.value.keys.none { it != id && session(it)?.directory == dir }) api.disposeInstance(dir)
-            api.messages(id, dir, 2).lastOrNull()?.takeIf { it.info.isUser }?.let { api.deleteMessage(id, dir, it.info.id) }
-            chat(id).load()
-            send(Graph.app, id, typed, atts, internal = true)
+            if (clearUnanswered(id, dir, expandSlash(typed))) send(Graph.app, id, typed, atts, internal = true)
         }.isSuccess
     }
 
@@ -746,6 +784,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** Brings back what undoFrom took away; possible until the next message is sent. */
     suspend fun restoreUndone(sessionId: String) {
         api.unrevert(sessionId, session(sessionId)?.directory)
+        chats[sessionId]?.bringBack()
         Rewind.undone.remove(sessionId)
         chats[sessionId]?.load()
     }
@@ -886,7 +925,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val hopped = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /**
-     * The model took the message and says nothing at all: no error, no retry, only the dots. A minute and a half
+     * The model took the message and says nothing at all: no error, no retry, only the dots. Three quarters of a minute
      * without a single word, thought or step from a free one, and the next gets its turn.
      */
     private suspend fun watchSilence(id: String, repliesBefore: Int) {
@@ -1035,7 +1074,7 @@ internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> 
 private const val KEEP_CHATS = 4
 
 /** How long a free model may stay silent before the next one is asked. */
-private const val SILENCE = 90_000L
+private const val SILENCE = 45_000L
 
 private val APP_TOOLS = AppControl.TOOLS.map { "${PhoneBridge.NAME}_$it" }
 

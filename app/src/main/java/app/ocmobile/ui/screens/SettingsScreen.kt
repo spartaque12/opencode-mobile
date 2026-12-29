@@ -167,7 +167,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
                 var enterModeOpen by remember { mutableStateOf(false) }
                 val enterModeName = mapOf(EnterKeyMode.Physical to "Send on physical keyboard", EnterKeyMode.Always to "Always send", EnterKeyMode.Never to "Always new line")
-                SettingsRow("Enter key", icon = Ic.ArrowUp, trailing = { Txt(enterModeName.getValue(enterMode), size = 16.sp, color = c.textDim) }, chevron = true, onClick = { enterModeOpen = true })
+                SettingsRow("Enter key", subtitle = enterModeName.getValue(enterMode), icon = Ic.ArrowUp, chevron = true, onClick = { enterModeOpen = true })
                 if (enterModeOpen) app.ocmobile.ui.components.PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
                     listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
                         app.ocmobile.ui.components.PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)
@@ -284,7 +284,7 @@ fun CapabilitiesScreen(nav: Nav) {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
                 SettingsRow("Custom instructions", subtitle = app.ocmobile.data.Instructions.active()?.name ?: app.ocmobile.data.I18n.t("Off"), icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
-                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team, ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic, up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
+                SettingsRow("Orchestra", subtitle = app.ocmobile.ui.components.teamLabel(), icon = Ic.Users, onClick = { nav.push(Route.Team) })
                 SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta, in the model menu" else "Beta, off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
                 SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills, type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
                 SettingsRow("Widgets", subtitle = "The agent makes them for your home screen", icon = Ic.Sections, onClick = { nav.push(Route.Widgets) })

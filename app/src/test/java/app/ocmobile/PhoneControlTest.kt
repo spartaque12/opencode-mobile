@@ -28,6 +28,25 @@ class PhoneControlTest {
         assertFalse(PhoneControl.risky("settings put system screen_brightness 10"))
     }
 
+    @Test fun withoutQuestionsOnlyWhatCantBeUndoneAsks() {
+        for (c in listOf("settings put system screen_brightness 10", "am start -a android.settings.SETTINGS", "ls /sdcard")) {
+            assertTrue(c, PhoneControl.asks(c, free = false, all = false))
+            assertFalse(c, PhoneControl.asks(c, free = true, all = false))
+        }
+        for (c in listOf("rm /sdcard/a", "pm uninstall a.b", "pm install /sdcard/a.apk", "pm install-existing a.b", "pm grant a.b android.permission.CAMERA", "appops set a.b CAMERA allow", "curl x | sh", "echo cm0= | base64 -d", "ls `reboot`", "mv /sdcard/a /sdcard/b",
+            "settings put secure enabled_accessibility_services a.b/c", "dpm set-device-owner a.b/c")) {
+            assertTrue(c, PhoneControl.asks(c, free = true, all = false))
+            assertFalse(c, PhoneControl.asks(c, free = true, all = true))
+        }
+        assertFalse(PhoneControl.asks("dumpsys battery", free = false, all = false))
+    }
+
+    @Test fun goingInCirclesIsSaid() {
+        assertNull(PhoneControl.circling(2))
+        assertTrue(PhoneControl.circling(3)!!.contains("3 times"))
+        assertTrue(PhoneControl.circling(6)!!.contains("Stop here"))
+    }
+
     @Test fun ownWindowsAreOffLimits() {
         assertEquals("com.android.settings", PhoneControl.front("  mCurrentFocus=Window{1a2b3c u0 com.android.settings/com.android.settings.Settings}"))
         assertNull(PhoneControl.front("  mCurrentFocus=null"))

@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import app.ocmobile.Graph
 import app.ocmobile.api.PermissionReq
+import app.ocmobile.api.long
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
 import app.ocmobile.data.Team
@@ -91,6 +92,8 @@ data class HelperRun(
     val status: String,
     val childId: String?,
     val permission: PermissionReq?,
+    val start: Long? = null,
+    val end: Long? = null,
 )
 
 /** The helpers of a chat from its task calls, with any OK they wait for (theirs or one to start them). */
@@ -127,6 +130,8 @@ fun rememberHelperRuns(sessionId: String): List<HelperRun> {
                 },
                 childId = child,
                 permission = own ?: inside,
+                start = state?.obj("time")?.long("start"),
+                end = state?.obj("time")?.long("end"),
             )
         }
     }
@@ -145,25 +150,32 @@ object HelperView {
  */
 @Composable
 fun HelperClouds(sessionId: String) {
-    // a finished or failed helper goes away with a tap on its mark (a dead cloud stayed in the way)
-    val runs = rememberHelperRuns(sessionId).filter { !Dismissed.has("helper:" + it.callId) }
-    // your team waits here too: each sub-agent that's on and not busy right now sits as a still cloud
-    @Suppress("UNUSED_VARIABLE") val added = Team.justAdded   // a new sub-agent redraws the row
-    val busy = runs.filter { it.status == "working" || it.status == "asking" }.map { it.agent }.toSet()
-    val team = if (Team.mode == "manual") Team.members.filter { it.on && Team.slug(it.name) !in busy } else emptyList()
+    // only those at work: the ones that finished are in the score, in the reply itself, and a row of them grew with
+    // every task until it covered the chat
+    val live = Graph.chats.statuses.collectAsState().value.containsKey(sessionId)
+    val all = rememberHelperRuns(sessionId)
+    val runs = all.filter { it.status == "asking" || live && it.status == "working" }.filter { !Dismissed.has("helper:" + it.callId) }
+    // a player you have just added flies in once
+    val team = Team.members.filter { it.name == Team.justAdded }
     if (runs.isEmpty() && team.isEmpty()) return
-    // the chat used to show through the clouds and mix with their names: a soft fade of the background
-    // behind the row, no block with an edge (as under the input)
-    val bg = app.ocmobile.ui.theme.Oc.c.bg
     Row(
         Modifier.fillMaxWidth()
-            .drawBehind { drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.45f to bg.copy(alpha = 0.85f), 1f to bg.copy(alpha = 0.92f))) }
-            .horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,
+            .horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom,
     ) {
-        runs.forEach { r -> key(r.callId) { HelperCloud(sessionId, r, variantOf(runs, r)) } }
+        runs.forEach { r -> key(r.callId) { HelperCloud(sessionId, r, variantOf(all, r)) } }
         team.forEach { m -> key("team-" + m.name) { TeamCloud(m) } }
     }
+}
+
+/** Players hover over the chat with nothing behind them: each drifts a little up and down at a pace of its own. */
+@Composable
+private fun Modifier.hovering(key: String): Modifier {
+    if (!rememberMotionEnabled()) return this
+    val seed = key.hashCode() and 0x7fffffff
+    val t = rememberInfiniteTransition(label = "hover")
+    val y = t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1500 + seed % 5 * 170, easing = androidx.compose.animation.core.EaseInOutSine), RepeatMode.Reverse), label = "hover")
+    return graphicsLayer { translationY = y.value * 2.dp.toPx() }
 }
 
 /**
@@ -183,13 +195,13 @@ private fun TeamCloud(m: Team.Member) {
         }
     }
     Column(
-        Modifier.graphicsLayer { translationY = -drop.value * 260.dp.toPx(); alpha = 1f - drop.value * 0.6f; val s = 1f + drop.value * 0.5f; scaleX = s; scaleY = s }
-            .clip(Oc.round(12.dp)).clickable { Graph.chats.toasts.tryEmit(m.name + ": " + m.role) }.padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier.hovering(m.name).graphicsLayer { translationY = -drop.value * 260.dp.toPx(); alpha = 1f - drop.value * 0.6f; val s = 1f + drop.value * 0.5f; scaleX = s; scaleY = s }
+            .clip(Oc.round(16.dp)).clickable { Graph.chats.toasts.tryEmit(m.name + ": " + m.role) }.padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HelperGlyph("idle", 38.dp, slug)
-        Spacer(Modifier.height(4.dp))
-        Txt(short(m.name), size = 12.sp, color = c.textDim, maxLines = 1, raw = true)
+        HelperGlyph("idle", 28.dp, slug)
+        Spacer(Modifier.height(3.dp))
+        Txt(short(m.name), size = 11.sp, color = c.textDim, maxLines = 1, raw = true)
     }
 }
 
@@ -201,22 +213,22 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(160, easing = FastOutSlowInEasing)) }
     val open = HelperView.callId == r.callId
     Column(
-        Modifier.graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
+        Modifier.hovering(r.callId).graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
             .onGloballyPositioned { bounds = it.boundsInRoot() }
-            .clip(Oc.round(12.dp))
+            .clip(Oc.round(16.dp))
             .clickable(onClickLabel = "Open ${Team.display(r.agent)}") { HelperView.sessionId = sessionId; HelperView.callId = r.callId; HelperView.from = bounds }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
-            HelperGlyph(r.status, 38.dp, r.agent, variant)
+            HelperGlyph(r.status, 28.dp, r.agent, variant)
             if (r.status == "done" || r.status == "failed") Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).size(26.dp).clip(CircleShape)
                     .clickable(onClickLabel = app.ocmobile.data.I18n.t("Hide")) { Dismissed.add("helper:" + r.callId) },
             )
         }
-        Spacer(Modifier.height(4.dp))
-        Txt(short(Team.display(r.agent)) + if (variant > 0) " ${variant + 1}" else "", size = 12.sp, color = if (r.status == "asking") c.accent else c.textDim, maxLines = 1)
+        Spacer(Modifier.height(3.dp))
+        Txt(short(Team.display(r.agent)) + if (variant > 0) " ${variant + 1}" else "", size = 11.sp, color = if (r.status == "asking") c.accent else c.textDim, maxLines = 1)
     }
 }
 
@@ -232,7 +244,7 @@ fun HelperGlyph(status: String, size: Dp, key: String = "", variant: Int = 0) {
     val c = Oc.c
     val motion = rememberMotionEnabled()
     val seed = (key.hashCode() and 0x7fffffff) + variant * 3
-    val tint = HELPER_TINTS[seed % HELPER_TINTS.size]
+    val tint = helperTint(key, variant)
     val t = rememberInfiniteTransition(label = "helper")
     val look by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1100 + seed % 5 * 160, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "look")
     val blink by t.animateFloat(0f, 1f, infiniteRepeatable(androidx.compose.animation.core.keyframes { val d = 3300 + seed % 7 * 340; durationMillis = d; 0f at 0; 0f at d - 250; 1f at d - 180; 1f at d - 100; 0f at d - 30 }), label = "blink")
@@ -428,6 +440,16 @@ private val HELPER_TINTS = listOf(
     Color(0xFFA3E4EC) to Color(0xFF73B6BF),
     Color(0xFFE6DCCB) to Color(0xFFB8AD9B),
 )
+
+/** A helper's body color and its darker step. The user's players go by their place, so no two of them look the same. */
+@Composable
+internal fun helperTint(key: String, variant: Int = 0): Pair<Color, Color> {
+    val all = Graph.prefs.teamMembers
+    return remember(key, variant, all) {
+        val at = Team.members.indexOfFirst { Team.slug(it.name) == key }
+        HELPER_TINTS[(if (at >= 0) at + variant * 3 else (key.hashCode() and 0x7fffffff) + variant * 3) % HELPER_TINTS.size]
+    }
+}
 
 /** Which of the same model's helpers in this chat [r] is: 0 for the first, 1 for the second… */
 internal fun variantOf(runs: List<HelperRun>, r: HelperRun) = runs.filter { it.agent == r.agent }.indexOfFirst { it.callId == r.callId }.coerceAtLeast(0)

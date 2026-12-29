@@ -80,9 +80,18 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         return id
     }
 
+    /** Messages taken back (edited, sent again): the server lists them until the next one arrives, and showing them doubled it. */
+    private val gone = HashSet<String>()
+
+    fun takeBack(ids: Collection<String>) { gone.addAll(ids); messages.removeAll { it.id in gone } }
+
+    /** An undo was undone: everything the server has shows again. */
+    fun bringBack() = gone.clear()
+
     fun dropLocal(id: String) { messages.removeAll { it.id == id } }
 
     fun truncateFrom(messageId: String) {
+        takeBack(messages.filter { it.id >= messageId && !it.id.startsWith("zzzz-local-") }.map { it.id })
         messages.removeAll { it.id >= messageId }
         // the server keeps the newer todo list when you go back: the plan is the last one the remaining messages wrote
         val last = messages.asReversed().asSequence().flatMap { it.parts.asReversed().asSequence() }
@@ -98,7 +107,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             // what is on the screen now, read after the wait: replies went on growing while the list was on its way
             flushDeltas()
             val shown = messages.associateBy { it.id }
-            val fresh = list.map { m -> merged(m, shown[m.info.id]) }
+            val fresh = list.filter { it.info.id !in gone }.map { m -> merged(m, shown[m.info.id]) }
             val locals = messages.filter { it.id.startsWith("zzzz-local-") }
             // messages the events brought while the list was on its way: the list may be older than them, and
             // dropping them lost a just-sent message's parts
@@ -108,7 +117,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             messages.addAll(fresh)
             newer.forEach { insert(it) }
             // a message we showed right away and the server hasn't returned yet must not blink and vanish
-            locals.forEach { l -> if (fresh.none { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
+            locals.forEach { l -> if (fresh.none { it.info.isUser && it.says(l.parts.firstOrNull()?.text.orEmpty()) && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
             live = true
             loadError = null
@@ -164,6 +173,9 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     }
 
     fun onEvent(type: String, props: JsonObject) {
+        // a late word about a message that was taken back must not put it on the screen again
+        if (type == "message.updated" && props.obj("info")?.str("id") in gone) return
+        if (type == "message.part.updated" && props.obj("part")?.str("messageID") in gone) return
         // any other part event must see the text accumulated so far
         if (type != "message.part.delta") flushDeltas()
         when (type) {
@@ -236,4 +248,20 @@ class Chat(val id: String, private val api: OpenCodeApi) {
         val o = it as? JsonObject ?: return@mapNotNull null
         Todo(o.str("content") ?: "", o.str("status") ?: "pending", o.str("priority") ?: "medium")
     }
+}
+
+/** This message of yours is that text; the files and hidden notes sent with it don't count. */
+internal fun List<Part>.say(text: String) = text.isNotBlank() && any { it.type == "text" && it.text.trim() == text.trim() }
+internal fun ChatMessage.says(text: String) = parts.toList().say(text)
+
+/**
+ * Your last message when it is [text] and nothing came of it, with the empty or failed replies after it: what has to go
+ * before the same text is sent again. Empty when the agent already did something, or when it is another message.
+ */
+internal fun unanswered(list: List<app.ocmobile.api.MessageWithParts>, text: String): List<String> {
+    val at = list.indexOfLast { it.info.isUser }
+    if (at < 0 || !list[at].parts.say(text)) return emptyList()
+    val after = list.drop(at + 1)
+    if (after.any { m -> m.parts.any { it.type == "tool" || (it.type == "text" || it.type == "reasoning") && it.text.isNotBlank() } }) return emptyList()
+    return (after.reversed() + list[at]).map { it.info.id }
 }

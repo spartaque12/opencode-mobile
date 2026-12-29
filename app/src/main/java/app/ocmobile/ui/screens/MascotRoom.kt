@@ -116,6 +116,10 @@ fun MascotRoom(nav: Nav) {
         ) { shown ->
             Box(Modifier.fillMaxSize()) { when (shown) {
                 "pong" -> Pong()
+                "rain" -> RainCatch()
+                "snake" -> CloudSnake()
+                "fly" -> FlyingCloud()
+                "connect4" -> ConnectFour()
                 "chess" -> ChessScreen()
                 "chess-history" -> ChessScreen("history")
                 else -> Room { game = it }
@@ -166,7 +170,8 @@ private fun Room(onPlay: (String) -> Unit) {
 
         // the one other game: ping-pong with the cloud itself, the one "Play with cl0udly while you wait" leads to
         Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))) {
-            GAME_CARDS.filter { it.first != "chess" }.forEach { (id, name, what) ->
+            GAME_CARDS.filter { it.first != "chess" }.forEachIndexed { index, (id, name, what) ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
                 MoreRow(name, what, { onPlay(id) }) {
                     val ink = c.text; val dim = c.textDim; val accent = c.accent; val surface = c.surface; val dark = c.isDark
                     Canvas(Modifier.fillMaxSize()) { drawGamePreview(id, ink, dim, accent, surface, dark) }

@@ -94,9 +94,13 @@ object AppControl {
             switch("instructions", "Use custom instructions", "Instructions", { p.instructionsOn }) { p.instructionsOn = it },
             switch("model_per_chat", "Model per chat", "Models", { p.modelPerChat }) { p.modelPerChat = it },
             switch("continue_after_cut", "Continue after a cut-off", "Models", { p.autoContinue }) { p.autoContinue = it },
-            switch("brief_replies", "Brief, and checks every step", "Team", { p.brainStyle }) { p.brainStyle = it; Brain.writeSettings() },
-            choice("command_limit", "Time limit for commands", "Team", app.ocmobile.ui.screens.COMMAND_LIMITS, { p.commandMinutes }) { p.commandMinutes = it; Brain.writeSettings() },
-            choice("pictures", "Pictures", "Team", app.ocmobile.ui.screens.PICTURES, { p.pictures },
+            choice("orchestra", "Orchestra", "Orchestra", listOf("off" to "Solo", "manual" to "My players", "auto" to "Picks models itself"), { p.teamMode }) { v ->
+                Team.play(v)
+                Graph.scope.launch { Team.sync(force = Graph.chats.statuses.value.isEmpty()) }
+            },
+            switch("brief_replies", "Brief, and checks every step", "Orchestra", { p.brainStyle }) { p.brainStyle = it; Brain.writeSettings() },
+            choice("command_limit", "Time limit for commands", "Orchestra", app.ocmobile.ui.screens.COMMAND_LIMITS, { p.commandMinutes }) { p.commandMinutes = it; Brain.writeSettings() },
+            choice("pictures", "Pictures", "Orchestra", app.ocmobile.ui.screens.PICTURES, { p.pictures },
                 { if (it == "free" || it == "off") null else "Every picture will spend money from your key." }) { p.pictures = it; Brain.writeSettings() },
             choice("permissions", "Permissions", "Permissions", listOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto"), { p.permissionMode },
                 { v -> val order = listOf("ask", "edits", "auto"); if (order.indexOf(v) > order.indexOf(p.permissionMode)) "The agent will do more on its own, without asking you first." else null }) { p.permissionMode = it },

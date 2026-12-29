@@ -261,7 +261,7 @@ fun StorageOffer(nav: Nav) {
         map = withContext(Dispatchers.IO) { Storage.map(Graph.runtime.paths) }
         done += key; busy = null
     }
-    val parts = (first.parts.filter { it.clearable && it.key != "uploads" && it.bytes > 20_000_000 }).map { it.key }
+    val parts = first.offered.map { it.key }
     OcDialog(app.ocmobile.data.I18n.t("cl0udly takes") + " " + size(map.total), { close() }, "Done", { close() }, dismissText = "Not now") {
         Column {
             if (parts.isEmpty()) Txt("Nothing here can go without losing what you'd miss.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)

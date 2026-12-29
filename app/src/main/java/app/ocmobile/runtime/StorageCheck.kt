@@ -29,7 +29,8 @@ object StorageCheck {
         delay(8000)
         val m = withContext(Dispatchers.IO) { Storage.map(Graph.paths) }
         p.storageCheckedVersion = BuildConfig.VERSION_CODE.toLong(); p.storageCheckedAt = System.currentTimeMillis()
-        if (m.total > BIG || m.freeable > FREEABLE) offer.value = m
+        // a big cl0udly with nothing to clear is no news: the window would only say so
+        if ((m.total > BIG || m.freeable > FREEABLE) && m.offered.isNotEmpty()) offer.value = m
     }
 
     /** Clears every part that can go; undo history only if [undo] (it stops the server for a moment). */

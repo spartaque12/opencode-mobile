@@ -55,6 +55,7 @@ Backup & move	Backup & mover
 Backups cover the server on this phone. Switch to it first.	Os backups cobrem o servidor neste celular. Mude para ele primeiro.
 Battery	Bateria
 Behaviour	Comportamento
+Best	Recorde
 Best human ever.	Melhor humano de todos.
 Bigger text	Texto maior
 Black, 1px lines, wide headings, one blue accent	Preto, linhas de 1px, títulos largos, um destaque azul
@@ -73,6 +74,7 @@ Cancel	Cancelar
 Capabilities	Capacidades
 Cards	Cartões
 Careful, I might rain.	Cuidado, posso chover.
+Catch the drops, dodge the lightning	Pegue as gotas, desvie dos raios
 Catch the rain	Pegue a chuva
 Changes	Alterações
 Charging	Carregando
@@ -84,6 +86,7 @@ Classic	Clássico
 Clear all memory	Limpar toda a memória
 Close	Fechar
 Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	Fechar a janela a esconde; o agente continua trabalhando. Saia da nuvem no painel.
+Cloud snake	Cobrinha da nuvem
 Cloud wins!	A nuvem venceu!
 Cloudy with a chance of code.	Nublado com chance de código.
 Code	Código
@@ -94,6 +97,7 @@ Colors, fonts and corners switch right away. Light and dark mode work in every i
 Commits as	Commits como
 Compact	Compacto
 Compiling thoughts…	Compilando pensamentos…
+Connect four	Quatro em linha
 Connected	Conectado
 Connectors	Conectores
 Connectors, MCP	Conectores, MCP
@@ -128,7 +132,9 @@ Done	Pronto
 Done. What's the task?	Pronto. Qual é a tarefa?
 Do you think the code is happy?	Você acha que o código está feliz?
 Dozes off when left alone	Cochila quando fica sozinho
+Drag the bucket	Arraste o balde
 Dreaming of blue skies…	Sonhando com céus azuis…
+Eat drops and grow	Coma gotas e cresça
 Echo	Eco
 Edit	Editar
 Editing code	Editando código
@@ -152,15 +158,19 @@ First launch of the day	Primeira abertura do dia
 Five more minutes…	Só mais cinco minutos…
 Fix	Corrigir
 Flat panels and typ0, like the desktop app	Painéis planos e typ0, como no app para desktop
+Flying cloud	Nuvem voadora
 Forecast for today:	Previsão do tempo:
 For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	Por exemplo: Pesquisador (lê o código e descobre o que mudar), Programador (faz a mudança), Revisor (verifica e executa os testes).
 Fork	Fork
 Fork from here	Fork a partir daqui
 Forward	Encaminhar
+Four in a row against the cloud	Quatro em linha contra a nuvem
 Free model	Modelo gratuito
 Free models	Modelos gratuitos
+Free models closed in your country are skipped	Modelos fechados no seu país são pulados
 Free models work without an account. Sign in to add more models: your keys and memory stay on this phone.	Modelos gratuitos funcionam sem conta. Entre para adicionar mais modelos: suas chaves e memória ficam neste celular.
 Full	Completo
+Game over	Fim de jogo
 General	Geral
 Go	Ir
 Good day for a deploy.	Dia bom pra fazer deploy.
@@ -219,6 +229,7 @@ I've got time for a task.	Tenho tempo pra uma tarefa.
 I want to create a new skill. Ask me what it should do, then write it.	Quero criar uma nova habilidade. Pergunte-me o que ela deve fazer e depois escreva isso.
 I was just floating around.	Eu estava só flutuando por aí.
 I write Kotlin and Flutter, answer in Russian, keep it short…	Escrevo Kotlin e Flutter, responda em russo, seja breve…
+Its provider doesn't serve it where you are. Pick another one.	O provedor não o oferece onde você está. Escolha outro.
 just now	agora mesmo
 Keep	Manter
 Keep calm	Mantenha a calma
@@ -364,6 +375,7 @@ Providers counted	Provedores contados
 Purrr…	Purrr…
 Quick entry	Entrada rápida
 Quit	Sair
+Rain catch	Pegue a chuva
 Ran a command	Executou um comando
 Ran a helper	Executou um auxiliar
 Reacts to	Reage a
@@ -403,6 +415,7 @@ Save the transcript into…	Salvar a transcrição em…
 Scheduled	Agendado
 Scheduled runs a prompt every day at a time you pick.	Agendado: executa um prompt todos os dias no horário que você escolher.
 Scheduled tasks	Tarefas agendadas
+Score	Pontos
 Scroll down	Rolar para baixo
 Search	Pesquisar
 Search artifacts	Pesquisar artefatos
@@ -465,9 +478,13 @@ Sub-agents in the model picker and in +: switch each one on or off, give it a na
 Subtask: 	Subtarefa: 
 Summarize the session to free up context	Resumir a sessão para liberar contexto
 Summarize to free up the context	Resumir para liberar o contexto
+Swipe to steer	Deslize para guiar
 Switch the model right from the composer.	Troque o modelo direto do editor.
 System	Sistema
 Take me with you.	Me leva com você.
+Tap to flap	Toque para bater as asas
+Tap to fly between the towers	Toque para voar entre as torres
+Tap to start	Toque para começar
 Tap, hold, pet or shake the phone	Toque, segure, faça carinho ou chacoalhe o celular
 Tap, hold, pet or shake: try it here.	Toque, segure, faça carinho ou chacoalhe: experimente aqui.
 Tap the ghost for a chat that leaves no trace.	Toque no fantasma para um chat que não deixa rastros.
@@ -497,6 +514,7 @@ The terminal has you.	O terminal te pegou.
 The window keeps Claude desktop's frame; a look repaints it and changes fonts and messages.	A janela mantém a moldura do Claude desktop; um look a repinta e muda fontes e mensagens.
 Thinking	Pensando
 this computer	este computador
+This model isn't available in your country	Este modelo não está disponível no seu país
 This permanently removes the conversation and its history.	Isso remove permanentemente a conversa e o histórico dela.
 this project	este projeto
 This time it's yours.	Dessa vez, é o seu.
@@ -552,6 +570,7 @@ What's the plan?	Qual é o plano?
 What's up?	Qual é a boa?
 What the agent can use besides its own tools: connectors (MCP servers), skills, commands and agents.	O que o agente pode usar além das próprias ferramentas: conectores (servidores MCP), habilidades, comandos e agentes.
 What to remember	O que lembrar
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Quando um modelo gratuito acaba, o app não para mais em um que não funciona onde você está. Ele usa o próximo e diz o motivo
 While the agent works (systemd-inhibit).	Enquanto o agente trabalha (systemd-inhibit).
 Whisper guesses it each time: any language, a few seconds slower.	O Whisper adivinha toda vez: qualquer idioma, alguns segundos mais lento.
 Whoa… the sky is spinning.	Uau… o céu está girando.
@@ -559,6 +578,7 @@ Why so serious?	Por que tão sério?
 Wide	Largo
 Width	Largura
 Window	Janela
+Wins	Vitórias
 Winter is coming.	O inverno está chegando.
 Witch hat	Chapéu de bruxa
 Worked	Funcionou
@@ -2529,7 +2549,50 @@ When a model doesn't answer, you see why: it costs money, your key's limit is us
 Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	Modelos grátis que não existem mais saíram do menu, e o cartão "Lembrar disso?" voltou
 The right reason when a balance is empty	O motivo certo quando o saldo está vazio
 A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	Um modelo pago sem saldo na conta OpenCode dizia que o limite da chave tinha acabado e voltaria. Agora diz que o modelo é pago
-This model isn't available in your country	Este modelo não está disponível no seu país
-Its provider doesn't serve it where you are. Pick another one.	O provedor não o oferece onde você está. Escolha outro.
-Free models closed in your country are skipped	Modelos fechados no seu país são pulados
-When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Quando um modelo gratuito acaba, o app não para mais em um que não funciona onde você está. Ele usa o próximo e diz o motivo
+Orchestra	Orquestra
+Solo	Solo
+My players	Meus músicos
+Picks models itself	Escolhe os modelos sozinho
+Scout	Batedor
+Reads the code and the web, finds what matters and reports it	Lê o código e a web, encontra o que importa e relata
+Builder	Construtor
+Makes the change: writes and edits the files	Faz a mudança: escreve e edita os arquivos
+Checker	Revisor
+Checks the work, runs it and the tests, lists what is wrong	Confere o trabalho, executa e roda os testes, lista o que está errado
+1 player	1 músico
+On, doesn't ask each time	Ativado, sem perguntar a cada vez
+Don't ask each time	Não perguntar a cada vez
+Runs commands and uses the screen by itself until the task ends	Executa comandos e usa a tela sozinho até a tarefa acabar
+Not even before deleting	Nem antes de apagar
+Deletes, installs apps and gives permissions without a question too	Também apaga, instala apps e concede permissões sem perguntar
+Let it act without asking?	Deixar agir sem perguntar?
+Delete without asking?	Apagar sem perguntar?
+Turn on	Ativar
+The agent will change settings and tap in other apps on its own. A web page or a message it reads could talk it into something you don't want. Stop is always in the notifications.	O agente vai mudar configurações e tocar em outros apps sozinho. Uma página ou mensagem que ele ler pode convencê-lo a fazer algo que você não quer. O botão Parar fica sempre nas notificações.
+What the agent deletes on the phone can't be brought back. If it gets something wrong, you'll only see it afterwards.	O que o agente apagar no telefone não volta. Se ele errar, você só vai ver depois.
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. It asks before every change, unless you let it act by itself. It never taps in cl0udly, in Shizuku or in permission windows.\n\nShizuku has to be started again after the phone restarts.	O Shizuku é um app gratuito que dá os direitos do ADB, sem root. Com ele o agente pode liberar espaço, mudar as configurações do Android, trabalhar com arquivos no armazenamento do telefone e tocar em outros apps por você. Ele pergunta antes de cada mudança, a menos que você o deixe agir sozinho. Ele nunca toca no cl0udly, no Shizuku nem em janelas de permissão.\n\nO Shizuku precisa ser iniciado de novo depois que o telefone reinicia.
+cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	O cl0udly rege: divide uma tarefa grande, os músicos trabalham lado a lado, depois tudo é conferido e reunido. As pequenas ele faz sozinho.
+cl0udly conducts and picks a model for each part itself, a stronger one for the hard parts. Small tasks it does alone.	O cl0udly rege e escolhe um modelo para cada parte, um mais forte para as difíceis. As pequenas ele faz sozinho.
+One agent does everything, step after step.	Um agente faz tudo, passo a passo.
+Add a player	Adicionar um músico
+Models it can pick	Modelos que ele pode escolher
+Pick models itself	Escolher os modelos sozinho
+Instead of your players: the conductor decides how many it needs and on which model	Em vez dos seus músicos: o maestro decide quantos precisa e em qual modelo
+Start without asking	Começar sem perguntar
+Players on another model begin at once. Paid models spend your money	Músicos em outro modelo começam na hora. Modelos pagos gastam seu dinheiro
+All orchestra settings	Todas as configurações da orquestra
+doesn't edit files	não edita arquivos
+New player	Novo músico
+Can edit files	Pode editar arquivos
+Files on this phone	Arquivos deste celular
+The agent opens and changes your downloads, photos and documents right where they are	O agente abre e altera seus downloads, fotos e documentos onde eles estão
+Allow all	Permitir tudo
+An orchestra	Uma orquestra
+A big task is split between players: one looks around, one builds, one checks. The score in the chat shows who worked and when. Turn it on in Settings, Orchestra	Uma tarefa grande é dividida entre músicos: um pesquisa, um constrói, um confere. A partitura no chat mostra quem trabalhou e quando. Ative em Configurações, Orquestra
+Your files, right where they are	Seus arquivos onde eles estão
+The agent can work with your downloads, photos and documents. Allow it in Settings, Phone tools, Files on this phone	O agente pode trabalhar com seus downloads, fotos e documentos. Permita em Configurações, Ferramentas do celular, Arquivos deste celular
+It can stop asking	Ele pode parar de perguntar
+With Shizuku on, let it run commands and use the screen without a question each time. It still asks before deleting, unless you allow that too	Com o Shizuku, deixe que ele rode comandos e use a tela sem perguntar toda vez. Antes de apagar ele ainda pergunta, a menos que você libere isso também
+Four new mini games	Quatro novos minijogos
+Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	Pegue a chuva, Cobrinha da nuvem, Nuvem voadora e quatro em linha, em Minijogos
+A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Uma mensagem reenviada não aparece mais duas vezes, um modelo gratuito que não responde é trocado após 45 segundos, e textos longos não empurram mais os botões para fora da janela

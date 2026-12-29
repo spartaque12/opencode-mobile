@@ -55,6 +55,7 @@ Backup & move	Резервная копия и перенос
 Backups cover the server on this phone. Switch to it first.	Копии делаются для сервера на этом телефоне. Сначала переключитесь на него.
 Battery	Батарея
 Behaviour	Поведение
+Best	Рекорд
 Best human ever.	Лучший человек на свете.
 Bigger text	Крупнее текст
 Black, 1px lines, wide headings, one blue accent	Чёрный, линии в 1px, широкие заголовки, один синий акцент
@@ -73,6 +74,7 @@ Cancel	Отмена
 Capabilities	Возможности
 Cards	Карточки
 Careful, I might rain.	Осторожно, могу пойти дождём.
+Catch the drops, dodge the lightning	Лови капли, уворачивайся от молний
 Catch the rain	Поймай дождь
 Changes	Изменения
 Charging	Зарядка
@@ -84,6 +86,7 @@ Classic	Классика
 Clear all memory	Стереть всю память
 Close	Закрыть
 Closing the window hides it; the agent keeps working. Quit from the cloud in the panel.	Закрытие окна прячет его, агент продолжает работать. Выйти можно через облачко на панели.
+Cloud snake	Облачная змейка
 Cloud wins!	Облачко победило!
 Cloudy with a chance of code.	Облачно, возможен код.
 Code	Код
@@ -94,6 +97,7 @@ Colors, fonts and corners switch right away. Light and dark mode work in every i
 Commits as	Коммиты от имени
 Compact	Сжать
 Compiling thoughts…	Компилирую мысли…
+Connect four	Четыре в ряд
 Connected	Подключено
 Connectors	Коннекторы
 Connectors, MCP	Коннекторы, MCP
@@ -128,7 +132,9 @@ Done	Готово
 Done. What's the task?	Готово. Какая задача?
 Do you think the code is happy?	Как думаешь, код счастлив?
 Dozes off when left alone	Дремлет, если оставить одного
+Drag the bucket	Двигай ведро
 Dreaming of blue skies…	Мечтаю о синем небе…
+Eat drops and grow	Ешь капли и расти
 Echo	Повтори
 Edit	Изменить
 Editing code	Правит код
@@ -152,15 +158,19 @@ First launch of the day	Первый запуск за день
 Five more minutes…	Ещё пять минуточек…
 Fix	Исправить
 Flat panels and typ0, like the desktop app	Плоские панели и typ0, как в приложении для ПК
+Flying cloud	Летающее облако
 Forecast for today:	Прогноз на сегодня:
 For example: Researcher (reads the code and finds what to change), Coder (makes the change), Reviewer (checks it and runs the tests).	Например: Исследователь (читает код и находит, что менять), Кодер (вносит правку), Ревьюер (проверяет и запускает тесты).
 Fork	Ответвить
 Fork from here	Ответвить отсюда
 Forward	Вперёд
+Four in a row against the cloud	Четыре в ряд против облака
 Free model	Бесплатная модель
 Free models	Бесплатные модели
+Free models closed in your country are skipped	Модели, закрытые в твоей стране, пропускаются
 Free models work without an account. Sign in to add more models: your keys and memory stay on this phone.	Бесплатные модели работают без аккаунта. Войдите, чтобы добавить больше моделей: ключи и память останутся на этом телефоне.
 Full	Полностью
+Game over	Игра окончена
 General	Общие
 Go	Вперёд
 Good day for a deploy.	Отличный день для деплоя.
@@ -219,6 +229,7 @@ I've got time for a task.	У меня есть время на задачу.
 I want to create a new skill. Ask me what it should do, then write it.	Хочу создать новый навык. Спроси, что он должен делать, и напиши его.
 I was just floating around.	Я просто проплывало мимо.
 I write Kotlin and Flutter, answer in Russian, keep it short…	Пишу на Kotlin и Flutter, отвечай по-русски, коротко…
+Its provider doesn't serve it where you are. Pick another one.	Её провайдер не работает там, где ты сейчас. Выбери другую.
 just now	только что
 Keep	Оставить
 Keep calm	Сохраняй спокойствие
@@ -363,6 +374,7 @@ Providers counted	Учитываемые провайдеры
 Purrr…	Мррр…
 Quick entry	Быстрый ввод
 Quit	Выйти
+Rain catch	Лови дождь
 Ran a command	Выполнил команду
 Ran a helper	Запустил помощника
 Reacts to	Реагирует на
@@ -402,6 +414,7 @@ Save the transcript into…	Сохранить переписку в…
 Scheduled	По расписанию
 Scheduled runs a prompt every day at a time you pick.	«По расписанию» запускает запрос каждый день в выбранное время.
 Scheduled tasks	Задачи по расписанию
+Score	Счёт
 Scroll down	Вниз
 Search	Поиск
 Search artifacts	Искать в артефактах
@@ -464,9 +477,13 @@ Sub-agents in the model picker and in +: switch each one on or off, give it a na
 Subtask: 	Подзадача: 
 Summarize the session to free up context	Сжать сессию, чтобы освободить контекст
 Summarize to free up the context	Сжать, чтобы освободить контекст
+Swipe to steer	Свайп, чтобы рулить
 Switch the model right from the composer.	Меняйте модель прямо из поля ввода.
 System	Системный
 Take me with you.	Возьми меня с собой.
+Tap to flap	Нажимай, чтобы махать
+Tap to fly between the towers	Нажимай, чтобы лететь между башнями
+Tap to start	Нажми, чтобы начать
 Tap, hold, pet or shake the phone	Тыкни, подержи, погладь или потряси телефон
 Tap, hold, pet or shake: try it here.	Тыкни, подержи, погладь или потряси: попробуй здесь.
 Tap the ghost for a chat that leaves no trace.	Нажмите на привидение: чат, который не оставит следов.
@@ -495,6 +512,7 @@ The task was interrupted	Задача прервана
 The terminal has you.	Терминал нашёл тебя.
 The window keeps Claude desktop's frame; a look repaints it and changes fonts and messages.	Окно сохраняет рамку Claude desktop; вид перекрашивает его и меняет шрифты и сообщения.
 this computer	этот компьютер
+This model isn't available in your country	Эта модель недоступна в твоей стране
 This permanently removes the conversation and its history.	Разговор и его история будут удалены навсегда.
 this project	этот проект
 This time it's yours.	На этот раз твоё.
@@ -550,6 +568,7 @@ What's the plan?	Какой план?
 What's up?	Как дела?
 What the agent can use besides its own tools: connectors (MCP servers), skills, commands and agents.	Что агент может использовать кроме своих инструментов: коннекторы (MCP-серверы), навыки, команды и агентов.
 What to remember	Что запоминать
+When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Когда бесплатная модель заканчивается, приложение больше не застревает на той, что у тебя не работает. Оно берёт следующую и пишет почему
 While the agent works (systemd-inhibit).	Пока агент работает (systemd-inhibit).
 Whisper guesses it each time: any language, a few seconds slower.	Whisper угадывает язык каждый раз: любой язык, на пару секунд медленнее.
 Whoa… the sky is spinning.	Ох… небо кружится.
@@ -557,6 +576,7 @@ Why so serious?	Что такой серьёзный?
 Wide	Широко
 Width	Ширина
 Window	Окно
+Wins	Побед
 Winter is coming.	Зима близко.
 Witch hat	Шляпа ведьмы
 Worked	Поработал
@@ -1457,7 +1477,7 @@ bit.ly, t.co and the like wait for your yes	bit.ly, t.co и им подобны�
 browsing the web	просмотр сайтов
 by almost	почти на
 can make mistakes. Check important changes.	может ошибаться. Проверяй важные изменения.
-chat model	чат-модель
+chat model	модель чата
 cl0udly classic	cl0udly classic
 code omitted.	код опущен.
 d MMM	d MMM
@@ -2529,7 +2549,50 @@ When a model doesn't answer, you see why: it costs money, your key's limit is us
 Free models that no longer exist are gone from the menu, and the "Remember this?" card is back	Бесплатные модели, которых больше нет, убраны из меню, а карточка «Запомнить это?» вернулась
 The right reason when a balance is empty	Верная причина, когда баланс пуст
 A paid model with no money on the OpenCode account said the key's limit was used up and would come back. Now it says the model costs money	Платная модель без денег на счёте OpenCode писала, что лимит ключа исчерпан и всё вернётся само. Теперь она говорит, что стоит денег
-This model isn't available in your country	Эта модель недоступна в твоей стране
-Its provider doesn't serve it where you are. Pick another one.	Её провайдер не работает там, где ты сейчас. Выбери другую.
-Free models closed in your country are skipped	Модели, закрытые в твоей стране, пропускаются
-When a free model runs out, the app no longer stops at one that doesn't work where you are. It takes the next one and says why	Когда бесплатная модель заканчивается, приложение больше не застревает на той, что у тебя не работает. Оно берёт следующую и пишет почему
+Orchestra	Оркестр
+Solo	Соло
+My players	Мои музыканты
+Picks models itself	Сам выбирает модели
+Scout	Разведчик
+Reads the code and the web, finds what matters and reports it	Читает код и сайты, находит важное и рассказывает
+Builder	Мастер
+Makes the change: writes and edits the files	Делает саму работу: пишет и правит файлы
+Checker	Проверяющий
+Checks the work, runs it and the tests, lists what is wrong	Проверяет работу, запускает её и тесты, пишет, что не так
+1 player	1 музыкант
+On, doesn't ask each time	Включено, без вопросов
+Don't ask each time	Не спрашивать каждый раз
+Runs commands and uses the screen by itself until the task ends	Сам выполняет команды и пользуется экраном, пока идёт задача
+Not even before deleting	Даже перед удалением
+Deletes, installs apps and gives permissions without a question too	Удаляет, ставит приложения и выдаёт разрешения тоже без вопроса
+Let it act without asking?	Разрешить действовать без вопросов?
+Delete without asking?	Удалять без вопросов?
+Turn on	Включить
+The agent will change settings and tap in other apps on its own. A web page or a message it reads could talk it into something you don't want. Stop is always in the notifications.	Агент сам будет менять настройки и нажимать в других приложениях. Сайт или сообщение, которое он прочитает, может подговорить его на то, чего ты не хочешь. Кнопка «Стоп» всегда в уведомлениях.
+What the agent deletes on the phone can't be brought back. If it gets something wrong, you'll only see it afterwards.	То, что агент удалит на телефоне, не вернуть. Если он ошибётся, ты увидишь это уже после.
+Shizuku is a free app that gives the rights of ADB, without root. With it the agent can free up space, change Android's settings, work with files in the phone's storage and tap through other apps for you. It asks before every change, unless you let it act by itself. It never taps in cl0udly, in Shizuku or in permission windows.\n\nShizuku has to be started again after the phone restarts.	Shizuku: бесплатное приложение, которое даёт права ADB без root. С ним агент может освободить место, менять настройки Android, работать с файлами в памяти телефона и нажимать за тебя в других приложениях. Перед каждым изменением он спрашивает, если ты не разрешил действовать самому. В cl0udly, в Shizuku и в окнах разрешений он не нажимает никогда.\n\nПосле перезагрузки телефона Shizuku нужно запустить снова.
+cl0udly conducts: it splits a big task, the players work side by side, then the work is checked and put together. Small tasks it does alone.	cl0udly дирижирует: делит большую задачу, музыканты работают одновременно, потом всё проверяется и собирается вместе. Мелочи он делает сам.
+cl0udly conducts and picks a model for each part itself, a stronger one for the hard parts. Small tasks it does alone.	cl0udly дирижирует и сам выбирает модель для каждой части, для сложных посильнее. Мелочи он делает сам.
+One agent does everything, step after step.	Всё делает один агент, шаг за шагом.
+Add a player	Добавить музыканта
+Models it can pick	Модели, из которых он выбирает
+Pick models itself	Пусть сам выбирает модели
+Instead of your players: the conductor decides how many it needs and on which model	Вместо твоих музыкантов: дирижёр сам решает, сколько их нужно и на какой модели
+Start without asking	Начинать без вопросов
+Players on another model begin at once. Paid models spend your money	Музыканты на другой модели начинают сразу. Платные модели тратят твои деньги
+All orchestra settings	Все настройки оркестра
+doesn't edit files	не правит файлы
+New player	Новый музыкант
+Can edit files	Может править файлы
+Files on this phone	Файлы на телефоне
+The agent opens and changes your downloads, photos and documents right where they are	Агент открывает и меняет твои загрузки, фото и документы прямо на месте
+Allow all	Разрешить всё
+An orchestra	Оркестр
+A big task is split between players: one looks around, one builds, one checks. The score in the chat shows who worked and when. Turn it on in Settings, Orchestra	Большая задача делится между музыкантами: один смотрит, другой собирает, третий проверяет. Партитура в чате показывает, кто и когда работал. Включается в Настройках, Оркестр
+Your files, right where they are	Твои файлы прямо на месте
+The agent can work with your downloads, photos and documents. Allow it in Settings, Phone tools, Files on this phone	Агент может работать с загрузками, фото и документами. Разрешается в Настройках, Инструменты телефона, Файлы на телефоне
+It can stop asking	Может не спрашивать
+With Shizuku on, let it run commands and use the screen without a question each time. It still asks before deleting, unless you allow that too	С Shizuku можно разрешить команды и экран без вопроса каждый раз. Перед удалением он всё равно спросит, если ты не разрешил и это
+Four new mini games	Четыре новые мини-игры
+Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	«Лови дождь», «Облачная змейка», «Летающее облако» и «Четыре в ряд», в разделе «Мини-игры»
+A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Повторно отправленное сообщение больше не двоится, молчащая бесплатная модель меняется через 45 секунд, а длинный текст не выталкивает кнопки из окна

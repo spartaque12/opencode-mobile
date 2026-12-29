@@ -38,6 +38,7 @@ class ProotCommand(private val paths: RuntimePaths, private val prefs: Prefs) {
             "--bind=${paths.fake}/version:/proc/version",
             "--bind=${File(paths.rootfs, "tmp")}:/dev/shm",
         )
+        cmd += PhoneFiles.binds(paths.rootfs)
         val guestEnv = linkedMapOf(
             "HOME" to "/root",
             "USER" to "root",
