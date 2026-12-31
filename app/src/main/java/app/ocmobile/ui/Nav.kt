@@ -76,9 +76,13 @@ class Nav {
     }
     fun root(r: Route) { direction = 0; stack.clear(); stack.add(r); NavMemory.save(stack) }
     /** Open a session from anywhere: the stack is Home → chat. */
-    fun openChat(id: String) { direction = 1; stack.clear(); stack.add(Route.Home); stack.add(Route.Chat(id)); NavMemory.save(stack) }
+    fun openChat(id: String) { direction = 1; stack.clear(); stack.add(Route.Home); stack.add(Route.Chat(id)); NavMemory.save(stack); rememberSession(id) }
     /** A switch without sliding: after the send animation the screen just "changes" to the chat. */
-    fun openChatInstant(id: String) { direction = 2; stack.clear(); stack.add(Route.Home); stack.add(Route.Chat(id)); NavMemory.save(stack) }
+    fun openChatInstant(id: String) { direction = 2; stack.clear(); stack.add(Route.Home); stack.add(Route.Chat(id)); NavMemory.save(stack); rememberSession(id) }
+    /** The fork's remembered session: unlike the nav stack it survives the app being fully closed. */
+    private fun rememberSession(id: String) {
+        if (id.isNotBlank() && !app.ocmobile.Graph.chats.isIncognito(id)) app.ocmobile.Graph.prefs.lastSessionId = id
+    }
 }
 
 /**

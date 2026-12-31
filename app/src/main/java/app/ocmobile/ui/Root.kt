@@ -293,6 +293,20 @@ private fun Shell(rt: RuntimeState) {
     LaunchedEffect(rt is RuntimeState.Running) {
         if (rt is RuntimeState.Running) { Graph.catalog.refresh(); Graph.chats.refreshSessions() }
     }
+    // Fork: come back to the chat that was open, even if the app was fully closed in between.
+    // (NavMemory already restores within the hour; this survives startFresh() wiping the stack.)
+    val chatsLoaded by Graph.chats.loaded.collectAsState()
+    LaunchedEffect(chatsLoaded, Graph.prefs.onboarded) {
+        if (!chatsLoaded || !Graph.prefs.onboarded) return@LaunchedEffect
+        if (nav.current != Route.Home) return@LaunchedEffect
+        val id = Graph.prefs.lastSessionId
+        if (id.isBlank()) return@LaunchedEffect
+        if (Graph.chats.isIncognito(id) || Graph.chats.session(id) == null) {
+            Graph.prefs.lastSessionId = "" // gone or anonymous: forget it instead of opening a blank chat
+        } else {
+            nav.openChatInstant(id)
+        }
+    }
     // First launch after the environment is installed: offer to sign in (can be skipped).
     LaunchedEffect(Unit) {
         if (Graph.prefs.onboarded && !Graph.prefs.loginSeen && Graph.prefs.signedIn.isBlank()) { kotlinx.coroutines.delay(500); nav.push(Route.Login) }

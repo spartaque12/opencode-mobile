@@ -200,6 +200,7 @@ class Prefs(ctx: Context) {
     var connectWins by str("connect_wins", "0")        // connect four games won against the cloud
     var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
+    var lastSessionId by str("last_session_id", "")    // last opened chat: reopened on start, even after the app was closed
     var teamMode by str("team_mode", "off")             // off | manual | auto
     var teamMembers by str("team_members", "[]")        // JSON: [{name, role, provider, model}]
     var teamPool by str("team_pool", "")                // auto: models, comma-separated, provider/model
