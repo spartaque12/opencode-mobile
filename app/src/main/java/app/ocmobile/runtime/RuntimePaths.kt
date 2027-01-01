@@ -24,5 +24,6 @@ class RuntimePaths(ctx: Context) {
     val globalAgentsMd = File(rootfs, "root/.config/opencode/AGENTS.md")
     val rootfsReady get() = File(rootfs, "etc/os-release").exists() && File(rootfs, ".oc-configured").exists()
 
-    fun host(guestPath: String) = File(rootfs, guestPath.trimStart('/'))
+    /** The user's own files are joined into Linux from outside: /sdcard there is not a folder of the rootfs. */
+    fun host(guestPath: String): File = PhoneFiles.host(guestPath) ?: File(rootfs, guestPath.trimStart('/'))
 }

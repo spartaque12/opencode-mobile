@@ -2317,7 +2317,7 @@ Find in chat	Cari di chat
 Nothing	Tidak ada
 Couldn't save the chat	Chat tidak bisa disimpan
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chat, file, dan kunci disimpan di ponsel ini. Pesan langsung menuju penyedia model pilihanmu. Kami tidak melihat apa pun.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly adalah perangkat lunak bebas di bawah GNU GPL versi 3 atau lebih baru. Tanpa jaminan. Klien tidak resmi untuk OpenCode (MIT). Membawa proot dan libtalloc dari paket Termux (GPL-2.0, LGPL-3.0) dan mengunduh Ubuntu Base 24.04 saat pertama dijalankan. Font typ0, Source Serif 4, dan JetBrains Mono berlisensi SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. Speech is recognized by tinyasr (Apache 2.0) with Silero VAD (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly adalah perangkat lunak bebas di bawah GNU GPL versi 3 atau lebih baru. Tanpa jaminan. Klien tidak resmi untuk OpenCode (MIT). Membawa proot dan libtalloc dari paket Termux (GPL-2.0, LGPL-3.0) dan mengunduh Ubuntu Base 24.04 saat pertama dijalankan. Ucapan dikenali oleh tinyasr (Apache 2.0) dengan Silero VAD (MIT). Font typ0, Source Serif 4, dan JetBrains Mono berlisensi SIL Open Font License.
 This phone can't open the picture	Ponsel ini tidak bisa membuka gambar itu
 OpenCode didn't start	OpenCode tidak mau berjalan
 Nothing on this phone can open it	Tidak ada aplikasi di ponsel ini yang bisa membukanya
@@ -2596,3 +2596,55 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	Empat mini game baru
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	Tangkap hujan, ular awan, awan terbang, dan empat sebaris, di Permainan mini
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Pesan yang dikirim ulang tidak lagi muncul dua kali, model gratis yang diam diganti setelah 45 detik, dan teks panjang tidak lagi mendorong tombol keluar dari jendela
+How deep the players think	Seberapa dalam pemain berpikir
+The download stopped. Try again, it goes on from the same place	Unduhan berhenti. Coba lagi, akan dilanjutkan dari tempat yang sama
+Writing it down…	Menuliskan…
+Download this language first: Settings, Voice	Unduh bahasa ini dulu: Pengaturan, Suara
+Dictation right on your phone	Dikte langsung di ponselmu
+Your speech becomes text on the phone itself. It is never sent anywhere and works without the internet.	Ucapanmu menjadi teks di ponsel itu sendiri. Tidak dikirim ke mana pun dan berfungsi tanpa internet.
+Use Android's instead	Pakai bawaan Android
+This language isn't downloaded yet	Bahasa ini belum diunduh
+The voice file is damaged. Download it again	Berkas suara rusak. Unduh lagi
+Couldn't open the microphone. Another app may be using it	Mikrofon tidak bisa dibuka. Mungkin sedang dipakai aplikasi lain
+Make the home screen calmer and show me	Buat layar utama lebih tenang lalu tunjukkan
+Speak, and it writes	Bicaralah, ia yang menulis
+Your speech becomes text right on the phone, without the internet. The words appear as you say them. Tap the microphone and download your language, about 30 MB	Ucapanmu menjadi teks langsung di ponsel, tanpa internet. Kata-kata muncul saat kamu berbicara. Ketuk mikrofon dan unduh bahasamu, sekitar 30 MB
+A dictionary of your own	Kamusmu sendiri
+Names come out written the way you want: cl0udly, GitHub, and the ones you add in Settings, Voice, Dictionary	Nama ditulis sesuai keinginanmu: cl0udly, GitHub, dan yang kamu tambahkan di Pengaturan, Suara, Kamus
+Low, Medium, High, Max, or Auto for the whole orchestra. Settings, Orchestra	Rendah, sedang, tinggi, maksimal, atau otomatis untuk seluruh orkestra. Pengaturan, Orkestra
+Work in any folder	Bekerja di folder mana pun
+In Code, tap the folder over the input and pick one from your phone	Di Kode, ketuk folder di atas kolom input dan pilih dari ponselmu
+Happy New Year	Selamat Tahun Baru
+Until 7 January, tap the greeting on the home screen and see your 2026 with cl0udly	Sampai 7 Januari, ketuk ucapan di layar utama dan lihat 2026-mu bersama cl0udly
+Copilot now says why it refuses and where to turn it on, the agent knows the phone's storage by its full path, and long buttons fit in a window	Copilot kini menjelaskan mengapa menolak dan di mana mengaktifkannya, agen mengenali penyimpanan ponsel dari jalur lengkapnya, dan tombol panjang muat di jendela
+Your	Tahunmu
+No chats from last year on this phone. This one is all yours.	Tidak ada chat dari tahun lalu di ponsel ini. Tahun ini sepenuhnya milikmu.
+chats started	chat dimulai
+days together	hari bersama
+chats on the busiest day	chat di hari tersibuk
+This GitHub account can't use Copilot	Akun GitHub ini tidak bisa memakai Copilot
+Turn on Copilot Free in your GitHub settings, it costs nothing, then try again. Other models work as before.	Aktifkan Copilot Free di pengaturan GitHub, gratis, lalu coba lagi. Model lain tetap berfungsi.
+Open Copilot settings	Buka pengaturan Copilot
+A folder on this phone…	Folder di ponsel ini…
+The agent works right in it	Agen bekerja langsung di dalamnya
+A folder on this phone	Folder di ponsel ini
+Open settings	Buka pengaturan
+First let the agent into your files: Settings, Phone tools, Files on this phone.	Izinkan dulu agen mengakses berkasmu: Pengaturan, Alat ponsel, Berkas di ponsel ini.
+Work here	Bekerja di sini
+Internal storage	Penyimpanan internal
+Up	Naik
+No folders inside	Tidak ada folder di dalam
+The files here have no second copy. The agent asks before it deletes or overwrites them.	Berkas di sini tidak punya salinan. Agen bertanya sebelum menghapus atau menimpanya.
+Auto: each model decides itself	Otomatis: tiap model memutuskan sendiri
+Deeper takes longer and spends more tokens. A model without the chosen level takes its closest one.	Makin dalam makin lama dan makin banyak token. Model tanpa tingkat itu memakai yang terdekat.
+Each model decides itself	Tiap model memutuskan sendiri
+How to write it	Cara menulisnya
+Recognize on this phone	Kenali di ponsel ini
+Your voice isn't sent anywhere, and it works offline	Suaramu tidak dikirim ke mana pun, dan berfungsi offline
+Off: Android's own recognizer listens	Mati: pengenal bawaan Android yang mendengarkan
+Downloaded languages	Bahasa yang diunduh
+Dictionary	Kamus
+Names and terms, written the way you want	Nama dan istilah, ditulis sesuai keinginanmu
+Download the speech language	Unduh bahasa ucapan
+How a word sounds and how to write it. Several ways go through a comma, a star at the end takes any ending.	Bunyi kata dan cara menulisnya. Pisahkan variasi dengan koma, bintang di akhir menerima akhiran apa pun.
+How it sounds	Bunyinya

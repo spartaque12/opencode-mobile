@@ -220,3 +220,4 @@ Widgets in the pack: (\d+)	Widget dalam paket: $1
 (.+) isn't available in your country, switched to (.+)	$1 tidak tersedia di negaramu, beralih ke $2
 (\d+) players	$1 pemain
 (\d+) of (\d+) done	$1 dari $2 selesai
+Download, (\d+) MB	Unduh, $1 MB

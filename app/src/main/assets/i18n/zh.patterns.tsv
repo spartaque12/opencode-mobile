@@ -222,3 +222,4 @@ Widgets in the pack: (\d+)	套装中的小组件：$1
 (.+) isn't available in your country, switched to (.+)	$1 在你所在的国家不可用，已切换到 $2
 (\d+) players	$1 位乐手
 (\d+) of (\d+) done	已完成 $1/$2
+Download, (\d+) MB	下载，$1 MB

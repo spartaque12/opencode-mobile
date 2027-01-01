@@ -13,7 +13,11 @@ object Speech {
         "it-IT" to "Italiano", "pl-PL" to "Polski", "pt-BR" to "Português", "id-ID" to "Bahasa Indonesia", "tr-TR" to "Türkçe", "zh-CN" to "中文", "ja-JP" to "日本語",
     )
 
-    fun label(): String = languages.firstOrNull { it.first == Graph.prefs.speechLang }?.second ?: Graph.prefs.speechLang
+    /** All of them: the system's and the ones only the phone's own recognition knows. */
+    fun all(): List<Pair<String, String>> = if (!almost.ears.Ears.available) languages else
+        languages + almost.ears.Packs.codes.filter { c -> c != "ku" && languages.none { almost.ears.Packs.code(it.first) == c } }.map { it to almost.ears.Packs.title(it) }.sortedBy { it.second }
+
+    fun label(): String = Graph.prefs.speechLang.let { l -> languages.firstOrNull { it.first == l }?.second ?: almost.ears.Packs.title(l) }
 
     fun tag(): String = Graph.prefs.speechLang.ifBlank { auto() }
 

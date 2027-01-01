@@ -7,3 +7,5 @@ local.properties
 *.jks
 *.keystore
 dist/
+native/ears/target/
+app/src/main/jniLibs/*/libears.so

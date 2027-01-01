@@ -142,6 +142,20 @@ object Team {
     /** The names of today's lineup: only these may be called (ChatHub.permissionRules). */
     fun names(): Set<String> = agents().keys
 
+    /**
+     * The model and how deep it thinks. OpenCode takes an agent's level only together with its own model, so a player on
+     * the chat's model gets that model by name. Auto writes an empty level: the config is merged, an old one would stay.
+     */
+    private fun kotlinx.serialization.json.JsonObjectBuilder.mind(ref: String?) {
+        val want = prefs.teamThinking
+        if (want.isNotBlank()) prefs.teamPinned = true
+        val model = ref ?: "${prefs.providerId}/${prefs.modelId}".takeIf { prefs.teamPinned && prefs.modelId.isNotBlank() }
+        if (model != null) put("model", model)
+        if (!prefs.teamPinned || model == null) return
+        val (p, m) = model.split('/', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+        put("variant", if (want.isBlank()) "" else Levels.nearest(Levels.ordered(Graph.catalog.model(p, m)), want))
+    }
+
     /** Helpers that should be in the config now: name → agent description. */
     private fun agents(): Map<String, JsonObject> = when (mode) {
         "manual" -> members.filter { it.on }.associate { m ->
@@ -153,7 +167,7 @@ object Team {
                 // turned off before and on again: the config is merged, the old "disable" would stay
                 put("disable", false)
                 put("description", "${m.name}: ${m.role}".take(300))
-                if (m.provider.isNotBlank() && m.model.isNotBlank()) put("model", "${m.provider}/${m.model}")
+                mind(if (m.provider.isNotBlank() && m.model.isNotBlank()) "${m.provider}/${m.model}" else null)
                 put("prompt", "You are ${m.name}, a member of a small team led by the main agent. Your role: ${m.role}. " + // i18n-ignore
                     "Do only the part you were given, do it well, and finish with a short report of what you did and what you found." + // i18n-ignore
                     (if (m.edits) "" else " You read and check; you don't change files, not through commands either. Say what should change and where.")) // i18n-ignore
@@ -166,7 +180,7 @@ object Team {
                 put("mode", "subagent")
                 put("disable", false)
                 put("description", "General helper on ${label(ref)}. Give it a self-contained part of the task.") // i18n-ignore
-                put("model", ref)
+                mind(ref)
                 put("prompt", "You are a helper in a team led by the main agent. Do exactly the part you were given and finish with a short report.") // i18n-ignore
             }
         }
@@ -223,14 +237,14 @@ object Team {
     private val pretty = Json { prettyPrint = true; encodeDefaults = true }
 
     @Serializable
-    private data class Lineup(val mode: String, val max: Int, val members: List<FileMember>, val pool: List<String>)
+    private data class Lineup(val mode: String, val max: Int, val members: List<FileMember>, val pool: List<String>, val thinking: String = "")
     @Serializable
     private data class FileMember(val name: String, val role: String, val model: String = "", val on: Boolean = true, val edits: Boolean = true)
 
     private fun lineupText() = pretty.encodeToString(Lineup(
         mode, max,
         members.map { FileMember(it.name, it.role, if (it.model.isBlank()) "" else "${it.provider}/${it.model}", it.on, it.edits) },
-        pool,
+        pool, prefs.teamThinking,
     ))
 
     /** The agent edited the file since the app last wrote it: take its lineup. */
@@ -247,6 +261,7 @@ object Team {
                 Member(m.name.trim(), m.role.trim(), p, id, m.on, m.edits)
             }
             pool = l.pool.filter { it.contains('/') }
+            if (Levels.FOR_PLAYERS.any { it.first == l.thinking }) prefs.teamThinking = l.thinking
         }
     }
 
@@ -260,7 +275,7 @@ object Team {
     /** How the agent changes its helpers: one short line, so it costs almost nothing. */
     private fun manage(): String? = if (Graph.devices.isRemote) null else
         "You can manage your helper subagents yourself: edit $FILE (mode off|manual|auto; members: name, role, model \"provider/model\" or empty for the chat's model, on true|false, edits false for one that only reads; " +
-            "pool: models for auto; max). Add, rename, switch off or change a helper's model there; it applies from the next message. Tell the user what you changed."
+            "pool: models for auto; max; thinking \"\"|low|medium|high|max: how deep the helpers think, empty lets each model decide). Add, rename, switch off or change a helper's model there; it applies from the next message. Tell the user what you changed."
 
     // people saw the main agent hand a helper the whole chat (even its archive) instead of saying what to do
     private const val BRIEF = "Brief each helper in your own words: the goal, the files or places involved, what done looks like and " + // i18n-ignore

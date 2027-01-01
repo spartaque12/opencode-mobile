@@ -1,0 +1,21 @@
+[package]
+name = "ears"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "tinyasr for cl0udly: speech to text on the device, called from Kotlin"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tinyasr = { path = "vendor/tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[workspace]
+exclude = ["vendor/tinyasr"]

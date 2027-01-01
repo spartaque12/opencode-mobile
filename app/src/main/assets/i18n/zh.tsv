@@ -2317,7 +2317,7 @@ Find in chat	在聊天中查找
 Nothing	没有
 Couldn't save the chat	无法保存聊天
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	聊天、文件和密钥都保存在这部手机上。消息直接发给你所选模型的提供商，我们什么都看不到。
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly 是自由软件，采用 GNU GPL 第 3 版或更高版本，不提供任何担保。OpenCode 的非官方客户端（MIT）。内含来自 Termux 软件包的 proot 和 libtalloc（GPL-2.0、LGPL-3.0），首次运行时下载 Ubuntu Base 24.04。typ0、Source Serif 4 和 JetBrains Mono 字体采用 SIL Open Font License。
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. Speech is recognized by tinyasr (Apache 2.0) with Silero VAD (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly 是自由软件，采用 GNU GPL 第 3 版或更高版本，不提供任何担保。OpenCode 的非官方客户端（MIT）。内含来自 Termux 软件包的 proot 和 libtalloc（GPL-2.0、LGPL-3.0），首次运行时下载 Ubuntu Base 24.04。语音识别使用 tinyasr (Apache 2.0) 和 Silero VAD (MIT)。typ0、Source Serif 4 和 JetBrains Mono 字体采用 SIL Open Font License。
 This phone can't open the picture	这部手机无法打开该图片
 OpenCode didn't start	OpenCode 没有启动
 Nothing on this phone can open it	这部手机上没有应用能打开它
@@ -2596,3 +2596,55 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	四个新小游戏
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	接雨滴、云朵贪吃蛇、飞翔的云和四子棋，都在“小游戏”里
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	重新发送的消息不再重复显示，没有回应的免费模型会在 45 秒后更换，长文本也不再把按钮挤出窗口
+How deep the players think	乐手思考的深度
+The download stopped. Try again, it goes on from the same place	下载中断了。再试一次，会从断开处继续
+Writing it down…	正在写下…
+Download this language first: Settings, Voice	请先下载这种语言：设置，声音
+Dictation right on your phone	直接在手机上语音输入
+Your speech becomes text on the phone itself. It is never sent anywhere and works without the internet.	你说的话直接在手机上变成文字，不会发送到任何地方，没有网络也能用。
+Use Android's instead	改用 Android 自带的
+This language isn't downloaded yet	这种语言还没有下载
+The voice file is damaged. Download it again	语音文件已损坏，请重新下载
+Couldn't open the microphone. Another app may be using it	无法打开麦克风，可能正被其他应用使用
+Make the home screen calmer and show me	把 主屏幕 做得 更安静 然后 给我看
+Speak, and it writes	你说，它写
+Your speech becomes text right on the phone, without the internet. The words appear as you say them. Tap the microphone and download your language, about 30 MB	你说的话直接在手机上变成文字，不需要网络。边说边出字。点一下麦克风，下载你的语言，约 30 MB
+A dictionary of your own	你自己的词典
+Names come out written the way you want: cl0udly, GitHub, and the ones you add in Settings, Voice, Dictionary	名称按你的写法出现：cl0udly、GitHub，以及你在 设置，声音，词典 里添加的
+Low, Medium, High, Max, or Auto for the whole orchestra. Settings, Orchestra	整个乐团可选低、中、高、最高或自动。设置，乐团
+Work in any folder	在任意文件夹里工作
+In Code, tap the folder over the input and pick one from your phone	在“代码”里，点输入框上方的文件夹，从手机里选一个
+Happy New Year	新年快乐
+Until 7 January, tap the greeting on the home screen and see your 2026 with cl0udly	1 月 7 日之前，点主屏幕上的祝福，看看你和 cl0udly 的 2026
+Copilot now says why it refuses and where to turn it on, the agent knows the phone's storage by its full path, and long buttons fit in a window	Copilot 现在会说明拒绝的原因和开启的位置，助手能识别手机存储的完整路径，长按钮也能放进窗口
+Your	你的
+No chats from last year on this phone. This one is all yours.	这台手机上没有去年的对话。今年全是你的。
+chats started	次对话
+days together	天相伴
+chats on the busiest day	次对话，最忙的一天
+This GitHub account can't use Copilot	这个 GitHub 账号不能使用 Copilot
+Turn on Copilot Free in your GitHub settings, it costs nothing, then try again. Other models work as before.	在 GitHub 设置里开启 Copilot Free，免费，然后再试一次。其他模型照常可用。
+Open Copilot settings	打开 Copilot 设置
+A folder on this phone…	这台手机上的文件夹…
+The agent works right in it	助手直接在里面工作
+A folder on this phone	这台手机上的文件夹
+Open settings	打开设置
+First let the agent into your files: Settings, Phone tools, Files on this phone.	请先允许助手访问你的文件：设置，手机工具，这台手机上的文件。
+Work here	在这里工作
+Internal storage	内部存储
+Up	上一级
+No folders inside	里面没有文件夹
+The files here have no second copy. The agent asks before it deletes or overwrites them.	这里的文件没有备份。助手删除或覆盖前会先问你。
+Auto: each model decides itself	自动：由每个模型自己决定
+Deeper takes longer and spends more tokens. A model without the chosen level takes its closest one.	越深越慢，也更费 token。没有所选级别的模型会用最接近的。
+Each model decides itself	由每个模型自己决定
+How to write it	怎么写
+Recognize on this phone	在这台手机上识别
+Your voice isn't sent anywhere, and it works offline	你的声音不会发送到任何地方，离线也能用
+Off: Android's own recognizer listens	关闭：由 Android 自带的识别来听
+Downloaded languages	已下载的语言
+Dictionary	词典
+Names and terms, written the way you want	名称和术语，按你的写法
+Download the speech language	下载语音语言
+How a word sounds and how to write it. Several ways go through a comma, a star at the end takes any ending.	词怎么读，怎么写。多种读法用逗号隔开，末尾加星号表示任意词尾。
+How it sounds	怎么读

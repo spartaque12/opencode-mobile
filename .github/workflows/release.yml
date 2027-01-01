@@ -39,6 +39,10 @@ jobs:
           mkdir -p ~/.android
           echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
 
+      # tinyasr for the phone; without it the app must not go out
+      - name: Speech to text
+        run: native/ears/android.sh
+
       - name: Build
         run: |
           ./gradlew --no-daemon :app:assembleRelease

@@ -50,6 +50,14 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
+            "0.0.5 beta-4" to listOf(
+                Feature(Ic.Mic, "Speak, and it writes", "Your speech becomes text right on the phone, without the internet. The words appear as you say them. Tap the microphone and download your language, about 30 MB"),
+                Feature(Ic.Scroll, "A dictionary of your own", "Names come out written the way you want: cl0udly, GitHub, and the ones you add in Settings, Voice, Dictionary"),
+                Feature(Ic.Users, "How deep the players think", "Low, Medium, High, Max, or Auto for the whole orchestra. Settings, Orchestra"),
+                Feature(Ic.Folder, "Work in any folder", "In Code, tap the folder over the input and pick one from your phone"),
+                Feature(Ic.Sparkle, "Happy New Year", "Until 7 January, tap the greeting on the home screen and see your 2026 with cl0udly"),
+                Feature(Ic.Check, "Fixed", "Copilot now says why it refuses and where to turn it on, the agent knows the phone's storage by its full path, and long buttons fit in a window"),
+            ),
             "0.0.5 beta-3" to listOf(
                 Feature(Ic.Users, "An orchestra", "A big task is split between players: one looks around, one builds, one checks. The score in the chat shows who worked and when. Turn it on in Settings, Orchestra"),
                 Feature(Ic.Phone, "Your files, right where they are", "The agent can work with your downloads, photos and documents. Allow it in Settings, Phone tools, Files on this phone"),
@@ -180,7 +188,9 @@ fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
                 .padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 140.dp)
                 .graphicsLayer { translationY = (1f - enter.value) * 24.dp.toPx() },
         ) {
-            OrbitMark(Modifier.fillMaxWidth().height(260.dp).riseIn(0), dot = c.text.copy(alpha = 0.62f), line = c.text.copy(alpha = 0.16f))
+            // the octopus of this version's picture shows the new things itself
+            if (version == "0.0.5 beta-4") { Spacer(Modifier.height(20.dp)); OctopusDemo(Modifier.riseIn(0)); Spacer(Modifier.height(24.dp)) }
+            else OrbitMark(Modifier.fillMaxWidth().height(260.dp).riseIn(0), dot = c.text.copy(alpha = 0.62f), line = c.text.copy(alpha = 0.16f))
             Txt(version, Modifier.riseIn(0), size = 14.sp, color = c.textDim, raw = true)
             Spacer(Modifier.height(4.dp))
             val headline = WhatsNewHeadline[version]

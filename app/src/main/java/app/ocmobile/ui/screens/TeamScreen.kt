@@ -124,6 +124,8 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
     var pool by remember { mutableStateOf(Team.pool) }
     var max by remember { mutableStateOf(prefs.teamMax) }
     var freely by remember { mutableStateOf(prefs.teamFreely) }
+    var thinking by remember { mutableStateOf(prefs.teamThinking) }
+    var levels by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Int?>(if (addNow) -1 else null) }      // helper index; -1 means new
     var poolPicker by remember { mutableStateOf(false) }
     fun save() = scope.launch { Team.sync(force = true) }
@@ -182,6 +184,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
                 SettingsRow("Pick models itself", subtitle = "Instead of your players: the conductor decides how many it needs and on which model", trailing = {
                     OcSwitch(mode == "auto") { play(if (it) "auto" else "manual") }
                 })
+                SettingsRow("How deep the players think", subtitle = if (thinking.isBlank()) "Auto: each model decides itself" else app.ocmobile.data.Levels.title(thinking), chevron = true, onClick = { levels = true })
                 SettingsRow("Start without asking", subtitle = "Players on another model begin at once. Paid models spend your money", trailing = {
                     OcSwitch(freely) { freely = it; prefs.teamFreely = it; Graph.chats.forgetRules() }
                 })
@@ -195,6 +198,19 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
         }
     }
 
+    if (levels) OcDialog("How deep the players think", { levels = false }, dismissText = "Close") {
+        Column {
+            Txt("Deeper takes longer and spends more tokens. A model without the chosen level takes its closest one.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            app.ocmobile.data.Levels.FOR_PLAYERS.forEach { (id, _) ->
+                val lv = app.ocmobile.data.Levels.of(id)
+                app.ocmobile.ui.components.ChoiceRow(
+                    if (id.isBlank()) "Auto" else lv.title, thinking == id,
+                    { thinking = id; prefs.teamThinking = id; save(); levels = false }, subtitle = if (id.isBlank()) "Each model decides itself" else lv.sub,
+                )
+            }
+        }
+    }
     editing?.let { i ->
         val old = members.getOrNull(i)
         MemberDialog(old, onDelete = if (old != null) ({ members = members - old; Team.members = members; save(); editing = null }) else null, onDismiss = { editing = null }) { m ->

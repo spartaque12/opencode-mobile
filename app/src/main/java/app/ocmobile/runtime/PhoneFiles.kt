@@ -28,8 +28,18 @@ object PhoneFiles {
     fun binds(rootfs: File): List<String> {
         if (!granted()) return emptyList()
         File(rootfs, "sdcard").mkdirs()
-        return listOf("--bind=${storage.path}:/sdcard")
+        // the same place by the name Android gives it: people paste that path (#70)
+        File(rootfs, "storage/emulated/0").mkdirs()
+        return listOf("--bind=${storage.path}:/sdcard", "--bind=${storage.path}:/storage/emulated/0")
     }
+
+    /** Where a folder the agent sees as /sdcard/… is for the app. */
+    fun host(dir: String): File? = listOf("/sdcard", "/storage/emulated/0").firstOrNull { dir == it || dir.startsWith("$it/") }
+        ?.let { File(storage, dir.removePrefix(it).trimStart('/')) }
+
+    /** Folders inside [dir] to pick from, by name. */
+    fun folders(dir: String): List<String> = host(dir)?.listFiles { f -> f.isDirectory && !f.name.startsWith(".") }?.map { it.name }
+        ?.filterNot { dir == "/sdcard" && it == "Android" }?.sortedBy { it.lowercase() }.orEmpty() // i18n-ignore
 
     fun serverStarting() { joined = granted() }
 

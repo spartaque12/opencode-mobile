@@ -11,6 +11,10 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 If you modify this program, or any covered work, by linking or combining it with Google Play services and ML Kit (the QR code scanner) (or a modified version of it), containing parts covered by its own terms, the licensors of this program grant you additional permission to convey the resulting work.
 
+## Speech to text
+
+`native/ears/vendor/tinyasr` is a copy of [tinyasr](https://github.com/dkaraush/tinyasr) under the Apache License 2.0 (its text is next to it). Its language files and Silero VAD (MIT) are downloaded by the app when a language is chosen.
+
 ## Name and logo
 
 The license covers the code. It does not give any right to the names "cl0udly" and "almost", the cl0udly logo or the mascot as marks. A fork is welcome, but please give it its own name and icon.

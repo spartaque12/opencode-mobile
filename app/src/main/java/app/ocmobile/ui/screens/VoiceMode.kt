@@ -15,16 +15,10 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -74,14 +66,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 private enum class Talk { Idle, Listening, Thinking, Speaking }
 
 /**
- * Voice mode, like in Claude: a conversation screen. Listen (SpeechRecognizer), send to the chat,
+ * Voice mode, like in Claude: a conversation screen. Listen (tinyasr on the phone, or SpeechRecognizer), send to the chat,
  * wait for the agent's reply and read it aloud (TextToSpeech), then listen again.
  * [sessionId] = null: a new chat is created with the first phrase; [onClose] gets the chat id if one appeared.
  */
@@ -99,7 +88,9 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it; if (!it) caption = "Microphone access is needed to talk" }
 
-    val recognizer = remember { if (SpeechRecognizer.isRecognitionAvailable(ctx)) SpeechRecognizer.createSpeechRecognizer(ctx) else null }
+    // tinyasr on the phone when its file is here, else Android's recognizer
+    val own = remember { app.ocmobile.data.VoiceFiles.ready() }
+    val recognizer = remember { if (!own && SpeechRecognizer.isRecognitionAvailable(ctx)) SpeechRecognizer.createSpeechRecognizer(ctx) else null }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var listenNext by remember { mutableStateOf<() -> Unit>({}) }
     // in the cloud look the voice is the cloud's: a little higher
@@ -141,7 +132,29 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
         }
     }
 
+    var quiet by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val mic = remember {
+        object {
+            /** The phrase is over: the last words are written and it goes to the agent. */
+            var over: () -> Unit = {}
+            val own = app.ocmobile.ui.components.Mic(
+                onWords = { w -> quiet?.cancel(); if (w.isNotEmpty()) { caption = w.joinToString(" ") { it.text }; quiet = scope.launch { delay(2600); over() } } },
+                onLevel = { level = it },
+                // the model hears by the voice whether the thought is finished; if not, it waits longer
+                onPause = { p -> if (p > 0.5f && caption.isNotBlank()) { quiet?.cancel(); quiet = scope.launch { delay(600); over() } } },
+                onError = { talk = Talk.Idle; level = 0f; caption = app.ocmobile.data.I18n.t(it) },
+            )
+        }
+    }
     fun listen() {
+        if (own) {
+            if (!granted) { perm.launch(Manifest.permission.RECORD_AUDIO); return }
+            if (muted) { talk = Talk.Idle; return }
+            talk = Talk.Listening; caption = ""
+            mic.over = { if (talk == Talk.Listening) mic.own.finish { t -> level = 0f; if (talk == Talk.Listening) { if (t.isBlank()) listenNext() else ask(t) } } }
+            mic.own.start(app.ocmobile.data.Speech.tag())
+            return
+        }
         val r = recognizer ?: run { caption = "Speech recognition is not available on this device"; return }
         if (!granted) { perm.launch(Manifest.permission.RECORD_AUDIO); return }
         if (muted) { talk = Talk.Idle; return }
@@ -182,12 +195,13 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
         }
         onDispose {
             recognizer?.destroy()
+            quiet?.cancel(); mic.own.stop()
             tts?.stop(); tts?.shutdown()
         }
     }
     LaunchedEffect(granted) { if (granted) listen() else perm.launch(Manifest.permission.RECORD_AUDIO) }
 
-    fun close() { recognizer?.cancel(); tts?.stop(); onClose(session) }
+    fun close() { recognizer?.cancel(); quiet?.cancel(); mic.own.stop(); tts?.stop(); onClose(session) }
 
     Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().screenBackdrop("VoiceMode1")) {
@@ -199,7 +213,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                     when (talk) {
                         Talk.Speaking -> { tts?.stop(); talk = Talk.Idle; listen() } // interrupt, like in Claude
                         Talk.Idle -> listen()
-                        Talk.Listening -> recognizer?.stopListening()
+                        Talk.Listening -> if (own) { quiet?.cancel(); mic.over() } else recognizer?.stopListening()
                         Talk.Thinking -> {}
                     }
                 })
@@ -227,7 +241,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                     Box(
                         Modifier.size(64.dp).clip(CircleShape).background(if (muted) c.danger.copy(alpha = .18f) else c.surfaceHigh).tap {
                             muted = !muted
-                            if (muted) { recognizer?.cancel(); if (talk == Talk.Listening) talk = Talk.Idle } else if (talk == Talk.Idle) listen()
+                            if (muted) { recognizer?.cancel(); quiet?.cancel(); mic.own.stop(); level = 0f; if (talk == Talk.Listening) talk = Talk.Idle } else if (talk == Talk.Idle) listen()
                         },
                         contentAlignment = Alignment.Center,
                     ) { Ico(if (muted) Ic.MicOff else Ic.Mic, tint = if (muted) c.danger else c.text, size = 26.dp) }
@@ -249,39 +263,17 @@ private fun RoundBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, fill
 }
 
 /**
- * A flat ink shape, no glow and no rays. Idle it barely breathes; listening, its edge ripples with the voice;
- * thinking, it draws in a little and turns, slightly oval; speaking, it swells and settles with the reply.
- * Every change eases over, so moving between states never jumps.
+ * The same ink as in dictation, big: it moves with your voice, settles while the agent thinks, and swells in the
+ * rhythm of the reply. Idle it drifts slowly.
  */
 @Composable
 private fun VoiceOrb(talk: Talk, level: Float, modifier: Modifier) {
-    val c = Oc.c
-    val t = rememberInfiniteTransition(label = "orb")
-    val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "ph")
-    val lv by animateFloatAsState(level, tween(Mo.TAP, easing = Mo.Out), label = "lv")
-    val radius by animateFloatAsState(when (talk) { Talk.Thinking -> 0.27f; Talk.Speaking -> 0.32f; else -> 0.3f }, tween(Mo.SCREEN, easing = Mo.Out), label = "r")
-    val ripple by animateFloatAsState(if (talk == Talk.Listening) 1f else 0f, tween(Mo.MEDIUM, easing = Mo.Out), label = "ripple")
-    val oval by animateFloatAsState(if (talk == Talk.Thinking) 1f else 0f, tween(Mo.SCREEN, easing = Mo.Out), label = "oval")
-    val speak by animateFloatAsState(if (talk == Talk.Speaking) 1f else 0f, tween(Mo.MEDIUM, easing = Mo.Out), label = "speak")
-    val ink = if (talk == Talk.Idle) c.text.copy(alpha = 0.85f) else c.text
-    Canvas(modifier) {
-        val cx = size.width / 2; val cy = size.height / 2
-        val p = ph * 2 * PI
-        // speech has a rhythm of its own: two slow waves give a believable rise and fall
-        val swell = speak * 0.06f * ((sin(p * 5).toFloat() + sin(p * 3.3).toFloat() + 2f) / 4f)
-        val base = size.minDimension * (radius + swell + 0.008f * sin(p * 2).toFloat())
-        val path = androidx.compose.ui.graphics.Path()
-        val n = 120
-        for (i in 0..n) {
-            val a = i * 2 * PI / n
-            val edge = ripple * (0.02f + lv * 0.11f) * (0.6f * sin(a * 3 + p * 3).toFloat() + 0.4f * sin(a * 5 - p * 4).toFloat()) +
-                oval * 0.05f * cos(2 * (a - p)).toFloat() +
-                speak * 0.025f * sin(a * 4 + p * 6).toFloat()
-            val r = base * (1f + edge)
-            val x = cx + cos(a).toFloat() * r; val y = cy + sin(a).toFloat() * r
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        drawPath(path, ink)
+    val lv by androidx.compose.runtime.rememberUpdatedState(level)
+    val pics = remember { app.ocmobile.ui.components.OrbBitmaps() }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        almost.ears.InkOrb(
+            when (talk) { Talk.Thinking -> almost.ears.OrbMood.Thinking; Talk.Speaking -> almost.ears.OrbMood.Speaking; else -> almost.ears.OrbMood.Listening },
+            { lv }, Modifier.size(200.dp), Oc.c.isDark, app.ocmobile.ui.theme.rememberMotionEnabled(), grid = 84, image = pics::image,
+        )
     }
 }

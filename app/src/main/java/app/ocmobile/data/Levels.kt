@@ -43,6 +43,16 @@ object Levels {
     fun ordered(m: ModelInfo?): List<String> =
         m?.variantNames.orEmpty().sortedBy { n -> ALL.indexOfFirst { it.id == n }.let { if (it < 0) 99 else it } }
 
+    /** The level closest to [want] out of the model's own, or "" when it has none. */
+    fun nearest(have: List<String>, want: String): String {
+        val at = ALL.indexOfFirst { it.id == want }
+        if (want in have || at < 0) return want.takeIf { it in have }.orEmpty()
+        return have.filter { h -> ALL.any { it.id == h } }.minByOrNull { h -> kotlin.math.abs(ALL.indexOfFirst { it.id == h } - at) }.orEmpty()
+    }
+
+    /** What the players of the orchestra can be set to. */
+    val FOR_PLAYERS = listOf("" to "Auto", "low" to "Low", "medium" to "Medium", "high" to "High", "max" to "Max") // i18n-ignore
+
     sealed class Result {
         object Running : Result()
         class Works(val reasoning: Long) : Result()

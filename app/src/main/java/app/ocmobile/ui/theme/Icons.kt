@@ -90,6 +90,7 @@ object Ic {
     val Vibrate by lazy { icon("vibrate", "M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M3 9v6", "M21 9v6") }
     val Wrench by lazy { icon("wrench", "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z") }
     val Globe by lazy { icon("globe", CIRCLE, "M3 12h18", "M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z") }
+    val Heart by lazy { icon("heart", "M12 20.5l-7.6-7.4a5 5 0 0 1 7.1-7.1l.5.5l.5-.5a5 5 0 0 1 7.1 7.1z") }
     val Bot by lazy { icon("bot", "M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M12 2v6", "M9 14h.01", "M15 14h.01") }
     // a speech bubble shaped like the mascot's cloud: two bumps on top, a flat base and a short tail
     val Chat by lazy { icon("chat", "M7 18H6a4 4 0 0 1-.6-7.95A5 5 0 0 1 12 6.2a4.6 4.6 0 0 1 7.6 3.9A4 4 0 0 1 18 18h-6l-4 3z") }

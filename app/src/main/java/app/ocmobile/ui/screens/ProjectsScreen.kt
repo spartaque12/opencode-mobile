@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -106,6 +107,7 @@ fun NewProjectDialog(onDone: () -> Unit) {
 @Composable
 fun ProjectPicker(onDismiss: () -> Unit) {
     var create by remember { mutableStateOf(false) }
+    var phone by remember { mutableStateOf(false) }
     val projects = remember(create) { knownProjects() }
     OcSheet(onDismiss, "Project", skipHalf = false) {
         LazyColumn(Modifier.padding(bottom = 24.dp)) {
@@ -113,7 +115,41 @@ fun ProjectPicker(onDismiss: () -> Unit) {
                 ChoiceRow(dir.removePrefix("/root/").ifBlank { "/" }, Graph.prefs.currentDir == dir, { Graph.prefs.currentDir = dir; onDismiss() }, icon = Ic.Folder, subtitle = "$n sessions")
             }
             item { ChoiceRow("New project…", false, { create = true }, icon = Ic.Plus) }
+            if (!Graph.devices.isRemote) item { ChoiceRow("A folder on this phone…", false, { phone = true }, icon = Ic.Phone, subtitle = "The agent works right in it") }
         }
     }
     if (create) NewProjectDialog { create = false; onDismiss() }
+    if (phone) PhoneFolderDialog({ phone = false }) { dir -> Graph.prefs.currentDir = dir; phone = false; onDismiss() }
+}
+
+/** Any folder of the phone's own storage, for the agent to work in (#71). Without the permission it says where to give it. */
+@Composable
+private fun PhoneFolderDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val c = Oc.c
+    val files = app.ocmobile.runtime.PhoneFiles
+    var at by remember { mutableStateOf("/sdcard") }
+    if (!files.joined) return OcDialog(
+        "A folder on this phone", onDismiss, "Open settings", { onDismiss(); Graph.chats.openRequest.value = "route:phone" }, dismissText = "Not now",
+    ) { Txt("First let the agent into your files: Settings, Phone tools, Files on this phone.", size = 15.sp, color = c.textDim, lineHeight = 21.sp) }
+    val inside = remember(at) { files.folders(at) }
+    OcDialog("A folder on this phone", onDismiss, "Work here", { onPick(at) }) {
+        Column {
+            Txt(if (at == "/sdcard") "Internal storage" else at.removePrefix("/sdcard/"), size = 15.sp, color = c.textDim, raw = at != "/sdcard")
+            LazyColumn(Modifier.padding(top = 8.dp).heightIn(max = 360.dp)) {
+                if (at != "/sdcard") item { FolderLine(Ic.Back, "Up", false) { at = at.substringBeforeLast('/') } }
+                items(inside) { n -> FolderLine(Ic.Folder, n, true) { at = "$at/$n" } }
+                if (inside.isEmpty()) item { Txt("No folders inside", Modifier.padding(vertical = 12.dp), size = 15.sp, color = c.textDim) }
+            }
+            Txt("The files here have no second copy. The agent asks before it deletes or overwrites them.", Modifier.padding(top = 10.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+        }
+    }
+}
+
+@Composable
+private fun FolderLine(icon: androidx.compose.ui.graphics.vector.ImageVector, name: String, raw: Boolean, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    app.ocmobile.ui.components.Ico(icon, tint = Oc.c.textDim, size = 20.dp)
+    Spacer(Modifier.width(14.dp))
+    Txt(name, size = 17.sp, maxLines = 1, raw = raw)
 }

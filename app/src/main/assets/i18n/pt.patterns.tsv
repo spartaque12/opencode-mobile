@@ -223,3 +223,4 @@ Widgets in the pack: (\d+)	Widgets no pacote: $1
 (.+) isn't available in your country, switched to (.+)	$1 não está disponível no seu país: mudei para $2
 (\d+) players	$1 músicos
 (\d+) of (\d+) done	$1 de $2 prontos
+Download, (\d+) MB	Baixar, $1 MB

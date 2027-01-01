@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -62,6 +63,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private val REAL_TIME = setOf("voice-dark", "voice-light", "whats-new", "whats-new-light")
+
 /** The orchestra: its rules, its score, and its screens as pictures (app/build/shots). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -92,7 +95,8 @@ class OrchestraTest {
         wire(mode); before()
         compose.mainClock.autoAdvance = false
         compose.setContent { OcTheme { Box(Modifier.fillMaxSize().background(Oc.c.bg)) { content() } } }
-        compose.mainClock.advanceTimeBy(1_500)
+        // in steps: the spoken words go by the real clock, and a window opens only after the first frame
+        repeat(30) { compose.mainClock.advanceTimeBy(50); if (name in REAL_TIME) Thread.sleep(25) }
         val dir = File("build/shots").apply { mkdirs() }
         val root = compose.onAllNodes(isRoot()).let { all -> all[all.fetchSemanticsNodes().lastIndex] }
         File(dir, "$name.png").outputStream().use { root.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -170,4 +174,24 @@ class OrchestraTest {
     @Test fun snake() = show("game-snake") { CloudSnake() }
     @Test fun fly() = show("game-fly", "light") { FlyingCloud() }
     @Test fun four() = show("game-four", "light") { ConnectFour() }
+
+    private fun said(text: String, sure: Int) = text.split(' ').mapIndexed { i, w -> almost.ears.Said(w, i < sure) }
+    @Composable private fun Spoken(dark: Boolean) = androidx.compose.foundation.layout.Column(Modifier.padding(20.dp)) {
+        almost.ears.LiveText("", said("Сделай экран спокойнее и покажи мне, что вышло", 5), androidx.compose.ui.text.TextStyle(color = Oc.c.text, fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp), fontFamily = Oc.body), Oc.c.textDim, { 0.5f }, true, true, Modifier)
+        androidx.compose.foundation.layout.Row {
+            almost.ears.OrbMood.entries.forEach { m ->
+                val pics = androidx.compose.runtime.remember { app.ocmobile.ui.components.OrbBitmaps() }
+                almost.ears.InkOrb(m, { 0.6f }, Modifier.padding(top = 30.dp, end = 12.dp).size(90.dp), dark, true, grid = 60, image = pics::image)
+            }
+        }
+    }
+    @Test fun voiceDark() = show("voice-dark") { Spoken(true) }
+    @Test fun voiceLight() = show("voice-light", "light") { Spoken(false) }
+    @Test fun dictationBar() = show("dictation-bar") {
+        val d = androidx.compose.runtime.remember { app.ocmobile.ui.components.Dictation(Graph.app) }
+        d.levels.indices.forEach { d.levels[it] = ((it * 37) % 90) / 100f }
+        androidx.compose.foundation.layout.Column(Modifier.padding(top = 80.dp)) { app.ocmobile.ui.components.DictationBar(d, {}, {}, {}) }
+    }
+    @Test fun whatsNew() = show("whats-new") { Box(Modifier.padding(16.dp)) { app.ocmobile.ui.components.OctopusDemo() } }
+    @Test fun whatsNewLight() = show("whats-new-light", "light") { Box(Modifier.padding(16.dp)) { app.ocmobile.ui.components.OctopusDemo() } }
 }

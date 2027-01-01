@@ -243,7 +243,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     }) else null) { dialog = null }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
-        "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
+        "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.all().map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
         "notify" -> OcDialog("Notifications", { dialog = null }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -590,6 +590,7 @@ private fun VoicePickerDialog(onLanguage: () -> Unit, onDismiss: () -> Unit) {
         Column(Modifier.clip(Oc.round(32.dp)).background(c.bg).border(1.dp, c.border, Oc.round(32.dp)).heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             Txt("Voice", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), size = 22.sp)
             SettingsRow("Speech language", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Mic, onClick = onLanguage)
+            VoiceRows()
             Txt("Reading voice", Modifier.padding(start = 24.dp, top = 12.dp, bottom = 4.dp), size = 17.sp)
             Txt("Tap a voice to hear it.", Modifier.padding(start = 24.dp, bottom = 10.dp), size = 14.sp, color = c.textDim)
             ChoiceRow("The most natural one", picked.isBlank(), { picked = ""; prefs.ttsVoice = ""; tts?.let { app.ocmobile.data.Speech.applyVoice(it, sample); it.speak(sample, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "try") } })

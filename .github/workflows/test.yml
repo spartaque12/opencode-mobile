@@ -39,5 +39,17 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      - run: native/ears/android.sh
       # R8 drops what it thinks unused: a release that doesn't build is found here, not on the tag
       - run: ./gradlew --no-daemon :app:minifyReleaseWithR8
+  # speech to text: a sentence said by espeak-ng has to come back as text
+  ears:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - run: native/ears/check/run.sh

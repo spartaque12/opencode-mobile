@@ -407,11 +407,14 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false, val fix: Boolean = false)
+private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false, val fix: Boolean = false, val copilot: Boolean = false)
 
-private fun troubleOf(name: String?, message: String): Trouble {
+private fun troubleOf(name: String?, message: String, provider: String? = null): Trouble {
     val m = message.lowercase()
     return when {
+        // GitHub says only "access denied" when the account has no Copilot, not even the free one (#67)
+        provider?.contains("copilot") == true && (m.contains("forbidden") || m.contains("can't use copilot") || m.contains("access denied")) -> // i18n-ignore
+            Trouble("This GitHub account can't use Copilot", "Turn on Copilot Free in your GitHub settings, it costs nothing, then try again. Other models work as before.", copilot = true)
         name == "MessageAbortedError" || m.contains("aborted") ->
             Trouble("You stopped this reply", "Send it again whenever you like.", model = false, quiet = true)
         // the key works, only not for this model: the provider lists models a plan doesn't include ("API key is not
@@ -449,7 +452,7 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
     val why = remember(message) { app.ocmobile.data.Refusal.of(message, app.ocmobile.data.Team.cost("$provider/$model") == "free") }
     if (why in setOf(app.ocmobile.data.Refusal.Kind.Paid, app.ocmobile.data.Refusal.Kind.NoFree, app.ocmobile.data.Refusal.Kind.Region, app.ocmobile.data.Refusal.Kind.Gone) || app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId, why, provider); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val t = remember(name, message) { troubleOf(name, message) }
+    val t = remember(name, message, provider) { troubleOf(name, message, provider) }
     fun again() {
         val chat = Graph.chats.chat(sessionId)
         val last = chat.messages.lastOrNull { it.info.isUser } ?: return
@@ -471,6 +474,7 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, provide
         Ic.Warning, t.title, t.hint, app.ocmobile.ui.components.Tone.Bad, details = message,
         actions = {
             if (t.retry) app.ocmobile.ui.components.NoticeButton("Try again", { again() }, primary = true)
+            if (t.copilot) app.ocmobile.ui.components.NoticeButton("Open Copilot settings", { runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/settings/copilot")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } })
             if (t.compact) app.ocmobile.ui.components.NoticeButton("Compact and go on", { Graph.scope.launch { Graph.chats.compact(sessionId, goOn = true) } }, primary = true)
             if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
             if (t.hide && provider != null && model != null) app.ocmobile.ui.components.NoticeButton("Hide this model", {
@@ -786,7 +790,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     fun skip() { done(); Graph.scope.launch { runCatching { Graph.api.rejectQuestion(q.id, directory) } } }
     val typed = custom[page].value.isNotBlank()
     val (dict, startDict) = app.ocmobile.ui.components.rememberDictation()
-    fun takeDictation() { val t = dict.finish(); if (t.isNotBlank()) custom[page].value = listOf(custom[page].value.trim(), t).filter { it.isNotEmpty() }.joinToString(" ") }
+    fun takeDictation() { val at = page; dict.finish { t -> if (t.isNotBlank()) custom[at].value = listOf(custom[at].value.trim(), t).filter { it.isNotEmpty() }.joinToString(" ") } }
     var writing by remember(q.id) { mutableStateOf(false) }
     val enterMode = enterKeyModeFromPref(Graph.prefs.enterKeyModeValue)
     val imeView = androidx.compose.ui.platform.LocalView.current
@@ -864,7 +868,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
                             true
                         } else false
                     },
-                    decorationBox = { inner -> Box { if (custom[page].value.isEmpty()) Txt(if (live) dict.text.ifBlank { "Listening…" } else "Something else", size = 18.sp, color = c.textDim, maxLines = 2); inner() } },
+                    decorationBox = { inner -> Box { if (custom[page].value.isEmpty()) Txt(if (live) dict.words.joinToString(" ") { it.text }.ifBlank { "Listening…" } else "Something else", size = 18.sp, color = c.textDim, maxLines = 2); inner() } },
                 )
                 Spacer(Modifier.width(8.dp))
                 Box(

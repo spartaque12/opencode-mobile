@@ -206,6 +206,8 @@ class Prefs(ctx: Context) {
     var teamPool by str("team_pool", "")                // auto: models, comma-separated, provider/model
     var teamFileLast by str("team_file_last", "")      // the team file as the app last wrote it
     var teamMax by str("team_max", "3")                 // auto: the most helpers allowed
+    var teamThinking by str("team_thinking", "")       // how deep the players think: "" lets each model decide
+    var teamPinned by bool("team_pinned", false)       // a level was set once: the config is merged, it has to be taken back in words
     var teamFreely by bool("team_freely", false)       // every player starts without asking
     var teamLocked by str("team_locked", "")           // helpers that were ever told not to edit files, one per line
     var teamAlways by str("team_always", "")            // provider/model per line: helpers that never ask first
@@ -268,6 +270,10 @@ class Prefs(ctx: Context) {
     var userName by str("user_name", "")
     /** Language for speech recognition and read-aloud: "" means the phone's language. */
     var speechLang by str("speech_lang", "")
+    /** Who turns speech into text: "own" is tinyasr on this phone, "android" the system's, "" not chosen yet. */
+    var voiceEngine by str("voice_engine", "")
+    /** The dictionary of names, "heard = written" a line; "" is the one that comes with the app. */
+    var voiceWords by str("voice_words", "")
     /** The reading voice by its engine name; empty picks the most natural one for the language. */
     var ttsVoice by str("tts_voice", "")
     var avatarPath by str("avatar_path", "")

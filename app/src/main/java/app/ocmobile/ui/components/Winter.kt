@@ -12,6 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -197,6 +198,9 @@ object NewYear {
     fun celebrating(): Boolean = Winter.countdown && Calendar.getInstance().let { it.get(Calendar.MONTH) == Calendar.JANUARY && it.get(Calendar.DAY_OF_MONTH) == 1 }
 
     /** All of December: the countdown runs. */
+    /** The first week of January: the year behind is one tap away. */
+    fun recap(): Boolean = Winter.countdown && Calendar.getInstance().let { it.get(Calendar.MONTH) == Calendar.JANUARY && it.get(Calendar.DAY_OF_MONTH) <= 7 }
+
     fun counting(): Boolean = Winter.on && Calendar.getInstance().get(Calendar.MONTH) == Calendar.DECEMBER
 }
 
@@ -212,15 +216,56 @@ fun NewYearLine(modifier: Modifier = Modifier) {
     val c = Oc.c
     val counting = NewYear.counting()
     val celebrating = NewYear.celebrating()
-    if (!counting && !celebrating) return
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    val recap = NewYear.recap()
+    if (!counting && !celebrating && !recap) return
+    var year by remember { mutableStateOf(false) }
+    if (year) YearDialog { year = false }
+    Row(if (recap) modifier.tap(scale = 0.97f) { year = true } else modifier, verticalAlignment = Alignment.CenterVertically) {
         PixelTree(if (celebrating) Color(0xFFF2C94C) else Winter.snow(c.isDark).copy(alpha = 0.8f))
         Spacer(Modifier.width(10.dp))
         if (celebrating) Txt("Happy New Year!", size = 16.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium)
-        else {
+        if (recap) {
+            if (celebrating) Spacer(Modifier.width(10.dp))
+            Txt(app.ocmobile.data.I18n.t("Your") + " ${Calendar.getInstance().get(Calendar.YEAR) - 1}", size = 16.sp, color = if (celebrating) c.textDim else c.text, raw = true)
+        }
+        if (!celebrating && !recap) {
             val left = ((NewYear.next() - now) / 1000).coerceAtLeast(0)
             val d = left / 86400; val h = left % 86400 / 3600; val m = left % 3600 / 60; val s = left % 60
             Txt("%02d:%02d:%02d:%02d".format(d, h, m, s), size = 16.sp, color = c.textDim, family = Oc.mono, raw = true)
+        }
+    }
+}
+
+/** The year behind in three numbers, counted from the chats on this phone; nothing is sent anywhere. */
+@Composable
+private fun YearDialog(onDismiss: () -> Unit) {
+    val c = Oc.c
+    val last = Calendar.getInstance().get(Calendar.YEAR) - 1
+    var days by remember { mutableStateOf<Map<Int, Int>?>(null) }
+    LaunchedEffect(Unit) {
+        // by the day of the year
+        days = runCatching { Graph.api.listSessions(limit = 5000, roots = true) }.getOrDefault(Graph.chats.sessions.value)
+            .filter { it.parentID == null }.mapNotNull { s -> Calendar.getInstance().apply { timeInMillis = s.time.created }.takeIf { it.get(Calendar.YEAR) == last }?.get(Calendar.DAY_OF_YEAR) }
+            .groupingBy { it }.eachCount()
+    }
+    OcDialog(app.ocmobile.data.I18n.t("Your") + " $last", onDismiss, dismissText = "Close") {
+        val d = days
+        when {
+            d == null -> Spinner(24.dp)
+            d.isEmpty() -> Txt("No chats from last year on this phone. This one is all yours.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            else -> androidx.compose.foundation.layout.Column {
+                val best = d.maxByOrNull { it.value }!!
+                val date = Calendar.getInstance().apply { set(Calendar.YEAR, last); set(Calendar.DAY_OF_YEAR, best.key) }
+                @Composable fun line(n: String, text: String, i: Int) = Row(Modifier.riseIn(i * 3).padding(bottom = 10.dp), verticalAlignment = Alignment.Bottom) {
+                    Txt(n, size = 34.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, raw = true)
+                    Spacer(Modifier.width(10.dp))
+                    Txt(text, size = 16.sp, color = c.textDim)
+                }
+                line("${d.values.sum()}", "chats started", 0)
+                line("${d.size}", "days together", 1)
+                line("${best.value}", "chats on the busiest day", 2)
+                Txt(android.text.format.DateFormat.getLongDateFormat(Graph.app).format(date.time), size = 14.sp, color = c.textDim, raw = true)
+            }
         }
     }
 }

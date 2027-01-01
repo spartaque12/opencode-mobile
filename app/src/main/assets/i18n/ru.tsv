@@ -2317,7 +2317,7 @@ Find in chat	Найти в чате
 Nothing	Нет
 Couldn't save the chat	Не удалось сохранить чат
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Чаты, файлы и ключи лежат на этом телефоне. Сообщение идёт прямо к провайдеру выбранной модели. Мы ничего из этого не видим.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Внутри proot и libtalloc из пакетов Termux (GPL-2.0, LGPL-3.0), при первом запуске скачивается Ubuntu Base 24.04. Шрифты typ0, Source Serif 4 и JetBrains Mono под лицензией SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. Speech is recognized by tinyasr (Apache 2.0) with Silero VAD (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	cl0udly это свободная программа под лицензией GNU GPL версии 3 или новее. Гарантий нет. Неофициальный клиент для OpenCode (MIT). Внутри proot и libtalloc из пакетов Termux (GPL-2.0, LGPL-3.0), при первом запуске скачивается Ubuntu Base 24.04. Речь распознаёт tinyasr (Apache 2.0) вместе с Silero VAD (MIT). Шрифты typ0, Source Serif 4 и JetBrains Mono под лицензией SIL Open Font License.
 This phone can't open the picture	Телефон не может открыть эту картинку
 OpenCode didn't start	OpenCode не запустился
 Nothing on this phone can open it	На телефоне нечем это открыть
@@ -2596,3 +2596,55 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	Четыре новые мини-игры
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	«Лови дождь», «Облачная змейка», «Летающее облако» и «Четыре в ряд», в разделе «Мини-игры»
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Повторно отправленное сообщение больше не двоится, молчащая бесплатная модель меняется через 45 секунд, а длинный текст не выталкивает кнопки из окна
+How deep the players think	Насколько глубоко думают музыканты
+The download stopped. Try again, it goes on from the same place	Загрузка прервалась. Попробуй ещё раз, она продолжится с того же места
+Writing it down…	Записываю…
+Download this language first: Settings, Voice	Сначала скачай этот язык: Настройки, Голос
+Dictation right on your phone	Диктовка прямо на телефоне
+Your speech becomes text on the phone itself. It is never sent anywhere and works without the internet.	Речь превращается в текст на самом телефоне. Она никуда не отправляется и работает без интернета.
+Use Android's instead	Оставить системную
+This language isn't downloaded yet	Этот язык ещё не скачан
+The voice file is damaged. Download it again	Файл голоса повреждён. Скачай его ещё раз
+Couldn't open the microphone. Another app may be using it	Не получилось включить микрофон. Возможно, он занят другим приложением
+Make the home screen calmer and show me	Сделай главный экран спокойнее и покажи мне
+Speak, and it writes	Говори, а он запишет
+Your speech becomes text right on the phone, without the internet. The words appear as you say them. Tap the microphone and download your language, about 30 MB	Речь превращается в текст прямо на телефоне, без интернета. Слова появляются, пока говоришь. Нажми на микрофон и скачай свой язык, около 30 МБ
+A dictionary of your own	Свой словарь
+Names come out written the way you want: cl0udly, GitHub, and the ones you add in Settings, Voice, Dictionary	Названия пишутся так, как нужно тебе: cl0udly, GitHub и те, что добавишь в Настройках, Голос, Словарь
+Low, Medium, High, Max, or Auto for the whole orchestra. Settings, Orchestra	Низкий, средний, высокий, максимальный уровень или авто для всего оркестра. Настройки, Оркестр
+Work in any folder	Работа в любой папке
+In Code, tap the folder over the input and pick one from your phone	В разделе «Код» нажми на папку над полем ввода и выбери любую на телефоне
+Happy New Year	С Новым годом
+Until 7 January, tap the greeting on the home screen and see your 2026 with cl0udly	До 7 января нажми на поздравление на главном экране и посмотри свой 2026 с cl0udly
+Copilot now says why it refuses and where to turn it on, the agent knows the phone's storage by its full path, and long buttons fit in a window	Copilot теперь объясняет, почему отказал и где его включить, агент понимает полный путь к памяти телефона, а длинные кнопки помещаются в окно
+Your	Твой
+No chats from last year on this phone. This one is all yours.	За прошлый год чатов на этом телефоне нет. Этот весь твой.
+chats started	чатов начато
+days together	дней вместе
+chats on the busiest day	чатов в самый занятый день
+This GitHub account can't use Copilot	У этого аккаунта GitHub нет Copilot
+Turn on Copilot Free in your GitHub settings, it costs nothing, then try again. Other models work as before.	Включи Copilot Free в настройках GitHub, это бесплатно, и попробуй ещё раз. Остальные модели работают как раньше.
+Open Copilot settings	Открыть настройки Copilot
+A folder on this phone…	Папка на телефоне…
+The agent works right in it	Агент работает прямо в ней
+A folder on this phone	Папка на телефоне
+Open settings	Открыть настройки
+First let the agent into your files: Settings, Phone tools, Files on this phone.	Сначала пусти агента к своим файлам: Настройки, Инструменты телефона, Файлы на телефоне.
+Work here	Работать здесь
+Internal storage	Внутренняя память
+Up	Выше
+No folders inside	Внутри нет папок
+The files here have no second copy. The agent asks before it deletes or overwrites them.	У этих файлов нет второй копии. Агент спросит, прежде чем удалить или перезаписать их.
+Auto: each model decides itself	Авто: каждая модель решает сама
+Deeper takes longer and spends more tokens. A model without the chosen level takes its closest one.	Чем глубже, тем дольше и больше токенов. Если у модели нет такого уровня, она возьмёт ближайший.
+Each model decides itself	Каждая модель решает сама
+How to write it	Как писать
+Recognize on this phone	Распознавать на телефоне
+Your voice isn't sent anywhere, and it works offline	Голос никуда не отправляется, работает без интернета
+Off: Android's own recognizer listens	Выключено: слушает системное распознавание
+Downloaded languages	Скачанные языки
+Dictionary	Словарь
+Names and terms, written the way you want	Названия и термины так, как нужно тебе
+Download the speech language	Скачать язык речи
+How a word sounds and how to write it. Several ways go through a comma, a star at the end takes any ending.	Как слово звучит и как его писать. Варианты через запятую, звёздочка в конце значит любое окончание.
+How it sounds	Как звучит

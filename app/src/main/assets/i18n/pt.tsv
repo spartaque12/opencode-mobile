@@ -2317,7 +2317,7 @@ Find in chat	Buscar no chat
 Nothing	Nada
 Couldn't save the chat	Não foi possível salvar o chat
 Chats, files and keys are kept on this phone. A message goes straight to the provider of the model you picked. We see none of it.	Chats, arquivos e chaves ficam neste celular. A mensagem vai direto ao provedor do modelo que você escolheu. Não vemos nada disso.
-cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. As fontes typ0, Source Serif 4 e JetBrains Mono estão sob a SIL Open Font License.
+cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. Speech is recognized by tinyasr (Apache 2.0) with Silero VAD (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.	O cl0udly é software livre sob a GNU GPL, versão 3 ou posterior. Vem sem garantia. Cliente não oficial do OpenCode (MIT). Traz proot e libtalloc dos pacotes do Termux (GPL-2.0, LGPL-3.0) e baixa o Ubuntu Base 24.04 na primeira execução. A fala é reconhecida pelo tinyasr (Apache 2.0) com o Silero VAD (MIT). As fontes typ0, Source Serif 4 e JetBrains Mono estão sob a SIL Open Font License.
 This phone can't open the picture	Este celular não consegue abrir a imagem
 OpenCode didn't start	O OpenCode não iniciou
 Nothing on this phone can open it	Nada neste celular consegue abrir isso
@@ -2596,3 +2596,55 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	Quatro novos minijogos
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	Pegue a chuva, Cobrinha da nuvem, Nuvem voadora e quatro em linha, em Minijogos
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Uma mensagem reenviada não aparece mais duas vezes, um modelo gratuito que não responde é trocado após 45 segundos, e textos longos não empurram mais os botões para fora da janela
+How deep the players think	O quanto os músicos pensam
+The download stopped. Try again, it goes on from the same place	O download parou. Tente de novo, ele continua de onde parou
+Writing it down…	Escrevendo…
+Download this language first: Settings, Voice	Baixe este idioma primeiro: Configurações, Voz
+Dictation right on your phone	Ditado direto no celular
+Your speech becomes text on the phone itself. It is never sent anywhere and works without the internet.	Sua fala vira texto no próprio celular. Ela não é enviada a lugar nenhum e funciona sem internet.
+Use Android's instead	Usar a do Android
+This language isn't downloaded yet	Este idioma ainda não foi baixado
+The voice file is damaged. Download it again	O arquivo de voz está danificado. Baixe de novo
+Couldn't open the microphone. Another app may be using it	Não foi possível abrir o microfone. Outro app pode estar usando
+Make the home screen calmer and show me	Deixe a tela inicial mais calma e me mostre
+Speak, and it writes	Fale, e ele escreve
+Your speech becomes text right on the phone, without the internet. The words appear as you say them. Tap the microphone and download your language, about 30 MB	Sua fala vira texto no próprio celular, sem internet. As palavras aparecem enquanto você fala. Toque no microfone e baixe seu idioma, cerca de 30 MB
+A dictionary of your own	Um dicionário só seu
+Names come out written the way you want: cl0udly, GitHub, and the ones you add in Settings, Voice, Dictionary	Os nomes saem escritos do jeito que você quer: cl0udly, GitHub e os que você adicionar em Configurações, Voz, Dicionário
+Low, Medium, High, Max, or Auto for the whole orchestra. Settings, Orchestra	Baixo, médio, alto, máximo ou automático para toda a orquestra. Configurações, Orquestra
+Work in any folder	Trabalhe em qualquer pasta
+In Code, tap the folder over the input and pick one from your phone	No Código, toque na pasta acima do campo e escolha uma do celular
+Happy New Year	Feliz Ano Novo
+Until 7 January, tap the greeting on the home screen and see your 2026 with cl0udly	Até 7 de janeiro, toque na saudação da tela inicial e veja o seu 2026 com o cl0udly
+Copilot now says why it refuses and where to turn it on, the agent knows the phone's storage by its full path, and long buttons fit in a window	O Copilot agora diz por que recusou e onde ativá-lo, o agente entende o caminho completo do armazenamento, e botões longos cabem na janela
+Your	Seu
+No chats from last year on this phone. This one is all yours.	Nenhum chat do ano passado neste celular. Este ano é todo seu.
+chats started	chats iniciados
+days together	dias juntos
+chats on the busiest day	chats no dia mais cheio
+This GitHub account can't use Copilot	Esta conta do GitHub não pode usar o Copilot
+Turn on Copilot Free in your GitHub settings, it costs nothing, then try again. Other models work as before.	Ative o Copilot Free nas configurações do GitHub, é grátis, e tente de novo. Os outros modelos funcionam como antes.
+Open Copilot settings	Abrir configurações do Copilot
+A folder on this phone…	Uma pasta do celular…
+The agent works right in it	O agente trabalha direto nela
+A folder on this phone	Uma pasta do celular
+Open settings	Abrir configurações
+First let the agent into your files: Settings, Phone tools, Files on this phone.	Primeiro dê ao agente acesso aos seus arquivos: Configurações, Ferramentas do celular, Arquivos neste celular.
+Work here	Trabalhar aqui
+Internal storage	Armazenamento interno
+Up	Acima
+No folders inside	Nenhuma pasta aqui dentro
+The files here have no second copy. The agent asks before it deletes or overwrites them.	Estes arquivos não têm segunda cópia. O agente pergunta antes de apagar ou sobrescrever.
+Auto: each model decides itself	Automático: cada modelo decide
+Deeper takes longer and spends more tokens. A model without the chosen level takes its closest one.	Mais fundo demora mais e gasta mais tokens. Um modelo sem o nível escolhido usa o mais próximo.
+Each model decides itself	Cada modelo decide
+How to write it	Como escrever
+Recognize on this phone	Reconhecer neste celular
+Your voice isn't sent anywhere, and it works offline	Sua voz não é enviada a lugar nenhum, e funciona offline
+Off: Android's own recognizer listens	Desligado: o reconhecimento do Android escuta
+Downloaded languages	Idiomas baixados
+Dictionary	Dicionário
+Names and terms, written the way you want	Nomes e termos escritos do seu jeito
+Download the speech language	Baixar o idioma da fala
+How a word sounds and how to write it. Several ways go through a comma, a star at the end takes any ending.	Como a palavra soa e como escrevê-la. Separe variantes com vírgula; um asterisco no fim aceita qualquer terminação.
+How it sounds	Como soa

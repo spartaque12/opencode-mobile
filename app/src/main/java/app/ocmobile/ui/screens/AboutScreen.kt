@@ -75,6 +75,7 @@ object Links {
     const val SITE = "$ALMOST/download/cl0udly"
     const val TELEGRAM = "https://t.me/almost_offi"
     const val GITHUB = "https://github.com/mistqkw/cl0udly-mobile"
+    const val SPONSOR = "https://github.com/sponsors/mistqkw"
 }
 
 /**
@@ -139,12 +140,13 @@ fun AboutScreen(nav: Nav) {
                 SettingsRow("Website", icon = Ic.Globe, onClick = { ctx.openLink(Links.SITE) })
                 SettingsRow("Telegram channel", icon = Ic.Chat, onClick = { ctx.openLink(Links.TELEGRAM) })
                 SettingsRow("Source on GitHub", icon = Ic.GitHub, onClick = { ctx.openLink(Links.GITHUB) })
+                SettingsRow("Support cl0udly", icon = Ic.Heart, onClick = { ctx.openLink(Links.SPONSOR) })
                 SettingsRow("OpenCode documentation", icon = Ic.External, onClick = { ctx.openLink("https://opencode.ai/docs") })
                 SettingsRow("OpenCode Go console", icon = Ic.External, onClick = { ctx.openLink("https://opencode.ai/console") })
             }
             SectionLabel("Licences")
             Txt(
-                "cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.",
+                "cl0udly is free software under the GNU GPL, version 3 or later. It comes with no warranty. An unofficial client for OpenCode (MIT). It carries proot and libtalloc from the Termux packages (GPL-2.0, LGPL-3.0) and downloads Ubuntu Base 24.04 on the first run. Speech is recognized by tinyasr (Apache 2.0) with Silero VAD (MIT). The fonts typ0, Source Serif 4 and JetBrains Mono are under the SIL Open Font License.",
                 Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp,
             )
             Pill("Copy details for a bug report", {

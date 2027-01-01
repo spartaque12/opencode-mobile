@@ -632,7 +632,7 @@ fun OcDialog(
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides c.textDim, LocalInDialog provides true) { content() }
                 }
                 Spacer(Modifier.height(if (Oc.almost) 22.dp else 16.dp))
-                if (Oc.almost) DialogButtons(if (onConfirm == null) "OK" else dismissText, { close(onDismiss) }, confirmText.takeIf { onConfirm != null }, { onConfirm?.let { close(it) } }, danger)
+                if (Oc.almost) DialogButtons(if (onConfirm == null && dismissText == "Cancel") "OK" else dismissText, { close(onDismiss) }, confirmText.takeIf { onConfirm != null }, { onConfirm?.let { close(it) } }, danger)
                 else Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).clickable { close(onDismiss) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Txt(if (onConfirm == null) "OK" else dismissText, size = 16.sp, color = c.textDim)
@@ -661,7 +661,7 @@ private fun DialogButtons(no: String, onNo: () -> Unit, yes: String?, onYes: () 
     ) { Txt(text, size = 15.sp, color = if (!filled) c.text else if (danger) Color.White else c.bg, weight = FontWeight.Medium, maxLines = 1) }
     val m = Modifier.padding(end = 12.dp).fillMaxWidth()
     if (yes == null) return one(no, false, onNo, m)
-    val long = maxOf(app.ocmobile.data.I18n.t(no).length, app.ocmobile.data.I18n.t(yes).length) > 15
+    val long = maxOf(app.ocmobile.data.I18n.t(no).length, app.ocmobile.data.I18n.t(yes).length) > 12
     if (long) Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         one(yes, true, onYes, Modifier.fillMaxWidth()); one(no, false, onNo, Modifier.fillMaxWidth())
     } else Row(m, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

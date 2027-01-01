@@ -220,3 +220,4 @@ Widgets in the pack: (\d+)	Виджетов в паке: $1
 (.+) isn't available in your country, switched to (.+)	$1 недоступна в твоей стране, переключил на $2
 (\d+) players	Музыкантов: $1
 (\d+) of (\d+) done	готово $1 из $2
+Download, (\d+) MB	Скачать, $1 МБ
